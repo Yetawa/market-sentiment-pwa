@@ -488,8 +488,8 @@ padding:0 6px;font-size:12px;color:var(--ink);font-family:inherit;font-variant-n
       <b><!--pnid:aHzvrbJjCpegwlCZLfMBwB-->纳指定投</b><!--pnid:Td78udDlpFSOrKw7OsMOjG-->：设置里可开三档（默认关）。月的3000元基数、MA200上方投基准额/下方加倍，标的513100。进取档全定投IRR19.5%（回撤-27.8%）、平衡档各半IRR约17-18%、稳健档全轮动IRR15.3%（回撤-10%）。这是独立于轮动的现金流方案，仅给信号提示、不改动轮动买卖<br>
       <b><!--pnid:HXPewzngwErbD2EVIJqsUZ-->智能决策</b><!--pnid:K3bVJu4i2xk1o144ngNvTT-->：页首总控卡按"沪深300近180日动量为负→稳健；为正且纳指破MA200→进取加倍；为正且纳指站上MA200→平衡各半"自动建议档位。回测（2016年以来）牺牲约3pp收益换回撤-27.8%→-13.7%、夏普1.51→2.25，6个起始年份夏普全面占优。价值在控回撤、不在多赚钱；点"采纳建议"会自动切到推荐档<br>
       <b><!--pnid:xSWwseQUOcQlr90oIwqvpJ-->例外</b><!--pnid:c5xdUjB2lEIlpmupKWKriV-->：6只主动ETF（158901/158907/158908/581000/581060/581090）上市不足，不参与打分，单列≤20%仓位持有<br>
-      <b><!--pnid:3REzJpoi4guVS5SsWiyZyg-->实盘</b><!--pnid:usWOpuvHnhcuJUElZTQuKq-->：右上「编辑」可从建议组合一键重建/追加，也能手填份额与成本价；区间收益优先用账户每日快照，快照不足时按当前份额回溯历史价<br>
-      <b><!--pnid:Dm5QNxlBg0SkRXocseE7sb-->调仓档案</b><!--pnid:1s524Dy9H8EsgbsQZynTmh-->：底部「档案」看最近半年推荐/实际/对照；调仓日自动留档推荐，实际执行手工录入，按日期自动配对<br>
+      <b><!--pnid:3REzJpoi4guVS5SsWiyZyg-->实盘</b><!--pnid:usWOpuvHnhcuJUElZTQuKq-->：右上「编辑」可从建议组合一键重建/追加，也能手填份额与成本价；这里是实盘数据唯一入口，保存后自动同步到调仓档案「实际」和收益回测页，不用重复录入；区间收益优先用账户每日快照，快照不足时按当前份额回溯历史价<br>
+      <b><!--pnid:Dm5QNxlBg0SkRXocseE7sb-->调仓档案</b><!--pnid:1s524Dy9H8EsgbsQZynTmh-->：底部「档案」看最近半年推荐/实际/对照；调仓日自动留档推荐，「实际」页由实盘账户保存时自动写入，点编辑会回到实盘账户修改，按日期自动配对<br>
       <b><!--pnid:abXVxBu9hY4KDHTnT8h87v-->排行榜</b><!--pnid:FUcqEuN5GpLNacg1UqItbZ-->：按综合分排序，右侧百分比是当日涨跌；点「达标标的」可看通过趋势/溢价过滤的具体品种，点名称跳行情<br>
       <b><!--pnid:j9YBF3uLu8OtBAj7m85hqn-->行情</b><!--pnid:vNvH7Vt9QKcnWMgWlmI3n4-->：点任意基金名称直接跳行情页（设置里可换腾讯/东方财富/天天基金/集思录）<br>
       <b><!--pnid:iJgIqx6HBABkkvMgZ4hnu3-->提示</b><!--pnid:f1BlWyI9MitYlnAo0nxPDs-->：指标分是“当日强度”，盘中会跳动，收盘前14:50再看一次更稳
@@ -1605,12 +1605,51 @@ function renderPortfolio(){
 }
 
 /* ---- 编辑抽屉 ---- */
-let PF_EDIT=null;
+let PF_EDIT=null, PF_EDIT_TS=null, PF_EDIT_LATEST=true;
+/* 实盘账户是唯一数据源：保存时自动写入调仓档案「实际」留档 */
+function pfSnapshotFromEdit(E){
+  const px={};
+  (E.items||[]).forEach(it=>{
+    const q=quoteOf(it.code);
+    px[it.code]=(q&&q.px>0)?+q.px.toFixed(3):(it.cost>0?+it.cost.toFixed(3):0);
+  });
+  return {
+    date:E.date||ymd(new Date()), note:E.note||'',
+    cash:Math.max(0,+E.cash||0),
+    items:(E.items||[]).filter(x=>x.shares>0)
+      .map(x=>({code:x.code,shares:Math.round(x.shares),price:px[x.code]||0})),
+    px
+  };
+}
+function upsertActFromSnap(s, ts){
+  const prev=ACTS.filter(a=>a.date<s.date&&String(a.ts)!==String(ts)).sort(descRec)[0];
+  const orders=diffHold(prev?prev.items:[],s.items,s.px);
+  let rec=ACTS.find(a=>String(a.ts)===String(ts));
+  if(!rec){rec={ts:ts||Date.now()};ACTS.push(rec)}
+  Object.assign(rec,{date:s.date,note:s.note,cash:s.cash,items:s.items,orders,ts:rec.ts,src:'pf'});
+  ACTS=pruneHist(ACTS); LS.set('fr_acts',ACTS);
+  return rec;
+}
+function openActInPf(a){
+  const latest=ACTS.slice().sort(descRec)[0];
+  PF_EDIT_TS=a.ts;
+  PF_EDIT_LATEST=String(latest&&latest.ts)===String(a.ts);
+  PF_EDIT={
+    date:a.date, note:a.note||'', cash:a.cash||0,
+    total_in:(PF&&PF.total_in)||0,
+    items:(a.items||[]).map(x=>({code:x.code,shares:x.shares||0,cost:x.price||0})),
+    hist:(PF&&PF.hist)||[]
+  };
+  renderPfEditor();
+  $('mask2').classList.add('on'); $('drawer2').classList.add('on');
+}
 function syncFromDom(){
   if(!PF_EDIT) return;
   const c=$('pfCash'), t=$('pfIn');
   if(c) PF_EDIT.cash=Math.max(0,+c.value||0);
   if(t) PF_EDIT.total_in=Math.max(0,+t.value||0);
+  if($('pfDate')) PF_EDIT.date=$('pfDate').value||PF_EDIT.date;
+  if($('pfNote')) PF_EDIT.note=$('pfNote').value||'';
   const arr=[];
   document.querySelectorAll('#pfForm .erow').forEach(r=>{
     const code=r.dataset.code;
@@ -1624,6 +1663,12 @@ function syncFromDom(){
 function renderPfEditor(){
   const E=PF_EDIT;
   let h=`<div style="display:flex;gap:9px">
+    <div class="fld" style="flex:1"><label>成交/记录日期</label>
+      <input id="pfDate" type="date" value="${esc(E.date||ymd(new Date()))}"></div>
+    <div class="fld" style="flex:1"><label>备注</label>
+      <input id="pfNote" value="${esc(E.note||'')}" placeholder="例如：第3周调仓"></div>
+  </div>
+  <div style="display:flex;gap:9px">
     <div class="fld" style="flex:1"><label>可用现金（元）</label>
       <input id="pfCash" type="number" inputmode="decimal" value="${E.cash||0}"></div>
     <div class="fld" style="flex:1"><label>累计投入本金（元）</label>
@@ -1666,7 +1711,7 @@ function renderPfEditor(){
   h+=`<div class="sw"><span>清空实盘记录</span><span class="mini" id="pfClear">清空</span></div>`;
   h+=`<button class="btn p" id="pfSave" style="width:100%;margin-top:18px">保存</button>`;
   h+=`<div class="hint" style="font-size:10.5px;color:var(--dim2);margin-top:10px;line-height:1.65">
-    重建＝按建议组合重置；追加＝只补缺的；份数 0 保存时删除。改份额记得同改现金，否则累计收益会跳。</div>`;
+    这里保存后会自动写入「调仓档案 → 实际」和收益回测，不需要再录一遍。重建＝按建议组合重置；追加＝只补缺的；份数 0 保存时删除。改份额记得同改现金，否则累计收益会跳。</div>`;
   $('pfForm').innerHTML=h;
 
   document.querySelectorAll('#pfForm .del').forEach(el=>{
@@ -1728,13 +1773,27 @@ function renderPfEditor(){
   $('pfSave').onclick=()=>{
     syncFromDom();
     PF_EDIT.items=PF_EDIT.items.filter(i=>i.shares>0);
-    PF_EDIT.hist=(PF&&PF.hist)?PF.hist:[];
-    PF=PF_EDIT; LS.set('fr_pf',PF);
+    const snap=pfSnapshotFromEdit(PF_EDIT);
+    const rec=upsertActFromSnap(snap,PF_EDIT_TS);
+    if(PF_EDIT_LATEST||!PF_EDIT_TS){
+      PF={
+        cash:snap.cash, total_in:PF_EDIT.total_in||0,
+        items:PF_EDIT.items.map(x=>({code:x.code,shares:x.shares,cost:x.cost||0})),
+        hist:(PF&&PF.hist)||PF_EDIT.hist||[],
+        date:snap.date, note:snap.note
+      };
+      LS.set('fr_pf',PF);
+    }
+    PF_EDIT=null; PF_EDIT_TS=null; PF_EDIT_LATEST=true;
     closePf(); renderPortfolio(); loadExt();
+    if($('drawer3')&&$('drawer3').classList.contains('on')) renderHistory();
+    setMsg('已保存到实盘账户并同步调仓档案 '+snap.date);
   };
 }
 function openPf(){
+  PF_EDIT_TS=null; PF_EDIT_LATEST=true;
   PF_EDIT=JSON.parse(JSON.stringify(PF||{cash:0,total_in:0,items:[],hist:[]}));
+  PF_EDIT.date=PF_EDIT.date||ymd(new Date());
   if(!PF_EDIT.items) PF_EDIT.items=[];
   renderPfEditor();
   $('mask2').classList.add('on'); $('drawer2').classList.add('on');
@@ -2318,77 +2377,33 @@ function syncActForm(){
   HIS_EDIT.items=arr;
 }
 function renderActTab(){
+  HIS_EDIT=null;
   const list=ACTS.slice().sort(descRec);
   let h=`<div class="hint" style="font-size:10.5px;color:var(--dim2);margin-bottom:10px;line-height:1.6">
-    只留最近 ${HIST_DAYS} 天 · 共 ${list.length} 条 · 填实际成交后的持仓与现金</div>`;
-  if(HIS_EDIT){ h+=renderActForm(); }
-  h+=`<button class="btn s" id="actNew" style="width:100%;margin-bottom:10px">+ 新增实际记录</button>`;
-  if(!list.length) h+=`<div class="fold-tip">还没有实际记录。点上面新增，可从最近一次推荐一键填入再改；日期可改，支持补录过去半年。</div>`;
+    这里和「实盘」是同一份数据：在实盘账户保存后自动留档，不用重复录入。只留最近 ${HIST_DAYS} 天 · 共 ${list.length} 条。</div>`;
+  h+=`<button class="btn s" id="actNewPf" style="width:100%;margin-bottom:10px">+ 新增/修改实盘记录</button>`;
+  if(!list.length) h+=`<div class="fold-tip">还没有实际记录。点上面按钮录入实盘账户，保存后这里会自动出现。</div>`;
   list.forEach(a=>{
     const mv=(a.items||[]).reduce((s,x)=>s+(x.shares||0)*(x.price||0),0);
     h+=`<div class="arc">
       <div class="rh"><b>${esc(a.date)}${a.note?' · '+esc(a.note):''}</b>
-        <span><span class="mini" data-editact="${a.ts}">编辑</span> · <span class="mini" data-delact="${a.ts}">删除</span></span></div>
+        <span><span class="mini" data-editact="${esc(String(a.ts))}">编辑</span> · <span class="mini" data-delact="${esc(String(a.ts))}">删除</span></span></div>
       <div class="rt">${(a.items||[]).map(x=>`<span class="chip">${esc(NAME[x.code]||x.code)}<i>${fmt(x.shares)}份</i></span>`).join('')||'<span class="dim">空仓</span>'}</div>
       <div class="ra"><span class="dim">市值 ¥${fmt(mv)} · 现金 ¥${fmt(a.cash||0)}</span>
-        <span class="dim">${(a.orders||[]).length} 笔成交</span></div>
+        <span class="dim">${(a.orders||[]).length} 笔成交 · 来自实盘账户</span></div>
     </div>`;
   });
   $('hisBody').innerHTML=h;
-  if(HIS_EDIT) renderActRows();
-  $('actNew').onclick=()=>{
-    const d=STATE?STATE.cal[STATE.cal.length-1]:ymd(new Date());
-    const r=nearestRec(d);
-    HIS_EDIT={date:d,note:'',cash:r?Math.round(CFG.money*(1-(r.k||0))):0,
-      items:r?(r.items||[]).map(x=>({code:x.code,shares:x.shares||0,price:x.price||0})):[],ts:0};
-    renderHistory();
-  };
-  const cancelBtn=$('actCancel');
-  if(cancelBtn) cancelBtn.onclick=()=>{HIS_EDIT=null;renderHistory();};
-  if(HIS_EDIT){
-    $('actAddRow').onclick=()=>{syncActForm();HIS_EDIT.items.push({code:'511130',shares:0,price:0});renderHistory();};
-    $('actFillRec').onclick=()=>{
-      const r=nearestRec($('actDate').value);
-      if(!r){alert('附近 10 天没有推荐记录');return;}
-      syncActForm();
-      HIS_EDIT.items=(r.items||[]).map(x=>({code:x.code,shares:x.shares||0,price:x.price||0}));
-      HIS_EDIT.cash=Math.round(CFG.money*(1-(r.k||0)));
-      renderHistory();
-    };
-    $('actFillPf').onclick=()=>{
-      if(!PF||!PF.items||!PF.items.length){alert('还没有实盘账户记录');return;}
-      syncActForm();
-      HIS_EDIT.items=PF.items.map(x=>({code:x.code,shares:x.shares||0,
-        price:(STATE&&STATE.met[x.code]&&STATE.met[x.code].px)||x.cost||0}));
-      HIS_EDIT.cash=PF.cash||0;
-      renderHistory();
-    };
-    $('actSave').onclick=()=>{
-      syncActForm();
-      const E=HIS_EDIT;
-      E.items=(E.items||[]).filter(x=>x.shares>0&&/^\d{6}$/.test(x.code));
-      if(!E.items.length&&!(E.cash>0)){alert('至少填一条持仓或现金');return;}
-      if(E.items.some(x=>!(x.price>0))){alert('有持仓行没填成交价');return;}
-      const px={}; E.items.forEach(x=>px[x.code]=x.price);
-      const prev=ACTS.filter(a=>a.date<E.date&&String(a.ts)!==String(E.ts)).sort(descRec)[0];
-      E.orders=diffHold(prev?prev.items:[],E.items,px);
-      E.ts=E.ts||Date.now();
-      const i=ACTS.findIndex(a=>String(a.ts)===String(E.ts));
-      if(i>=0) ACTS[i]=E; else ACTS.push(E);
-      ACTS=pruneHist(ACTS); LS.set('fr_acts',ACTS);
-      HIS_EDIT=null; renderHistory(); setMsg('已保存实际调仓 '+E.date);
-    };
-  }
+  $('actNewPf').onclick=()=>{closeHistory();openPf();};
   document.querySelectorAll('[data-editact]').forEach(el=>{
     el.onclick=()=>{
       const a=ACTS.find(x=>String(x.ts)===el.dataset.editact);
-      if(!a) return;
-      HIS_EDIT=JSON.parse(JSON.stringify(a)); renderHistory();
+      if(a){closeHistory();openActInPf(a);}
     };
   });
   document.querySelectorAll('[data-delact]').forEach(el=>{
     el.onclick=()=>{
-      if(!confirm('删除这条实际记录？')) return;
+      if(!confirm('删除这条实际记录？（当前实盘账户不受影响）')) return;
       ACTS=ACTS.filter(a=>String(a.ts)!==el.dataset.delact);
       LS.set('fr_acts',ACTS);renderHistory();
     };
