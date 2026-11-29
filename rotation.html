@@ -148,6 +148,30 @@ border-radius:3px;padding:0 4px;margin-left:5px;vertical-align:1.5px;font-style:
  background:var(--ink);color:#fff;font-size:10.5px;padding:6px 9px;border-radius:5px;
  white-space:pre-line;line-height:1.5;min-width:150px;box-shadow:0 2px 8px rgba(0,0,0,.2)}
 
+/* ===== 每周执行清单 ===== */
+#secCK .ckwrap{background:var(--card);border:1px solid var(--teal-line);border-radius:10px;padding:12px 14px 11px;margin-top:8px}
+#secCK .ckgrp{margin-bottom:13px}
+#secCK .ckgrp:last-child{margin-bottom:0}
+#secCK .ckhd{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:var(--ink);margin-bottom:7px}
+#secCK .ckhd .no{display:inline-block;width:19px;height:19px;line-height:19px;text-align:center;border-radius:50%;background:var(--teal);color:#fff;font-size:10.5px;font-weight:700}
+#secCK .ckhd .tm{margin-left:auto;font-size:10.5px;font-weight:500;color:var(--dim)}
+#secCK .ckline{display:flex;align-items:flex-start;gap:8px;font-size:11.5px;color:var(--text);padding:4px 0;line-height:1.5;border-bottom:1px dashed var(--line);cursor:pointer}
+#secCK .ckline:last-child{border-bottom:0}
+#secCK .ckline input{margin:3px 0 0;width:14px;height:14px;accent-color:var(--teal-d);cursor:pointer;flex:none}
+#secCK .ckline.done{color:var(--dim);text-decoration:line-through}
+#secCK .ckline b{color:var(--teal-d);font-weight:600}
+#secCK .ckline .warn{color:var(--red);font-weight:600}
+#secCK table.cktb{width:100%;border-collapse:collapse;font-size:11px;margin-top:4px}
+#secCK table.cktb th,#secCK table.cktb td{border-bottom:1px solid var(--teal-line);padding:5px 4px;text-align:center}
+#secCK table.cktb th{color:var(--ink);font-weight:600;background:var(--teal-bg)}
+#secCK table.cktb th.l,#secCK table.cktb td.l{text-align:left}
+#secCK table.cktb tr.na td{color:var(--dim)}
+#secCK .ckrules{margin-top:8px;padding:8px 10px;background:var(--teal-bg);border-left:3px solid var(--teal-d);border-radius:0 7px 7px 0;font-size:11px;line-height:1.7;color:var(--text)}
+#secCK .ckrules b{color:var(--ink)}
+#secCK .ckfoot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:9px;font-size:10.5px;color:var(--dim)}
+#secCK .ckfoot button{font-size:10.5px;padding:3px 10px;border:1px solid var(--teal-line);background:#fff;border-radius:5px;cursor:pointer;color:var(--teal-d);font-family:inherit}
+#secCK .ckfoot button:hover{background:var(--teal-bg)}
+
 .up{color:var(--red)}.down{color:var(--green)}.flat{color:#666}
 
 /* 列表 */
@@ -381,26 +405,67 @@ padding:0 6px;font-size:12px;color:var(--ink);font-family:inherit;font-variant-n
   </section>
 
   <section id="secT">
-    <h2>周内做T参考 <em id="tdMeta">按波动率分层 · 47只</em><small class="foldbtn" id="tdTog">展开</small></h2>
-    <div class="note" style="font-size:11.5px;color:var(--dim)">
+    <h2><!--pnid:cGe6qqCCyLcSqw6UqzVfhl-->周内做T参考 <em id="tdMeta"><!--pnid:XzUlngelQ7uoV21xXZKMIR-->按波动率分层 · 47只</em><small class="foldbtn" id="tdTog"><!--pnid:wb8UbmMTgd5ciTMi1opZBk-->展开</small></h2>
+    <div class="note" style="font-size:11.5px; color:var(--dim)"><!--pnid:fJqknG6U0ex8wcZQIAcqiX-->
       周五建仓后，周一至周四冲高卖一部分、回落买回，下个调仓日份额还原。
     </div>
     <div class="tdmeta" id="tdMetaBar">
-      <span id="tdMetaInfo">数据截至 — · 重算 — · 内置</span>
-      <button id="tdRecalc" title="用最新行情立即重算并缓存本季度">⟳ 立即重算</button>
+      <span id="tdMetaInfo"><!--pnid:08VuiKhbsZAII0Htke5pdK-->数据截至 — · 重算 — · 内置</span>
+      <button id="tdRecalc" title="用最新行情立即重算并缓存本季度"><!--pnid:pLjPBGI5XFCfRH3Po1oDih-->⟳ 立即重算</button>
     </div>
     <div class="tdhelp hidden" id="tdFull">
       <div class="tfilter" id="tdFilter">
-        <button data-g="all" class="on">全部</button><button data-g="A">A适合</button>
-        <button data-g="B">B谨慎</button><button data-g="C">C次选</button><button data-g="D">D勿做</button>
+        <button class="on" data-g="all"><!--pnid:KnfAvqGgQXQrQSAW72k1KV-->全部</button><button data-g="A"><!--pnid:rZIwTstqfsoYvmA4uDY7Kd-->A适合</button>
+        <button data-g="B"><!--pnid:Uc9Ye42241bQLgSTW5Mqa2-->B谨慎</button><button data-g="C"><!--pnid:iTn6bzzM3tTtFUAfP6o2T5-->C次选</button><button data-g="D"><!--pnid:dFDHyWwmKD9RVwwzfdlDIk-->D勿做</button>
       </div>
       <div id="tdList"></div>
-      <div style="margin-top:9px;padding-top:8px;border-top:1px dashed var(--teal-line)">
-        <b>分层策略</b><br>
-        <span class="mini">高波动(振幅≥2%)：门槛 N=2.5–3.5%，单次卖 20–30% 底仓，每周 1–2 轮，优先中韩半导体/科创50/人工智能/通信，回避卫星ETF、半导体设备（强趋势易接回）。</span><br>
-        <span class="mini">中波动(1.2–2%)：门槛 N=1.5–2%，单次卖 15–20%，只做冲高回落率&gt;55% 的，每周最多 1 次；跨境品种溢价&gt;2% 不碰。</span><br>
-        <span class="mini">低波动(&lt;1.2%)：不建议做T。国债/黄金/纳指/红利低波振幅覆盖不了成本，作为底仓长期持有即可。</span><br>
-        <span class="mini">实测：评级与做T收益相关系数 −0.13，47只中35只回转≤3次——能否赚钱主要看挂单执行，不是波动率。</span>
+      <div style="margin-top:9px; padding-top:8px; border-top:1px dashed var(--teal-line)">
+        <b><!--pnid:d7jjjDnJytRcOd7QpOSXEk-->分层策略</b><br>
+        <span class="mini"><!--pnid:Qem3kqBDZPFKUGmAHvgeF3-->高波动(振幅≥2%)：门槛 N=2.5–3.5%，单次卖 20–30% 底仓，每周 1–2 轮，优先中韩半导体/科创50/人工智能/通信，回避卫星ETF、半导体设备（强趋势易接回）。</span><br>
+        <span class="mini"><!--pnid:kvNI6XknRa7lst9m9Ih8wg-->中波动(1.2–2%)：门槛 N=1.5–2%，单次卖 15–20%，只做冲高回落率&gt;55% 的，每周最多 1 次；跨境品种溢价&gt;2% 不碰。</span><br>
+        <span class="mini"><!--pnid:TURsBNfvW65ysmbZQ6RZOr-->低波动(&lt;1.2%)：不建议做T。国债/黄金/纳指/红利低波振幅覆盖不了成本，作为底仓长期持有即可。</span><br>
+        <span class="mini"><!--pnid:vd2ZMjAG9mxXzQD9wjoECE-->实测：评级与做T收益相关系数 −0.13，47只中35只回转≤3次——能否赚钱主要看挂单执行，不是波动率。</span>
+      </div>
+    </div>
+  </section>
+
+
+  <section id="secCK">
+    <h2><!--pnid:W4OJjiqkl98Ae84vO2zwPC-->每周执行清单 <em><!--pnid:cuIXfBh5tyHBD1hHT68f9J-->周五调仓 + 周内条件单 · 照做即可</em><small class="foldbtn" id="ckTog"><!--pnid:ZoPoPK0FdAsh6WyRNw9rwK-->展开</small></h2>
+    <div class="ckwrap hidden" id="ckFull">
+      <div class="ckgrp">
+        <div class="ckhd"><span class="no"><!--pnid:9kDX5MU58CYr2R0aGo0WWB-->1</span><!--pnid:us1q82fDkHchNwP9LavLZt-->周五调仓（确定性收益，优先做）<span class="tm"><!--pnid:VL2IjNKMNTL0bYlV8rp8ke-->14:30 – 15:00</span></div>
+        <label class="ckline"><input data-ck="f1" type="checkbox"><span><b><!--pnid:Y4O7cB236mANZuzKV7GuIS-->看建议</b><!--pnid:MfXCIyJlvAirlSS7Izl6C8-->：14:30 打开本页，记录「调仓建议」里的目标持仓与权重。</span></label>
+        <label class="ckline"><input data-ck="f2" type="checkbox"><span><b><!--pnid:i6KfNCwj9XOWmkRQCSY6dA-->查溢价</b><!--pnid:DWtHyfjWd3FS4x5gqH2VGk-->：逐个看 IOPV，溢价率 = 现价÷IOPV−1；<span class="warn"><!--pnid:vC3jj3MAq0zRIR6maNANFz-->QDII 溢价 &gt;2% 的跳过不买</span><!--pnid:pF4TUtaZ1axTvLei3N6zcW-->。</span></label>
+        <label class="ckline"><input data-ck="f3" type="checkbox"><span><b><!--pnid:89m7kI93fKeYkY1NuS6gJO-->挂限价单</b><!--pnid:Vl5jsRnHkFg4RNXyDZemVs-->：买入挂现价下方 0.2–0.5%，卖出挂上方 0.2–0.5%，不用市价单。</span></label>
+        <label class="ckline"><input data-ck="f4" type="checkbox"><span><b><!--pnid:rAxBhJgPPcWZrpFGyVHsEM-->避尾盘</b><!--pnid:OSAf7ac1NKYhHUyzECFBk6-->：不在 14:57–15:00 集合竞价下单，滑点不可控。</span></label>
+        <label class="ckline"><input data-ck="f5" type="checkbox"><span><b><!--pnid:RAjFwbnOWLt8Efac181ckI-->查成交</b><!--pnid:T8nBdHoLeMYoloYMSJdM5d-->：14:55 检查；<span class="warn"><!--pnid:g0W7X5q975jqYUeEYFUMl2-->未成交就撤单，不追价</span><!--pnid:WCauLPNmKYWINXtNHDLMu4-->，宁可下周再来。</span></label>
+      </div>
+      <div class="ckgrp">
+        <div class="ckhd"><span class="no"><!--pnid:EYmoECnMmZnRB4fmeyqFBL-->2</span><!--pnid:DJEL4WCkgMX1TvNS5Lrgez-->周内条件单（周五收盘后挂好，周一自动生效）<span class="tm"><!--pnid:asRYQuhTmgr2QbIZf2ayRN-->一周最多一轮</span></div>
+        <table class="cktb">
+          <thead><tr><th class="l"><!--pnid:wqZQQMFDdEvYOtrdvlj1u2-->波动档</th><th><!--pnid:UowSlslWREiO9Dukf4T9qq-->冲高门槛</th><th><!--pnid:sUQxNZIx8kOKFLgyBIfGpq-->卖出比例</th><th><!--pnid:SdjO1WFfJjo8bU47nPDmMC-->买回点</th><th><!--pnid:lxNIK6AOfg8BX7EETA2uE3-->次数上限</th><th><!--pnid:tMxGsP70oDk68dMezcSgJ9-->有效期</th><th class="l"><!--pnid:IUeogafg5UUzFCWnrsZABM-->适用 / 回避</th></tr></thead>
+          <tbody>
+            <tr><td class="l"><b><!--pnid:NCBfT5GdrXD0lwdjqyFpAL-->高波动</b><br><span style="color:var(--dim)"><!--pnid:4Cg3sqo6f2O5Uw0kFmvE5P-->振幅≥2%</span></td><td><!--pnid:wYkUBKPo7ua0NfmRTYyIGd-->+3%</td><td><!--pnid:UBWPzeitjYcK2iURR7a1EW-->25% 底仓</td><td><!--pnid:rSAk5eWeAZg4p44fxr6UoM-->卖价×0.97</td><td><b><!--pnid:63ofJHPCBJ0yWdVGmRDACh-->1 轮</b></td><td><!--pnid:2YxeRDYx8TWNmfCuInNdD9-->至下周四</td><td class="l"><!--pnid:4slRTwZPuQbZtYAPJ44P2z-->科创50/AI/通信/半导体</td></tr>
+            <tr><td class="l"><b><!--pnid:bsPSrd3MgIgvlBjFNTcmGv-->中波动</b><br><span style="color:var(--dim)"><!--pnid:fm6TxPq0lJqVYrsFGUQCIA-->1.2–2%</span></td><td><!--pnid:zu1PTbhcSE8N5FZqUhyfsL-->+2%</td><td><!--pnid:efMSteUjCLf9Mul4vkG1B5-->15% 底仓</td><td><!--pnid:uV6bEnV8PZSy0mmLuU0W58-->卖价×0.98</td><td><b><!--pnid:VapRQFNT0AWNIFIG3hElbm-->1 轮</b></td><td><!--pnid:N7sjduEA5ML9LpECCM4waN-->至下周四</td><td class="l"><!--pnid:5fbb63bi0v1NA5YbiDsgWC-->仅回落率&gt;55%的品种</td></tr>
+            <tr class="na"><td class="l"><b><!--pnid:oUuVytv9W0E1wqHbm80ylY-->低波动</b><br><span style="color:var(--dim)"><!--pnid:r8lr9J63NPlULybPTbMh2y-->&lt;1.2%</span></td><td colspan="5"><!--pnid:2iUdaZ0CmNWGZ9lz7113AZ-->不做T（振幅不够覆盖成本）</td><td class="l"><!--pnid:SjvXOKwstncL04XQLSPpSU-->国债/黄金/纳指/红利低波</td></tr>
+          </tbody>
+        </table>
+        <div style="font-size:10.5px; color:var(--dim); margin-top:6px; line-height:1.6"><!--pnid:UDYlcSZPiH3vqcfq5PtnU4-->
+          设置：条件单 → 网格交易 / 价格触发单；<b style="color:var(--teal-d)"><!--pnid:N91F50Ki657eBQHqsKC1Nj-->买卖次数上限设 1</b><!--pnid:kQsrQ6KbytOP8KcP8NwhDo-->、有效期一周，到期自动失效。具体标的等级与门槛见上方「周内做T参考」表。
+        </div>
+      </div>
+      <div class="ckgrp">
+        <div class="ckhd"><span class="no"><!--pnid:v3uPiziXiO2ZwW8HeiHjTN-->3</span><!--pnid:P6NEuIvElH2LxmzOtnDeDZ-->三条铁律（违反任一条，做T就变负期望）</div>
+        <div class="ckrules">
+          <b><!--pnid:s3OkuL38Kth1wgjWxigU86-->① 一周只做一轮</b><!--pnid:9gDxaCXn1FaT1TBHnRrdXx-->：实测 70–80% 的周连一轮都完不成，仅 4–10% 能做出第二轮；多轮在上涨里卖飞、下跌里接飞刀。<br>
+          <b><!--pnid:Q1wAWvj2w9MZtrNk5WVGCC-->② T+1 限制</b><!--pnid:OkGPoZie3STbEhUUeX4FKX-->：境内股票ETF（酒/煤炭/科创50等）当日买回的部分当天不能再卖，一周一轮正好避开。<br>
+          <b><!--pnid:HCBXZnpPCUwTEfccqhRL4p-->③ 溢价优先于波动</b><!--pnid:uhMjBPAmCObFqBVc49x1Bo-->：跨境ETF 买回时若溢价&gt;2%，等于高价接回，这次做T白做——买回前再看一眼 IOPV。
+        </div>
+      </div>
+      <div class="ckfoot">
+        <span id="ckProgress"><!--pnid:cV6A6YbCLZDVYo5SFIhIPQ-->本周进度 0 / 5</span>
+        <button id="ckReset" title="清空本周勾选"><!--pnid:8rxCfNQ8eOK4ItvhbBilaj-->↺ 重置本周</button>
       </div>
     </div>
   </section>
@@ -2639,10 +2704,12 @@ function applyExplain(on){
   const btn=$('xpBtn');
   if(btn){btn.textContent=on?'收起说明':'说明';btn.classList.toggle('on',on);}
   const sf=$('smartFold'); if(sf) sf.open=on; // 智能卡研判理由
-  [['rgTog','rgFold','看依据','收起'],['ruleTog','ruleFull','展开','收起'],['actTog','actSub','看说明','收起']].forEach(pair=>{
+  [['rgTog','rgFold','看依据','收起'],['ruleTog','ruleFull','展开','收起'],['actTog','actSub','看说明','收起'],['tdTog','tdFull','展开','收起'],['ckTog','ckFull','展开','收起']].forEach(pair=>{
     const b=$(pair[0]), box=$(pair[1]);
     if(b&&box){box.classList.toggle('hidden',!on);b.classList.toggle('on',on);b.textContent=on?pair[3]:pair[2];}
   });
+  // 新增板块的展示依赖重算/渲染，展开时补一次渲染避免空白
+  if(on && typeof renderTAdvice==='function') renderTAdvice();
 }
 if($('xpBtn')) $('xpBtn').onclick=()=>applyExplain(!XP_ON);
 applyExplain(false); // 默认全部折叠，仅显示结论
@@ -2670,6 +2737,38 @@ run();
     [...flt.children].forEach(x=>x.classList.toggle('on',x===b));
     renderTAdvice();
   };
+})();
+
+
+
+/* ===== 每周执行清单：折叠 + 按周勾选 ===== */
+(function(){
+  const tog=$('ckTog'), full=$('ckFull');
+  if(!tog||!full) return;
+  const weekKey=()=>{const d=new Date();const day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);
+    return 'fr_ck_'+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+  const key=weekKey();
+  let st={};try{st=JSON.parse(localStorage.getItem(key)||'{}');}catch(e){st={};}
+  const boxes=[...document.querySelectorAll('#secCK input[data-ck]')];
+  function paint(){
+    boxes.forEach(b=>{b.checked=!!st[b.dataset.ck];b.closest('.ckline').classList.toggle('done',b.checked);});
+    const done=boxes.filter(b=>b.checked).length;
+    const pr=$('ckProgress');if(pr)pr.textContent=`本周进度 ${done} / ${boxes.length}`;
+  }
+  boxes.forEach(b=>b.addEventListener('change',()=>{
+    st[b.dataset.ck]=b.checked;
+    try{localStorage.setItem(key,JSON.stringify(st));}catch(e){}
+    paint();
+  }));
+  const rst=$('ckReset');
+  if(rst)rst.addEventListener('click',()=>{
+    st={};try{localStorage.removeItem(key);}catch(e){}paint();
+  });
+  tog.addEventListener('click',()=>{
+    const hid=full.classList.toggle('hidden');
+    tog.textContent=hid?'展开':'收起';
+  });
+  paint();
 })();
 
 </script>
