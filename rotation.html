@@ -123,6 +123,31 @@ white-space:nowrap}
 border-radius:3px;padding:0 4px;margin-left:5px;vertical-align:1.5px;font-style:normal}
 .tag.buy{background:var(--red)}.tag.sell{background:var(--green)}.tag.warn{background:var(--amber)}
 .tag.hold{background:#B9B3A6}
+/* 周内做T标签 */
+.tag.td-A{background:var(--red)}.tag.td-B{background:var(--amber)}
+.tag.td-C{background:var(--teal-d)}.tag.td-D{background:#A8A092}
+.tdmeta{display:flex;align-items:center;justify-content:space-between;gap:10px;
+ margin-top:8px;font-size:10.5px;color:var(--dim)}
+.tdmeta button{font-size:10.5px;padding:3px 10px;border:1px solid var(--teal-line);
+ background:var(--teal-bg);color:var(--teal-d);border-radius:12px;cursor:pointer;font-family:inherit;white-space:nowrap}
+.tdmeta button:hover{background:var(--teal-d);color:#fff}
+.tdmeta button:disabled{opacity:.5;cursor:wait}
+.tdhelp{border:1px solid var(--teal-line);background:var(--teal-bg);border-radius:8px;
+ padding:10px 12px;margin-top:8px;font-size:11.5px;color:var(--text);line-height:1.7}
+.tdhelp table{width:100%;border-collapse:collapse;font-size:11px;margin-top:6px}
+.tdhelp th,.tdhelp td{border-bottom:1px solid var(--teal-line);padding:5px 4px;text-align:center}
+.tdhelp th{color:var(--ink);font-weight:600}
+.tdhelp td.l,.tdhelp th.l{text-align:left}
+.tdhelp .mini{color:var(--dim);font-size:10.5px}
+.tfilter{display:inline-flex;gap:4px;margin-left:6px}
+.tfilter button{font-size:10.5px;padding:2px 8px;border:1px solid var(--teal-line);
+ background:#fff;color:var(--teal-d);border-radius:12px;cursor:pointer;font-family:inherit}
+.tfilter button.on{background:var(--teal-d);color:#fff}
+.tip{position:relative}
+.tip:hover:after{content:attr(data-tip);position:absolute;left:0;top:100%;z-index:20;
+ background:var(--ink);color:#fff;font-size:10.5px;padding:6px 9px;border-radius:5px;
+ white-space:pre-line;line-height:1.5;min-width:150px;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+
 .up{color:var(--red)}.down{color:var(--green)}.flat{color:#666}
 
 /* 列表 */
@@ -355,6 +380,31 @@ padding:0 6px;font-size:12px;color:var(--ink);font-family:inherit;font-variant-n
     <div class="fold-tip xp-detail"><!--pnid:FDGUeAass1D28vCWlICdv6-->条=综合分（灰为负）· 右侧为当日涨跌，不是买入信号 · ✕ 表示趋势或溢价不达标</div>
   </section>
 
+  <section id="secT">
+    <h2>周内做T参考 <em id="tdMeta">按波动率分层 · 47只</em><small class="foldbtn" id="tdTog">展开</small></h2>
+    <div class="note" style="font-size:11.5px;color:var(--dim)">
+      周五建仓后，周一至周四冲高卖一部分、回落买回，下个调仓日份额还原。
+    </div>
+    <div class="tdmeta" id="tdMetaBar">
+      <span id="tdMetaInfo">数据截至 — · 重算 — · 内置</span>
+      <button id="tdRecalc" title="用最新行情立即重算并缓存本季度">⟳ 立即重算</button>
+    </div>
+    <div class="tdhelp hidden" id="tdFull">
+      <div class="tfilter" id="tdFilter">
+        <button data-g="all" class="on">全部</button><button data-g="A">A适合</button>
+        <button data-g="B">B谨慎</button><button data-g="C">C次选</button><button data-g="D">D勿做</button>
+      </div>
+      <div id="tdList"></div>
+      <div style="margin-top:9px;padding-top:8px;border-top:1px dashed var(--teal-line)">
+        <b>分层策略</b><br>
+        <span class="mini">高波动(振幅≥2%)：门槛 N=2.5–3.5%，单次卖 20–30% 底仓，每周 1–2 轮，优先中韩半导体/科创50/人工智能/通信，回避卫星ETF、半导体设备（强趋势易接回）。</span><br>
+        <span class="mini">中波动(1.2–2%)：门槛 N=1.5–2%，单次卖 15–20%，只做冲高回落率&gt;55% 的，每周最多 1 次；跨境品种溢价&gt;2% 不碰。</span><br>
+        <span class="mini">低波动(&lt;1.2%)：不建议做T。国债/黄金/纳指/红利低波振幅覆盖不了成本，作为底仓长期持有即可。</span><br>
+        <span class="mini">实测：评级与做T收益相关系数 −0.13，47只中35只回转≤3次——能否赚钱主要看挂单执行，不是波动率。</span>
+      </div>
+    </div>
+  </section>
+
   <section>
     <h2><!--pnid:JqpA28a9XNzwkWYBtrRIw1-->规则速查<small class="foldbtn" id="ruleTog"><!--pnid:hcCEqul9qMagT31MmexsAk-->展开</small></h2>
     <div class="note">
@@ -532,6 +582,117 @@ POOL.forEach(([c,n,l])=>{CODE[c]=c;NAME[c]=n;LAYER[c]=l;});
 ACTIVE.forEach(([c,n])=>{NAME[c]=n;});
 const CROSS=c=>LAYER[c]==='海外'||LAYER[c]==='港股'||/^513/.test(c);
 
+/* ===== 周内做T建议（基于近1年日线四维评分+实盘回转回测，2026-11-27）
+   格式 code:[等级, 阈值N%, 单次卖出%, 日均振幅%, 冲高回落%, 波动档]
+   提示：做T收益本质是少数几笔的偶然结果，等级只代表"结构上是否具备条件"。 */
+const TADVICE_SEED={"513310":["A",3.0,25,4.66,86.0,"高"],"588000":["A",3.0,25,3.64,67.0,"高"],"159819":["A",3.0,25,3.4,71.0,"高"],"501096":["A",3.0,25,4.42,62.0,"高"],"159218":["A",3.0,25,3.95,68.0,"高"],"159516":["A",3.0,25,4.8,78.0,"高"],"515880":["A",3.0,25,4.45,74.0,"高"],"513120":["A",3.0,25,3.08,77.0,"高"],"159967":["A",3.0,25,4.09,72.0,"高"],"159530":["A",3.0,25,3.27,58.0,"高"],"159915":["A",3.0,25,2.89,61.0,"高"],"159326":["A",3.0,25,2.9,57.0,"高"],"516620":["A",3.0,25,3.26,64.0,"高"],"562800":["A",3.0,25,3.48,67.0,"高"],"515220":["A",3.0,25,2.78,64.0,"高"],"159869":["A",3.0,25,3.06,74.0,"高"],"160644":["B",3.0,25,2.61,57.0,"高"],"506008":["B",3.0,25,2.87,56.0,"高"],"159518":["B",3.0,25,2.5,76.0,"高"],"159552":["B",3.0,25,2.54,40.0,"高"],"515030":["B",3.0,25,2.73,68.0,"高"],"512100":["B",3.0,25,2.37,47.0,"高"],"561550":["B",3.0,25,2.43,43.0,"高"],"513750":["B",2.0,15,1.96,70.0,"中"],"513050":["C",3.0,25,2.03,68.0,"高"],"161128":["C",2.0,15,1.45,45.0,"中"],"513520":["C",2.0,15,1.86,56.0,"中"],"159509":["C",2.0,15,1.81,42.0,"中"],"512200":["C",3.0,25,2.32,53.0,"高"],"512690":["C",3.0,25,2.08,74.0,"高"],"513190":["C",2.0,15,1.61,43.0,"中"],"513130":["C",3.0,25,2.03,64.0,"高"],"513290":["D",2.0,15,1.66,57.0,"中"],"511380":["D",2.0,15,1.2,22.0,"中"],"510300":["D",2.0,15,1.45,31.0,"中"],"563360":["D",2.0,15,1.7,34.0,"中"],"159100":["D",2.0,15,1.56,56.0,"中"],"518850":["D",null,0,1.09,31.0,"低"],"510050":["D",2.0,15,1.3,42.0,"中"],"159735":["D",2.0,15,1.59,46.0,"中"],"513730":["D",2.0,15,1.31,57.0,"中"],"512800":["D",2.0,15,1.51,30.0,"中"],"159201":["D",2.0,15,1.44,31.0,"中"],"159545":["D",null,0,1.15,17.0,"低"],"159501":["D",null,0,1.16,39.0,"低"],"164824":["D",null,0,0.98,26.0,"低"],"511130":["D",null,0,0.39,0,"低"]};
+const TD_NOTE='做T仅为参考：门槛N至少覆盖成本；高波动≥2.5%、中波动≥1.5%；低波动不建议做。';
+
+/* ===== 做T建议：前端季度重算引擎 =====
+   数据源：STATE.data[c] 近245根前复权OHLC。评分算法与离线分析一致：
+   四维=日内空间30% + 反转节奏20% + 成本覆盖18% + 卖飞风险32%，全池百分位排名。
+   结果按季度缓存到 localStorage，跨季度或手动点"重算"时刷新。 */
+const TD_WIN=245;                 // 近1年交易日窗口
+const TD_CACHE_KEY='fr_tadvice_v2';
+let TADVICE=JSON.parse(JSON.stringify(TADVICE_SEED));  // 当前生效值，初始用种子
+let TD_META={asOf:'—', calcAt:'—', quarter:'—', source:'内置'};
+
+const TD_QUARTER=d=>{const dt=new Date(d);return dt.getFullYear()+'-Q'+(Math.floor(dt.getMonth()/3)+1);};
+const Q_OF_NOW=()=>TD_QUARTER(new Date().toISOString().slice(0,10));
+
+function tdPctRank(sortedVals,v){ // v 在有序数组中的百分位 0-100
+  if(!sortedVals.length) return 0;
+  let lo=0,hi=sortedVals.length;
+  while(lo<hi){const m=(lo+hi)>>1;if(sortedVals[m]<=v)lo=m+1;else hi=m;}
+  return lo/sortedVals.length*100;
+}
+function tdMean(a){return a.length?a.reduce((s,x)=>s+x,0)/a.length:0;}
+function tdStd(a){const m=tdMean(a);return Math.sqrt(tdMean(a.map(x=>(x-m)*(x-m))));}
+function tdCorr(x,y){const n=Math.min(x.length,y.length);if(n<3)return 0;
+  const mx=tdMean(x),my=tdMean(y);let num=0,dx=0,dy=0;
+  for(let i=0;i<n;i++){const a=x[i]-mx,b=y[i]-my;num+=a*b;dx+=a*a;dy+=b*b;}
+  return (dx&&dy)?num/Math.sqrt(dx*dy):0;}
+
+/* 单只标的近窗口指标（bars:[[date,o,c,h,l,v],...]） */
+function tdMetrics(bars){
+  if(!bars||bars.length<60) return null;
+  const a=bars.slice(-TD_WIN), n=a.length;
+  const O=a.map(x=>x[1]),C=a.map(x=>x[2]),H=a.map(x=>x[3]),L=a.map(x=>x[4]);
+  const amp=[],shade=[],intr=[],ovn=[];
+  for(let i=1;i<n;i++){
+    const pc=C[i-1]; if(!pc) continue;
+    amp.push((H[i]-L[i])/pc);
+    shade.push((H[i]-Math.max(O[i],C[i]))/pc + (Math.min(O[i],C[i])-L[i])/pc);
+    intr.push(C[i]/O[i]-1); ovn.push(O[i]/pc-1);
+  }
+  if(amp.length<40) return null;
+  // 冲高回落概率：当日最高较前收>1% 时，收盘较最高回落>0.5%
+  let hs=0,fd=0;
+  for(let i=1;i<n;i++){const pc=C[i-1];if(!pc)continue;
+    if(H[i]/pc-1>0.01){hs++;if(C[i]<H[i]*0.995)fd++;}}
+  const fade=hs?fd/hs:0;
+  const intrBp=tdMean(intr)*10000, ovnBp=tdMean(ovn)*10000;
+  const dep=(Math.abs(intrBp)+Math.abs(ovnBp))?ovnBp/(Math.abs(intrBp)+Math.abs(ovnBp)):0;
+  const yearRet=C[n-1]/C[0]-1;
+  const price=C[n-1];
+  const cost=0.0002+0.001/price;          // 佣金双边万1 + 半个价差双边
+  const ampMean=tdMean(amp);
+  return {amp:ampMean,shade:tdMean(shade),fade,
+          intrBp,ovnBp,dep,yearRet,cost,ratio:ampMean/cost,
+          net:ampMean-cost};
+}
+
+/* 全池重算：返回 code->[grade,N,pos,amp,fade,volband] */
+function recalcTAdvice(data){
+  if(!data||!POOL.length) return null;
+  const M={};
+  POOL.forEach(([c])=>{const m=tdMetrics(data[c]||[]);if(m)M[c]=m;});
+  const codes=Object.keys(M); if(codes.length<12) return null;
+  const amps=codes.map(c=>M[c].amp).sort((a,b)=>a-b);
+  const shades=codes.map(c=>M[c].shade).sort((a,b)=>a-b);
+  const ratios=codes.map(c=>M[c].ratio).sort((a,b)=>a-b);
+  const fades=codes.map(c=>M[c].fade).sort((a,b)=>a-b);
+  const yrets=codes.map(c=>Math.abs(M[c].yearRet)).sort((a,b)=>a-b);
+  const out={};
+  codes.forEach(c=>{
+    const m=M[c];
+    const sSpace=tdPctRank(amps,m.amp);
+    const sShade=tdPctRank(shades,m.shade);
+    const sCost=Math.min(100,tdPctRank(ratios,m.ratio));
+    const sFade=tdPctRank(fades,m.fade);
+    const sDep=Math.max(0,100-Math.abs(m.dep*100-10)*0.9);
+    const sTrend=Math.max(0,100-tdPctRank(yrets,Math.abs(m.yearRet))*0.8);
+    const sFly=0.6*sDep+0.4*sTrend;
+    const score=0.30*sSpace+0.20*sShade+0.18*sCost+0.12*sFade+0.20*sFly;
+    const grade=score>=62?'A':score>=50?'B':score>=40?'C':'D';
+    const ampPct=m.amp*100;
+    const volband=ampPct>=2?'高':ampPct>=1.2?'中':'低';
+    const N=ampPct>=2?3.0:ampPct>=1.2?2.0:null;
+    const pos=ampPct>=2?25:ampPct>=1.2?15:0;
+    out[c]=[grade,N,pos,+ampPct.toFixed(2),+(m.fade*100).toFixed(0),volband,+score.toFixed(1)];
+  });
+  return out;
+}
+
+/* 应用重算结果（带季度缓存）；force=true 强制重算 */
+function applyTAdvice(data,force,asOf){
+  if(!data) return;
+  asOf=asOf||STATE&&STATE.cal&&STATE.cal[STATE.cal.length-1]||'';
+  const q=Q_OF_NOW();
+  const cached=LS.get(TD_CACHE_KEY,null);
+  if(!force&&cached&&cached.q===q&&cached.advice&&Object.keys(cached.advice).length>=12){
+    TADVICE=cached.advice;
+    TD_META={asOf:cached.asOf||'—',calcAt:cached.calcAt||'—',quarter:q,source:'季度缓存'};
+    return;
+  }
+  const fresh=recalcTAdvice(data);
+  if(!fresh) return;                       // 数据不足：保留当前值
+  TADVICE=fresh;
+  const now=new Date().toISOString().slice(0,16).replace('T',' ');
+  TD_META={asOf,calcAt:now,quarter:q,source:'本次重算'};
+  LS.set(TD_CACHE_KEY,{q,asOf,calcAt:now,advice:fresh});
+}
+
 /* 内置溢价快照（2026-11-26 收盘 价格/净值-1，%）*/
 const PREM_SNAP={'159509':39.7,'159501':20.1,'161128':12.1,'513310':6.0,'513290':4.0,'513520':2.3,
 '159100':2.1,'164824':1.9,'160644':1.6,'159518':1.6,'513050':1.0,'501096':0.9,'159545':0.1,
@@ -647,6 +808,15 @@ function nl(c,extra){
   return `<a class="lk" href="${siteUrl(c)}" target="_blank" rel="noopener">${NAME[c]||c}</a>${extra||''}`;
 }
 
+/* 做T标签：等级小标 + 悬浮参数提示 */
+function tTag(c){
+  const a=TADVICE[c]; if(!a) return '';
+  const [g,N,pos,amp,fade,vb]=a;
+  const tip=`做T${g}级 · ${vb}波动\n日均振幅 ${amp}% · 冲高回落 ${fade}%\n`+
+    (N?`建议门槛 N≥${N}% · 单次卖 ${pos}% 底仓`:'空间不足，不建议做T');
+  const txt = N ? `T${g}·N${N}` : `T${g}·勿做`;
+  return `<i class="tag td-${g} tip" data-tip="${tip}">${txt}</i>`;
+}
 function setMsg(t,err){const m=$('pmsg');m.textContent=t;m.className='msg'+(err?' err':'');}
 function setProg(p){$('pbi').style.width=Math.round(p*100)+'%';}
 
@@ -1523,6 +1693,36 @@ function marketPhase(){
   return '收盘后';
 }
 let STATE=null;
+/* ===== 周内做T参考区渲染 ===== */
+function renderTAdvice(){
+  const box=$('tdList'); if(!box) return;
+  const names=Object.keys(TADVICE).sort((a,b)=>{
+    const ord={A:0,B:1,C:2,D:3};
+    return ord[TADVICE[a][0]]-ord[TADVICE[b][0]] || TADVICE[b][3]-TADVICE[a][3];
+  });
+  const g=window.__tdFilter||'all';
+  const mi=$('tdMetaInfo');
+  if(mi){
+    let nx='—';
+    if(TD_META.quarter!=='—'){
+      const [yy,qq]=TD_META.quarter.split('-'); const qn=+qq.slice(-1);
+      nx=(qn===4?(parseInt(yy)+1):yy)+'-Q'+(qn===4?1:qn+1);
+    }
+    mi.textContent=`数据截至 ${TD_META.asOf} · 重算 ${TD_META.calcAt} (${TD_META.source}) · 下次 ${nx} 自动更新`;
+  }
+  let h='<table><thead><tr><th class="l">标的</th><th>级</th><th>评分</th><th>波动</th><th>振幅%</th><th>回落%</th><th>门槛N%</th><th>卖出%</th></tr></thead><tbody>';
+  names.forEach(c=>{
+    const a=TADVICE[c]; if(g!=='all'&&a[0]!==g) return;
+    const [gr,N,pos,amp,fade,vb,sc]=a;
+    h+=`<tr><td class="l">${nl(c)}</td><td><span class="tag td-${ gr}">${gr}</span></td>`+
+       `<td>${sc!=null?sc.toFixed(1):'—'}</td>`+
+       `<td>${vb}</td><td class="${amp>=2?'up':''}">${amp.toFixed(1)}</td><td>${fade.toFixed(0)}</td>`+
+       `<td>${N!=null?N:'—'}</td><td>${pos||'—'}</td></tr>`;
+  });
+  h+='</tbody></table>';
+  box.innerHTML=h;
+}
+
 function renderAll(){
   const {met,cal,sel,w,k,pv,passed,passedCount,next}=STATE;
   const money=CFG.money||100000;
@@ -1652,11 +1852,12 @@ function renderAll(){
 
   // 警示
   warn();
+  renderTAdvice();
 }
 
 function itemRow(c,a,sh,amt){
   const cls=a==='买入'||a==='加仓'?'buy':'sell';
-  return `<div class="item"><div class="l"><div class="nm">${nl(c)}<i class="tag ${cls}">${a}</i></div>
+  return `<div class="item"><div class="l"><div class="nm">${nl(c)}<i class="tag ${cls}">${a}</i> ${tTag(c)}</div>
     <div class="sub">${c} · 现价 ${STATE.met[c].px.toFixed(3)}</div></div>
     <div class="r"><div class="wt ${cls==='buy'?'up':'down'}">${sh>0?'+':''}${fmt(sh)}份</div>
     <div class="amt">¥${fmt(amt)}</div></div></div>`;
@@ -1778,7 +1979,7 @@ function renderRank(met){
     const ok=m.trend&&(!CROSS(c)||p==null||p<=8);
     h+=`<div class="item"><div class="rk">${i+1}</div>
       <div class="l"><div class="nm">${nl(c,ok?'':'<span class="dim"> ✕</span>')}</div>
-      <div class="sub">综${(m.comp*100).toFixed(0)} · 动#${m.momR} · 指#${m.tdxR||'—'}(${m.tdx!=null?m.tdx.toFixed(0):'—'}) · 溢${p!=null?p.toFixed(1)+'%':'—'}</div></div>
+      <div class="sub">综${(m.comp*100).toFixed(0)} · 动#${m.momR} · 指#${m.tdxR||'—'}(${m.tdx!=null?m.tdx.toFixed(0):'—'}) · 溢${p!=null?p.toFixed(1)+'%':'—'} ${tTag(c)}</div></div>
       <div class="sbar"><i class="${m.comp<0.5?'neg':''}" style="width:${(s*100).toFixed(0)}%"></i></div>
       <div class="pct ${cls(m.day)}">${(m.day*100).toFixed(1)}%</div></div>`;
   });
@@ -2220,6 +2421,7 @@ async function run(){
     const effFreq=strat()==='dual_dyn'?(adv==='单周'?1:2):CFG.freq;
     const next=nextRebal(cal,effFreq);
     STATE={met,cal,sel:finSel,w,k,pv,passed,passedCount,rank,next,data,mkt,rawSel,rawW,defMode,foreignSel,adv,effFreq};
+    applyTAdvice(data,false,cal[cal.length-1]||'');   // 季度重算做T建议
     renderAll();
     renderDca(); // 纳指定投信号（独立于轮动）
     renderAutoPlan(); // 智能决策总控
@@ -2446,6 +2648,30 @@ if($('xpBtn')) $('xpBtn').onclick=()=>applyExplain(!XP_ON);
 applyExplain(false); // 默认全部折叠，仅显示结论
 
 run();
+
+/* 做T参考区：折叠 + 筛选（追加在初始化后） */
+(function(){
+  const tog=$('tdTog'), full=$('tdFull');
+  if(tog&&full) tog.onclick=()=>{full.classList.toggle('hidden');tog.textContent=full.classList.contains('hidden')?'展开':'收起';renderTAdvice();};
+  const rc=$('tdRecalc');
+  if(rc) rc.onclick=()=>{
+    if(!STATE||!STATE.data){return;}
+    rc.disabled=true; const old=rc.textContent; rc.textContent='计算中…';
+    setTimeout(()=>{
+      try{ applyTAdvice(STATE.data,true,STATE.cal&&STATE.cal[STATE.cal.length-1]); renderTAdvice(); }
+      catch(e){ setMsg('做T重算失败：'+e.message,true); }
+      rc.disabled=false; rc.textContent=old;
+    },30);
+  };
+  const flt=$('tdFilter');
+  if(flt) flt.onclick=e=>{
+    const b=e.target.closest('button'); if(!b) return;
+    window.__tdFilter=b.dataset.g;
+    [...flt.children].forEach(x=>x.classList.toggle('on',x===b));
+    renderTAdvice();
+  };
+})();
+
 </script>
 </body>
 </html>
