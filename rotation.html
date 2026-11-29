@@ -273,7 +273,8 @@ text-align:right;padding:0 7px;font-size:12.5px;color:var(--ink);font-family:inh
 .erow .del:active{color:var(--red)}
 
 /* 调仓档案 */
-.bb .btn{font-size:13px;letter-spacing:0}
+.bb .btn{font-size:12.5px;letter-spacing:0}
+.bb a.btn{display:flex;align-items:center;justify-content:center;text-decoration:none}
 .seg{display:flex;gap:6px;margin-bottom:12px}
 .seg button{flex:1;height:38px;border-radius:8px;border:1px solid var(--line);background:#fff;
 color:var(--dim);font-size:13px;font-weight:600;font-family:inherit;cursor:pointer}
@@ -504,6 +505,7 @@ padding:0 6px;font-size:12px;color:var(--ink);font-family:inherit;font-variant-n
 <div class="bottombar"><div class="bb">
   <button class="btn s" id="btnRefresh"><!--pnid:zpcWlZ4FcFGQQv61VbwRK0-->刷新</button>
   <button class="btn s" id="btnPf"><!--pnid:X983lZquAsThbbKf2WjAJG-->实盘</button>
+  <a class="btn s" href="backtest.html">收益回测</a>
   <button class="btn p" id="btnHis"><!--pnid:tXDMiJ37d9wO8p5tD9r6d6-->调仓档案</button>
 </div></div>
 
@@ -2769,6 +2771,14 @@ run();
     tog.textContent=hid?'展开':'收起';
   });
   paint();
+})();
+
+/* 站点内导航：从收益回测页跳转过来时自动展开对应抽屉 */
+(function(){
+  const a=new URLSearchParams(location.search).get('action');
+  if(a==='pf'||a==='history'){
+    setTimeout(()=>{a==='pf'?openPf():openHistory('rec');},60);
+  }
 })();
 
 </script>
