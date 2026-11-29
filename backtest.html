@@ -409,7 +409,7 @@ document.querySelectorAll('[data-q]').forEach(b=>{
     if(q==='all'){$('sy').value=2016;$('sm').value=1;$('ey').value=9999}
     else{
       const last=DATES[DATES.length-1], y=+last.slice(0,4), m=+last.slice(5,7);
-      const target=new Date(y,m-1-q,1);
+      const target=new Date(y-q,m-1,1);
       $('sy').value=target.getFullYear();$('sm').value=target.getMonth()+1;$('ey').value=9999;
     }
     draw();
