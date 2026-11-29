@@ -5,9 +5,12 @@
 <meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport">
 <meta content="yes" name="apple-mobile-web-app-capable">
 <meta content="default" name="apple-mobile-web-app-status-bar-style">
-<meta content="轮动台" name="apple-mobile-web-app-title">
+<meta content="基金轮动台" name="apple-mobile-web-app-title">
 <meta content="#2C3E50" name="theme-color">
-<title>轮动台 · 48只自选</title>
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
+<link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png">
+<link rel="manifest" href="./manifest.json">
+<title>基金轮动台</title>
 <style>
 :root{--ink:#2C3E50;--teal:#5F9E8F;--teal-d:#3C7A6A;--teal-bg:#EAF3EF;--teal-line:#D6E4DC;
 --paper:#F7F4ED;--line:#E4DDD0;--text:#3A4048;--dim:#88827A;--dim2:#A8A092;
@@ -315,7 +318,7 @@ padding:0 6px;font-size:12px;color:var(--ink);font-family:inherit;font-variant-n
 <div class="wrap">
   <header>
     <div>
-      <h1><!--pnid:YktFOcwStfwMWuaslj88hI-->轮动台 <span id="poolMeta"><!--pnid:dhNZaykBAzG03hHqATe8WV-->50只自选 · 动量+指标双打分</span></h1>
+      <h1><!--pnid:YktFOcwStfwMWuaslj88hI-->基金轮动台 <span id="poolMeta"><!--pnid:dhNZaykBAzG03hHqATe8WV-->动量+指标双打分</span></h1>
       <div class="meta" id="meta"><!--pnid:XVFleFSz4hja3aqEn4TyfW-->数据准备中…</div>
     </div>
     <div id="xpBar"><button id="xpBtn" type="button"><!--pnid:HOJUTKzVt5oXf45hQ0Pyv2-->说明 ▾</button><span id="gear"><!--pnid:MZhnCiQmWJAgNpko1wcnKA-->⚙</span></div>
@@ -1660,6 +1663,29 @@ function syncFromDom(){
   });
   PF_EDIT.items=arr;
 }
+/* 添加持仓下拉：手动输入固定首位，其余按「常用 → 类别分组（组内代码升序）」排列 */
+function pfAddOptions(){
+  let h='<option value="__man">✎ 手动输入代码…</option>';
+  const freq={};
+  if(PF&&PF.items) PF.items.forEach(x=>{if(x.code) freq[x.code]=(freq[x.code]||0)+100;});
+  ACTS.forEach(a=>(a.items||[]).forEach(x=>{if(x.code) freq[x.code]=(freq[x.code]||0)+1;}));
+  const common=Object.keys(freq).filter(c=>NAME[c])
+    .sort((a,b)=>freq[b]-freq[a]||a.localeCompare(b));
+  if(common.length) h+='<optgroup label="常用（持仓/调仓档案）">'
+    +common.map(c=>`<option value="${esc(c)}">${esc(NAME[c])} · ${esc(c)}</option>`).join('')+'</optgroup>';
+  const groups={};
+  const add=(c,n,l)=>{(groups[l]=groups[l]||[]).push([c,n]);};
+  POOL.forEach(([c,n,l])=>add(c,n,l));
+  ACTIVE.forEach(([c,n])=>add(c,n,'主动权益'));
+  Object.keys(EXT||{}).forEach(c=>{if(!NAME[c]) add(c,c,'其他');});
+  ['A成长','A价值','港股','海外','债商','主动权益','其他'].forEach(l=>{
+    const arr=groups[l]; if(!arr||!arr.length) return;
+    arr.sort((a,b)=>a[0].localeCompare(b[0]));
+    h+=`<optgroup label="${l}">`
+      +arr.map(([c,n])=>`<option value="${esc(c)}">${esc(n)} · ${esc(c)}</option>`).join('')+'</optgroup>';
+  });
+  return h;
+}
 function renderPfEditor(){
   const E=PF_EDIT;
   let h=`<div style="display:flex;gap:9px">
@@ -1692,8 +1718,7 @@ function renderPfEditor(){
     <div style="display:flex;gap:8px">
       <select id="pfAddCode" style="flex:1;height:40px;border:1px solid var(--line);border-radius:8px;
         background:#fff;padding:0 9px;font-size:13px;font-family:inherit;color:var(--ink)">
-        ${POOL.map(([c,n])=>`<option value="${c}">${n} · ${c}</option>`).join('')}
-        <option value="__man">手动输入代码…</option>
+        ${pfAddOptions()}
       </select>
       <button class="btn s" id="pfAddBtn" style="flex:0 0 74px;height:40px;font-size:13px">添加</button>
     </div>
@@ -1854,7 +1879,7 @@ function renderAll(){
   const money=CFG.money||100000;
   // 头部
   const last=cal[cal.length-1];
-  $('poolMeta').textContent=(POOL.length+ACTIVE.length)+'只自选 · 动量+指标双打分';
+  $('poolMeta').textContent='动量+指标双打分';
   $('rankMeta').textContent=POOL.length+'只 · 按综合分';
   $('meta').innerHTML=`数据 <b>${last}</b> · ${Object.keys(met).filter(c=>met[c]).length}/${POOL.length} 只 · `+
     marketPhase();
