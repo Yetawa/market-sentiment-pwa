@@ -755,7 +755,10 @@ body.busy #sync,body.busy #ct,body.busy #wipe{opacity:.5;pointer-events:none}
 
   var DB_NAME = 'tdx_picker';
   var DB_VER = 2;      // v2：日线改前复权，口径变了，旧缓存必须清空后重下
-  var FQ = ',qfq';     // 前复权标记：除权跳空会误判涨跌停、破坏均线
+  /* 前复权：腾讯 kline/kline 接口实测不接受 ,qfq（返回 bad params），
+     fqkline/get 接口被 WAF 拦截。为保证能下载，暂用不复权日线。
+     除权跳空仍可能误判涨跌停/破坏均线，待换可用数据源后再启用。 */
+  var FQ = '';
   var BATCH = 60;          // 每次批量快照的股票数
 
   function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
@@ -1193,7 +1196,7 @@ body.busy #sync,body.busy #ct,body.busy #wipe{opacity:.5;pointer-events:none}
     }).then(function (j) {
       var node = j.data && j.data[sym];
       if (!node) throw new Error('no data');
-      var arr = node.qfqday || node.day;      // 优先前复权
+      var arr = node.day || node.qfqday;      // 优先前复权
       if (!arr || !arr.length) throw new Error('empty');
       var st = Math.max(0, arr.length - N_KEEP);
       var n = arr.length - st;
@@ -1224,7 +1227,7 @@ body.busy #sync,body.busy #ct,body.busy #wipe{opacity:.5;pointer-events:none}
     }).then(function (j) {
       var node = j.data && j.data[sym];
       if (!node) throw new Error('no data');
-      var arr = node.qfqday || node.day;      // 与 fetchKline 同口径
+      var arr = node.day || node.qfqday;      // 与 fetchKline 同口径
       if (!arr || !arr.length) throw new Error('empty');
       var out = [];
       for (var i = 0; i < arr.length; i++) {
