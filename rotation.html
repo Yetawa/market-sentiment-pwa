@@ -668,7 +668,7 @@ let TADVICE=JSON.parse(JSON.stringify(TADVICE_SEED));  // 当前生效值，初�
 let TD_META={asOf:'—', calcAt:'—', quarter:'—', source:'内置'};
 
 const TD_QUARTER=d=>{const dt=new Date(d);return dt.getFullYear()+'-Q'+(Math.floor(dt.getMonth()/3)+1);};
-const Q_OF_NOW=()=>TD_QUARTER(new Date().toISOString().slice(0,10));
+const Q_OF_NOW=()=>TD_QUARTER(ymd(new Date())); // 本地日期，避免UTC季度边界差一天
 
 function tdPctRank(sortedVals,v){ // v 在有序数组中的百分位 0-100
   if(!sortedVals.length) return 0;
@@ -1144,17 +1144,19 @@ function inDefense(){ // 当前策略是否进入避险
   return !!(STATE&&defenseActive(STATE.mkt));
 }
 
-async function loadAll(){
+async function loadAll(force=false){
   const today=ymd(new Date());
   const ck='fr_k_'+today;
   let cached=LS.get(ck,null), stale=false;
-  if(!cached){
-    const keys=Object.keys(localStorage).filter(k=>k.indexOf('fr_k_')===0).sort();
-    if(keys.length){ cached=LS.get(keys[keys.length-1],null); stale=true; }
-  }
-  if(cached&&Object.keys(cached).length>=POOL.length-2){
-    setMsg(stale?'离线数据（最近一次缓存）· 点刷新重新拉取':'使用今日缓存 · 点刷新重新拉取',stale);
-    return cached;
+  if(!force){ // 手动刷新时跳过所有缓存，强制重新拉取
+    if(!cached){
+      const keys=Object.keys(localStorage).filter(k=>k.indexOf('fr_k_')===0).sort();
+      if(keys.length){ cached=LS.get(keys[keys.length-1],null); stale=true; }
+    }
+    if(cached&&Object.keys(cached).length>=POOL.length-2){
+      setMsg(stale?'离线数据（最近一次缓存）· 点刷新重新拉取':'使用今日缓存 · 点刷新重新拉取',stale);
+      return cached;
+    }
   }
   const out={}; let done=0, fail=[];
   const q=POOL.map(x=>x[0]);
@@ -2499,10 +2501,10 @@ function renderCmpTab(){
 }
 
 /* ================= 主流程 ================= */
-async function run(){
+async function run(force=false){
   try{
     $('btnRefresh').disabled=true;
-    const data=await loadAll();
+    const data=await loadAll(force);
     const cal=buildCalendar(data);
     const met={};
     POOL.forEach(([c])=>{
@@ -2547,7 +2549,13 @@ async function run(){
 }
 
 /* ================= 交互 ================= */
-$('btnRefresh').onclick=()=>{LS.del('fr_k_'+ymd(new Date()));setProg(0);run();};
+$('btnRefresh').onclick=()=>{
+  // 强制刷新：清掉行情与各派生信号缓存，并跳过 loadAll 的缓存回退
+  ['fr_k_','fr_dca_','fr_gold_','fr_idx_','fr_ext_'].forEach(p=>{
+    Object.keys(localStorage).filter(k=>k.startsWith(p)).forEach(k=>localStorage.removeItem(k));
+  });
+  setProg(0); run(true);
+};
 $('gear').onclick=()=>openDrawer(true);
 $('mask').onclick=()=>openDrawer(false);
 $('dwClose').onclick=()=>openDrawer(false);
@@ -2690,7 +2698,12 @@ $('lnkBreadth').onclick=e=>{
   if(!box.classList.contains('hidden')) box.scrollIntoView({behavior:'smooth',block:'nearest'});
 };
 $('btnReset').onclick=()=>{if(confirm('清空持仓记录？下次打开会重新显示建仓建议。')){LS.del('fr_hold');location.reload();}};
-$('btnClear').onclick=()=>{Object.keys(localStorage).filter(k=>k.startsWith('fr_k_')).forEach(k=>localStorage.removeItem(k));setMsg('缓存已清除');};
+$('btnClear').onclick=()=>{
+  ['fr_k_','fr_dca_','fr_gold_','fr_idx_','fr_ext_'].forEach(p=>{
+    Object.keys(localStorage).filter(k=>k.startsWith(p)).forEach(k=>localStorage.removeItem(k));
+  });
+  setMsg('缓存已清除，点刷新重新拉取');
+};
 $('btnExport').onclick=()=>{
   const blob=new Blob([JSON.stringify({cfg:CFG,hold:LS.get('fr_hold',null),pf:PF,prem:CFG.prem||{},recs:RECS,acts:ACTS},null,1)],{type:'application/json'});
   const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
@@ -2754,7 +2767,7 @@ function applyExplain(on){
   if(on && typeof renderTAdvice==='function') renderTAdvice();
 }
 if($('xpBtn')) $('xpBtn').onclick=()=>applyExplain(!XP_ON);
-applyExplain(false); // 默认全部折叠，仅显示结论
+if(!['fr_f1','fr_f2','fr_f3'].some(k=>!!LS.get(k,0))) applyExplain(false); // 有展开记忆则保留用户偏好，不强制全折叠
 
 run();
 
