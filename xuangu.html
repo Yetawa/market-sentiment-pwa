@@ -9,12 +9,28 @@
 <meta content="选股" name="apple-mobile-web-app-title">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="color-scheme" content="light">
-<link rel="manifest" href="data:application/manifest+json;base64,eyJuYW1lIjoi6Ieq57yW5YWs5byP6YCJ6IKhIiwic2hvcnRfbmFtZSI6IumAieiCoSIsImRlc2NyaXB0aW9uIjoi6YCa6L6+5L+h5YWs5byP6YCJ6IKhIMK3IOacrOWcsOaXpee6v+e8k+WtmCDCtyDlha3lpKfnrZbnlaUiLCJsYW5nIjoiemgtQ04iLCJzdGFydF91cmwiOiIuL3h1YW5ndS5odG1sIiwic2NvcGUiOiIuLyIsImRpc3BsYXkiOiJzdGFuZGFsb25lIiwib3JpZW50YXRpb24iOiJwb3J0cmFpdCIsImJhY2tncm91bmRfY29sb3IiOiIjRjdGNEVEIiwidGhlbWVfY29sb3IiOiIjMkMzRTUwIiwiaWNvbnMiOlt7InNyYyI6Ii4vaWNvbi0xOTIucG5nIiwic2l6ZXMiOiIxOTJ4MTkyIiwidHlwZSI6ImltYWdlL3BuZyIsInB1cnBvc2UiOiJhbnkifSx7InNyYyI6Ii4vaWNvbi01MTIucG5nIiwic2l6ZXMiOiI1MTJ4NTEyIiwidHlwZSI6ImltYWdlL3BuZyIsInB1cnBvc2UiOiJhbnkgbWFza2FibGUifSx7InNyYyI6Ii4vaWNvbi5zdmciLCJzaXplcyI6ImFueSIsInR5cGUiOiJpbWFnZS9zdmcreG1sIiwicHVycG9zZSI6ImFueSJ9XX0=">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="manifest" href="./xuangu-manifest.json">
 <link href="data:image/png;base64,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" rel="apple-touch-icon">
+<meta name="description" content="通达信公式选股，六大策略本地扫描全市场约 4600 只股票。日线缓存在浏览器本地，不联网也能复盘，支持回测与入选汇总。">
+<link rel="canonical" href="https://yetawa.github.io/market-sentiment-pwa/xuangu.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="自编公式选股">
+<meta property="og:title" content="自编公式选股 · 本地版">
+<meta property="og:description" content="六大策略本地扫描全市场，日线缓存在浏览器本地，支持回测与入选汇总。">
+<meta property="og:url" content="https://yetawa.github.io/market-sentiment-pwa/xuangu.html">
+<meta property="og:image" content="https://yetawa.github.io/market-sentiment-pwa/icon-512.png">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="自编公式选股 · 本地版">
+<meta name="twitter:description" content="六大策略本地扫描全市场，日线缓存在浏览器本地，支持回测与入选汇总。">
+<meta name="twitter:image" content="https://yetawa.github.io/market-sentiment-pwa/icon-512.png">
 <title>自编公式选股</title>
 <style>
-:root{--ink:#2C3E50;--teal:#5F9E8F;--paper:#F7F4ED;--line:#E4DDD0;--text:#333;--dim:#8A8578;
---red:#C0392B;--green:#1E8449}
+:root{--ink:#2C3E50;--teal:#5F9E8F;--teal-t:#3F7A6B;--paper:#F7F4ED;--line:#E4DDD0;--text:#333;
+--dim:#6B6658;--dim2:#726D5B;--red:#C0392B;--green:#1E8449;
+--ok:#3F7A6B;--warn:#8A6114;--bad:#A33}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{width:100%;overflow-x:hidden}
 body{background:var(--paper);color:var(--text);font-size:15px;line-height:1.6;
@@ -41,22 +57,22 @@ section{margin-bottom:20px}
 h2{font-size:15px;color:var(--ink);font-weight:600;border-left:3px solid var(--teal);
 padding-left:9px;display:flex;align-items:center;margin-bottom:8px;line-height:1.3}
 h2 em{font-style:normal;font-size:11.5px;color:var(--dim);font-weight:400;margin-left:8px}
-h2 small{font-size:11px;color:#A8A092;font-weight:400;margin-left:auto}
+h2 small{font-size:11px;color:var(--dim2);font-weight:400;margin-left:auto}
 .tb{background:#fff;border-radius:9px;box-shadow:0 1px 3px rgba(44,62,80,.06);overflow:hidden}
 .item{display:flex;align-items:center;justify-content:space-between;padding:11px 13px;border-top:1px solid var(--line)}
 .item:first-child{border-top:none}
 .l{flex:1 1 auto;min-width:0;padding-right:10px}
 a.l,a.q{display:block;text-decoration:none;color:inherit;-webkit-tap-highlight-color:transparent}
 a.l:active,a.q:active{opacity:.6}
-.jal{font-style:normal;color:#C3BBAE;font-size:12px;margin-left:3px;vertical-align:1px}
+.jal{font-style:normal;color:#8A8375;font-size:12px;margin-left:3px;vertical-align:1px}
 .nm{font-size:14.5px;color:var(--ink);font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sub{font-size:11.5px;color:var(--dim);margin-top:3px;font-variant-numeric:tabular-nums;
 overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chg{flex:0 0 auto;font-size:16px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
 .up{color:var(--red)}.down{color:var(--green)}.flat{color:#666}
 .st{display:inline-block;font-style:normal;font-size:9.5px;line-height:1.4;color:#fff;
-background:#B0846A;border-radius:3px;padding:0 3px;margin-left:4px;vertical-align:1.5px}
-.multi{font-size:10px;color:var(--teal);border:1px solid #CBDCD7;border-radius:3px;
+background:#8E6749;border-radius:3px;padding:0 3px;margin-left:4px;vertical-align:1.5px}
+.multi{font-size:10px;color:var(--teal-t);border:1px solid #CBDCD7;border-radius:3px;
 padding:0 3px;margin-left:4px;vertical-align:1.5px;white-space:nowrap}
 
 .empty{background:#fff;border-radius:9px;padding:30px 18px;text-align:center;color:var(--dim);
@@ -89,9 +105,9 @@ display:grid;grid-template-columns:1fr 1fr;overflow:hidden}
 .k:nth-child(2n){border-right:none}
 .k span{display:block;font-size:11.5px;color:var(--dim)}
 .k b{display:block;font-size:17px;font-weight:600;font-variant-numeric:tabular-nums;margin-top:2px}
-.note{font-size:11.5px;color:#A8A092;line-height:1.9;margin:3px 0 6px}
+.note{font-size:11.5px;color:var(--dim2);line-height:1.9;margin:3px 0 6px}
 .note>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:4px;
-color:#A8A092;font-size:11.5px;padding:3px 0;-webkit-tap-highlight-color:transparent}
+color:var(--dim2);font-size:11.5px;padding:3px 0;-webkit-tap-highlight-color:transparent}
 .note>summary::-webkit-details-marker{display:none}
 .note>summary::after{content:'▾';font-size:9px;line-height:1;transform:translateY(1px)}
 .note[open]>summary::after{content:'▴'}
@@ -100,8 +116,8 @@ color:#A8A092;font-size:11.5px;padding:3px 0;-webkit-tap-highlight-color:transpa
 /* 入选汇总 */
 .smeta{font-size:12.5px;color:var(--dim);margin:-2px 0 3px}
 .smeta b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
-.sorts{font-size:11.5px;color:#A8A092;margin-bottom:5px}
-.sorts b{color:var(--teal);font-weight:600}
+.sorts{font-size:11.5px;color:var(--dim2);margin-bottom:5px}
+.sorts b{color:var(--teal-t);font-weight:600}
 .tw{overflow:auto;overscroll-behavior-x:contain;background:#fff;border-radius:9px;
 box-shadow:0 1px 3px rgba(44,62,80,.07);margin-bottom:12px}
 .tw table{border-collapse:collapse;table-layout:fixed;width:496px}
@@ -110,7 +126,7 @@ text-align:right;white-space:nowrap;cursor:pointer;user-select:none;-webkit-user
 position:sticky;top:0;z-index:2;box-shadow:inset 0 -1px 0 #D8D0BE}
 .tw th:first-child{text-align:left;left:0;z-index:3;
 box-shadow:inset 0 -1px 0 #D8D0BE,3px 0 5px -2px rgba(44,62,80,.10)}
-.tw th.on{color:var(--teal);background:#E4DDCC}
+.tw th.on{color:var(--teal-t);background:#E4DDCC}
 .tw th.on:first-child{background:#E4DDCC}
 .tw th u{text-decoration:none;font-size:9.5px;margin-left:1px}
 .tw td{padding:8px 4px;border-top:1px solid var(--line);font-size:11.5px;text-align:right;
@@ -121,9 +137,9 @@ border-right:1px solid var(--line);box-shadow:3px 0 5px -2px rgba(44,62,80,.16)}
 box-shadow:inset 0 -1px 0 #D8D0BE,3px 0 5px -2px rgba(44,62,80,.10)}
 .tw td.nm{text-align:left;line-height:1.32}
 .tw td.nm a.q b{font-weight:500;color:var(--ink);font-size:12.5px}
-.tw td.nm a.q i{font-style:normal;display:block;font-size:9.5px;color:#9A9385;
+.tw td.nm a.q i{font-style:normal;display:block;font-size:9.5px;color:var(--dim2);
 font-family:ui-monospace,Menlo,monospace}
-.tw td.nm s{text-decoration:none;display:block;font-size:9.5px;color:var(--teal);margin-top:1px}
+.tw td.nm s{text-decoration:none;display:block;font-size:9.5px;color:var(--teal-t);margin-top:1px}
 .tw td.dt{color:#6B7280;font-size:11px}
 .tw td.up{color:var(--red)}
 .tw td.down{color:var(--green)}
@@ -191,6 +207,37 @@ background:#FAF8F3;color:var(--ink);font-size:14px;font-weight:500;letter-spacin
 .mrow button.mok{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:600}
 .mrow button.mok.warn{background:#A33;border-color:#A33}
 
+/* 数据新鲜度条：选股页面是拿来下单的，数据截止日必须一直可见 */
+.fresh{display:none;align-items:center;gap:7px;margin:-4px 0 12px;padding:7px 11px;
+border-radius:8px;font-size:12px;line-height:1.5;border:1px solid transparent}
+.fresh b{font-weight:600;font-variant-numeric:tabular-nums}
+.fresh .dot{flex:0 0 auto;width:6px;height:6px;border-radius:50%;background:currentColor}
+.fresh .sp{margin-left:auto;font-size:11.5px;opacity:.9;cursor:pointer;
+text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
+.fresh.ok{color:#2E5F53;background:#EDF4F1;border-color:#D3E4DE}
+.fresh.warn{color:#7A5510;background:#FBF2DC;border-color:#EEDDB4}
+.fresh.bad{color:#8E2F22;background:#FBEDEA;border-color:#EFCFC8}
+.fresh.bad b,.fresh.warn b{text-decoration:underline;text-underline-offset:2px;
+text-decoration-thickness:1px}
+
+/* 回测成本设置 */
+.cost{background:#fff;border-radius:9px;box-shadow:0 1px 3px rgba(44,62,80,.06);
+padding:11px 13px;margin-bottom:12px;font-size:12.5px;color:var(--dim)}
+.cost>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:5px;
+color:var(--ink);font-weight:600;font-size:13px;-webkit-tap-highlight-color:transparent}
+.cost>summary::-webkit-details-marker{display:none}
+.cost>summary::after{content:'▾';margin-left:auto;font-size:10px;color:var(--dim)}
+.cost[open]>summary::after{content:'▴'}
+.crow{display:flex;gap:9px;margin-top:10px;flex-wrap:wrap}
+.crow label{flex:1 1 130px;display:flex;align-items:center;gap:6px;color:var(--dim2);font-size:12px}
+.crow select,.crow input{flex:1;min-width:0;font-family:inherit;font-size:13px;color:var(--ink);
+background:#FAF8F3;border:1px solid var(--line);border-radius:7px;padding:7px 8px;
+font-variant-numeric:tabular-nums}
+.crow input{text-align:right}
+.csum{margin-top:9px;padding-top:9px;border-top:1px dashed var(--line);
+font-size:11.5px;line-height:1.85;color:var(--dim2)}
+.csum b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+
 /* 运行中锁住面板按钮 */
 body.busy #sync,body.busy #ct,body.busy #wipe{opacity:.5;pointer-events:none}
 </style>
@@ -209,6 +256,8 @@ body.busy #sync,body.busy #ct,body.busy #wipe{opacity:.5;pointer-events:none}
     <div class="pb"><i id="pbi"></i></div>
     <div class="msg" id="msg">就绪</div>
   </div>
+
+  <div class="fresh" id="fresh"></div>
 
   <div class="panel" id="panel">
     <div class="pt" id="ptxt">读取中…</div>
@@ -1324,7 +1373,9 @@ body.busy #sync,body.busy #ct,body.busy #wipe{opacity:.5;pointer-events:none}
   var QSRC = { qq: '腾讯自选股', em: '东方财富', th: '同花顺' };
 
   var S = { K: null, meta: null, rows: [], hist: [], busy: false, view: 'pick', bt: null, qsrc: 'qq',
-    cfmt: '2', filt: '', sub: '', rowsDate: '' };
+    cfmt: '2', filt: '', sub: '', rowsDate: '',
+    cost: { p: 'astock', amt: 20000, slip: 1 },   // 品种 / 单笔金额(元) / 滑点(‰，单边)
+    costOpen: false };
 
   function $(id) { return document.getElementById(id); }
   function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
@@ -1599,6 +1650,7 @@ body.busy #sync,body.busy #ct,body.busy #wipe{opacity:.5;pointer-events:none}
   function renderRows(rows, subtitle) {
     var list = $('list');
     if (subtitle) S.sub = subtitle;
+    paintFresh();
     if (!rows || !rows.length) {
       var m0 = S.meta || {};
       var cold = !((m0.count || 0) > 100 || (S.K && S.K.size > 500));
@@ -1662,10 +1714,39 @@ body.busy #sync,body.busy #ct,body.busy #wipe{opacity:.5;pointer-events:none}
     TDXData.putMetaKey('hist', { rows: S.hist });
   }
 
+  /* ---------- 数据新鲜度 ----------
+     选股页是拿来下单的：本地库截止到哪天必须一直摆在最上面。
+     3 天内算正常（周末、小长假都在这个区间里），4–9 天提示更新，再久就标红——
+     长假容易误报，所以缓冲给得宽一点，宁可少报不可漏报。 */
+  function dayGap(dstr) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dstr || ''));
+    if (!m) return null;
+    var d = new Date(+m[1], +m[2] - 1, +m[3]);
+    var t = new Date(); t.setHours(0, 0, 0, 0);
+    return Math.round((t - d) / 86400000);
+  }
+
+  function paintFresh() {
+    var el = $('fresh');
+    if (!el) return;
+    var m = S.meta || {}, ds = m.lastDate || '', gap = dayGap(ds);
+    if (gap === null || gap < 0) { el.style.display = 'none'; return; }
+    var lv = gap <= 3 ? 'ok' : (gap <= 9 ? 'warn' : 'bad');
+    var txt = gap === 0 ? '今日数据' : (gap === 1 ? '昨日数据' : gap + ' 天前');
+    el.className = 'fresh ' + lv;
+    el.style.display = 'flex';
+    el.innerHTML = '<i class="dot"></i><span>数据截止 <b>' + esc(ds) + '</b> · ' + txt + '</span>'
+      + (lv === 'ok' ? '' : '<span class="sp" id="freshGo">立即更新 ›</span>');
+    var go = $('freshGo');
+    if (go) go.onclick = function () { runPicker(); };
+    el.title = m.updatedAt ? ('本地库更新于 ' + new Date(m.updatedAt).toLocaleString('zh-CN')) : '';
+  }
+
   function updateMeta() {
     var m = S.meta || {};
     var n = S.K ? S.K.size : (m.count || 0);
     $('meta').innerHTML = '本地日线 <b>' + n + '</b> 只 ｜ 数据截止 <b>' + esc(m.lastDate || '—') + '</b>';
+    paintFresh();
   }
 
   /* ---------- 选股 ---------- */
@@ -1855,6 +1936,71 @@ body.busy #sync,body.busy #ct,body.busy #wipe{opacity:.5;pointer-events:none}
     return d.getHours() * 60 + d.getMinutes() < 15 * 60 + 5;
   }
 
+  /* ---------- 交易成本 ----------
+     按实盘账户（华宝证券）的真实费率建模。要点是佣金有「每笔最低」：
+     单笔金额越小，实际费率越高，所以不能只乘一个百分比，
+     必须先把「金额 → 费用」算出来，再折回收益率。
+     可转债、基金免印花税，也都不收过户费。 */
+  var FEE = {
+    astock: { t: 'A股', comm: 0.0000854, min: 1, stamp: 0.0005, transfer: 0.00001,
+      note: '佣金 万0.854（每笔最低 1 元，约 11710 元以上才按费率走）· 印花税 万5（仅卖出）· 过户费 万0.1（双边）' },
+    etf: { t: 'ETF / LOF', comm: 0.0001, min: 0.2, stamp: 0, transfer: 0,
+      note: '佣金 万1（每笔最低 0.2 元，2000 元以上按费率走）· 免印花税 · 免过户费 · LOF 申购 1 折' },
+    closed: { t: '封闭式基金', comm: 0.00015, min: 0.2, stamp: 0, transfer: 0,
+      note: '佣金 万1.5（每笔最低 0.2 元，约 1334 元以上按费率走）· 免印花税 · 免过户费' },
+    cbsh: { t: '可转债 · 沪', comm: 0.000044, min: 0.5, stamp: 0, transfer: 0,
+      note: '佣金 万0.44（每笔最低 0.5 元，约 11364 元以上按费率走）· 免印花税 · 免过户费' },
+    cbsz: { t: '可转债 · 深', comm: 0.00008, min: 0.5, stamp: 0, transfer: 0,
+      note: '佣金 万0.8（每笔最低 0.5 元，约 6250 元以上按费率走）· 免印花税 · 免过户费' },
+    bond: { t: '债券', comm: 0.00004, min: 0.5, stamp: 0, transfer: 0,
+      note: '佣金 万0.4（每笔最低 0.5 元）· 免印花税 · 免过户费' }
+  };
+  var LS_COST = 'tdx_cost_v1';
+
+  function feeOf() { return FEE[S.cost.p] || FEE.astock; }
+
+  /* 单笔金额 → 买 / 卖 / 双边合计费用（元），用于在面板里直白地显示实际费率 */
+  function feePair(amt) {
+    var f = feeOf(), bc = Math.max(amt * f.comm, f.min) + amt * f.transfer,
+      sc = Math.max(amt * f.comm, f.min) + amt * f.stamp + amt * f.transfer;
+    return { buy: bc, sell: sc, all: bc + sc };
+  }
+
+  /* 毛收益 → 净收益：滑点体现在成交价（买入上浮、卖出下调），费用体现在金额上 */
+  function netRet(g) {
+    var f = feeOf(), amt = S.cost.amt, sl = (S.cost.slip || 0) / 1000;
+    if (!(amt > 0)) return g;
+    var sell = amt * (1 + g) * (1 - sl) / (1 + sl);
+    if (!(sell > 0)) return -1;                       // 极端跌停时卖出额为 0，直接按 -100% 处理
+    var bf = Math.max(amt * f.comm, f.min) + amt * f.transfer;
+    var sf = Math.max(sell * f.comm, f.min) + sell * f.stamp + sell * f.transfer;
+    return (sell - sf - amt - bf) / (amt + bf);
+  }
+
+  /* 成本参数进缓存指纹：改金额/品种/滑点必须重算，不能拿旧结果糊弄 */
+  function costFp() { return S.cost.p + '|' + S.cost.amt + '|' + S.cost.slip; }
+  function saveCost() { try { localStorage.setItem(LS_COST, JSON.stringify(S.cost)); } catch (e) { } }
+
+  function costPanel() {
+    var f = feeOf(), amt = S.cost.amt, p = feePair(amt);
+    var pctv = amt > 0 ? p.all / amt * 100 : 0;
+    var opts = Object.keys(FEE).map(function (k) {
+      return '<option value="' + k + '"' + (k === S.cost.p ? ' selected' : '') + '>' + FEE[k].t + '</option>';
+    }).join('');
+    return '<details class="cost" id="costBox"' + (S.costOpen ? ' open' : '') + '>'
+      + '<summary>成本与滑点 · ' + f.t + '</summary>'
+      + '<div class="crow"><label>品种<select id="cP">' + opts + '</select></label></div>'
+      + '<div class="crow">'
+      + '<label>单笔金额<input id="cAmt" type="number" inputmode="decimal" min="0" step="1000" value="' + amt + '">元</label>'
+      + '<label>滑点<input id="cSlip" type="number" inputmode="decimal" min="0" step="0.1" value="' + S.cost.slip + '">‰</label>'
+      + '</div>'
+      + '<div class="csum">' + f.note
+      + '<br>单笔 <b>' + (+amt).toLocaleString('zh-CN') + '</b> 元：买入 <b>' + p.buy.toFixed(2)
+      + '</b> + 卖出 <b>' + p.sell.toFixed(2) + '</b> = <b>' + p.all.toFixed(2) + '</b> 元，'
+      + '约 <b>' + pctv.toFixed(3) + '%</b>（不含滑点，滑点按单边 ' + S.cost.slip + '‰ 另计）'
+      + '</div></details>';
+  }
+
   /* ---------- 回测 ---------- */
   async function runBacktest() {
     if (S.busy) return;
@@ -1876,8 +2022,8 @@ body.busy #sync,body.busy #ct,body.busy #wipe{opacity:.5;pointer-events:none}
          旧版统一用「次日开盘价」，与汇总页价格对不上，且对攻防多等了一天。 */
       var partial = partialLastBar(K);   // 盘中最后一根还没收盘，不能当持有期末价
 
-      // 数据没变就直接用缓存结果，省掉十几秒重算
-      var fp = dataFp(K);
+      // 数据没变就直接用缓存结果，省掉十几秒重算（成本参数变了同样要重算）
+      var fp = dataFp(K) + '|' + costFp();
       var cached = await loadCache('bt', fp);
       if (cached) {
         S.bt = cached;
@@ -1908,7 +2054,7 @@ body.busy #sync,body.busy #ct,body.busy #wipe{opacity:.5;pointer-events:none}
             if (!(buy0 > 0)) continue;
             [1, 3, 5].forEach(function (d) {
               var px = c[b + d];
-              if (px > 0) bench[d].push(px / buy0 - 1);
+              if (px > 0) bench[d].push(netRet(px / buy0 - 1));
             });
           }
           for (var s = 0; s < STRATS.length; s++) {
@@ -1921,7 +2067,7 @@ body.busy #sync,body.busy #ct,body.busy #wipe{opacity:.5;pointer-events:none}
               sig[nm]++;
               [1, 3, 5].forEach(function (d) {
                 var px = c[b2 + d];
-                if (px > 0) pool[nm][d].push(px / buy - 1);
+                if (px > 0) pool[nm][d].push(netRet(px / buy - 1));
               });
             }
           }
@@ -1976,6 +2122,7 @@ body.busy #sync,body.busy #ct,body.busy #wipe{opacity:.5;pointer-events:none}
     // 日期取当前列表实际对应的日期（可能是点过的历史 chip），不能固定用 meta.lastDate
     $('meta').innerHTML = '数据 <b>' + esc(S.rowsDate || (S.meta && S.meta.lastDate) || '—')
       + '</b> ｜ 命中 <b>' + (S.rows || []).length + '</b> 只';
+    paintFresh();
     renderChips();
     cpState();
   }
@@ -2236,6 +2383,7 @@ body.busy #sync,body.busy #ct,body.busy #wipe{opacity:.5;pointer-events:none}
       + '历史入选只适合复盘信号形态，不宜直接当真实可成交记录。</details>';
 
     $('meta').innerHTML = '入选汇总 ｜ 近 ' + SUMDAYS + ' 个交易日 ｜ 截止 <b>' + o.date + '</b>';
+    paintFresh();
     $('histBox').style.display = 'none';
     $('back').onclick = backPick;
     fitSum(!!align);
@@ -2261,12 +2409,13 @@ body.busy #sync,body.busy #ct,body.busy #wipe{opacity:.5;pointer-events:none}
     h += '<div class="bench">成交价　攻防 <b>信号日 9:25 开盘价</b>　其余 <b>信号日收盘价</b>'
       + (m0.lastDate ? '<br>数据截止 <b>' + m0.lastDate + '</b>' : '')
       + (o.partial ? '　（今日未收盘，已剔除）' : '') + '　·　与「汇总」页入选价同口径</div>';
+    h += costPanel();
     if (o.bench[5]) {
-      h += '<div class="bench">全市场基准（等权，收盘价买入）　1日 <b class="' + cls(o.bench[1].avg) + '">' + pct(o.bench[1].avg) + '</b>'
+      h += '<div class="bench">全市场基准（等权，收盘价买入，<b>已扣成本</b>）　1日 <b class="' + cls(o.bench[1].avg) + '">' + pct(o.bench[1].avg) + '</b>'
         + '　5日 <b class="' + cls(o.bench[5].avg) + '">' + pct(o.bench[5].avg) + '</b></div>';
     }
     if (o.overall.d5) {
-      h += '<div class="bench">全部信号 ' + o.overall.d5.n + ' 笔　1日胜率 <b>' + o.overall.d1.win.toFixed(0) + '%</b>'
+      h += '<div class="bench">全部信号 ' + o.overall.d5.n + ' 笔（<b>已扣成本</b>）　1日胜率 <b>' + o.overall.d1.win.toFixed(0) + '%</b>'
         + '　5日均值 <b class="' + cls(o.overall.d5.avg) + '">' + pct(o.overall.d5.avg) + '</b></div>';
     }
     o.rows.forEach(function (r) {
@@ -2286,12 +2435,32 @@ body.busy #sync,body.busy #ct,body.busy #wipe{opacity:.5;pointer-events:none}
         + '</div></section>';
     });
     h += '<div class="note">口径：攻防按信号日 9:25 开盘价成交，其余策略按信号日收盘价成交（与「汇总」页入选价一致），'
-      + '持有至第 N 个交易日收盘。一字板/停牌当天无可成交价，已剔除；不含手续费与滑点，'
+      + '持有至第 N 个交易日收盘。一字板/停牌当天无可成交价，已剔除。'
+      + '<b>收益已扣佣金、印花税、过户费与滑点</b>（按上方「成本与滑点」设置逐笔换算，'
+      + '佣金受每笔最低额约束，单笔金额越小、实际费率越高）。'
       + '日线不复权，除权日会有跳空误差；盘中今日最后一根未收盘，不计入。样本少于一二十笔的策略，统计意义有限。'
       + '<br><b>已知偏差</b>：燕双飞/夜用 PE、流通市值做过滤，回测用的是<b>当前</b>值去套历史信号（前视偏差）；'
       + '股票池为当前在市股票，已退市股不在样本内（幸存者偏差）。真实收益通常低于此处数值。</div>';
     $('list').innerHTML = h;
     $('back').onclick = backPick;
+    paintFresh();
+    bindCost();
+  }
+
+  /* 改成本参数就地重算：信号缓存都在 ECACHE 里，重跑只是重算一遍收益率，一两秒的事 */
+  function bindCost() {
+    var sel = $('cP'), amt = $('cAmt'), slp = $('cSlip'), box = $('costBox');
+    if (!sel) return;
+    if (box) box.addEventListener('toggle', function () { S.costOpen = box.open; });
+    sel.onchange = function () { S.cost.p = sel.value; saveCost(); runBacktest(); };
+    if (amt) amt.onchange = function () {
+      var v = +amt.value;
+      if (v > 0) { S.cost.amt = v; saveCost(); runBacktest(); } else amt.value = S.cost.amt;
+    };
+    if (slp) slp.onchange = function () {
+      var v = +slp.value;
+      if (v >= 0) { S.cost.slip = v; saveCost(); runBacktest(); } else slp.value = S.cost.slip;
+    };
   }
 
   function kpi(label, val, c) {
@@ -2495,6 +2664,14 @@ body.busy #sync,body.busy #ct,body.busy #wipe{opacity:.5;pointer-events:none}
     try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { }
     try { var sv = localStorage.getItem(LS_SRC); if (sv && QSRC[sv]) S.qsrc = sv; } catch (e) { }
     try { var fv = localStorage.getItem(LS_FMT); if (fv === '3') S.cfmt = '3'; } catch (e) { }
+    try {
+      var cv = JSON.parse(localStorage.getItem(LS_COST) || 'null');
+      if (cv && FEE[cv.p]) {
+        S.cost.p = cv.p;
+        if (+cv.amt > 0) S.cost.amt = +cv.amt;
+        if (+cv.slip >= 0) S.cost.slip = +cv.slip;
+      }
+    } catch (e) { }
     paintSrc(); paintFmt();
     // 读本地库要一两秒（21MB），期间先上骨架屏并锁住底栏
     document.body.classList.add('booting');
@@ -2522,6 +2699,9 @@ body.busy #sync,body.busy #ct,body.busy #wipe{opacity:.5;pointer-events:none}
     }
     cpState();
     planAuto();
+    // 空闲时先把 Worker 池建好：第一次点「刷新选股」就不用等它初始化了
+    var idle = window.requestIdleCallback || function (fn) { setTimeout(fn, 1200); };
+    idle(function () { try { wpInit(); } catch (e) { } });
   }
 
   document.addEventListener('DOMContentLoaded', function () {

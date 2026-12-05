@@ -1,0 +1,25 @@
+{
+  "name": "自编公式选股 · 本地版",
+  "short_name": "选股",
+  "description": "通达信公式选股，六大策略本地扫描全市场约 4600 只股票，日线缓存在浏览器本地，支持回测与入选汇总。",
+  "lang": "zh-CN",
+  "dir": "ltr",
+  "id": "./xuangu.html",
+  "start_url": "./xuangu.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#F7F4ED",
+  "theme_color": "#2C3E50",
+  "categories": ["finance", "productivity"],
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "刷新选股", "short_name": "选股", "url": "./xuangu.html" }
+  ]
+}
