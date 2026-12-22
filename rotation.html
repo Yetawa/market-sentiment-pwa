@@ -327,7 +327,7 @@ padding:0 6px;font-size:12px;color:var(--ink);font-family:inherit;font-variant-n
 
   <section id="smartSec">
     <div class="smart" id="smartCard">
-      <div class="sh"><span><!--pnid:z7s50Ph9MLI6pfvDHFCCgT-->智能决策 · 自动选档</span><b id="smartTag"><!--pnid:GaL4AUDEx6kwOcOA43e8m5-->基于当前行情</b></div>
+      <div class="sh"><span><!--pnid:z7s50Ph9MLI6pfvDHFCCgT-->智能决策 · 定投档</span><b id="smartTag"><!--pnid:GaL4AUDEx6kwOcOA43e8m5-->基于当前行情</b></div>
       <div class="sg"><span class="spill" id="smartPlan"><!--pnid:zBEfOaCdnsvuKJh9fB2yUR-->—</span><span class="srole" id="smartRole"><!--pnid:w1HiI8MCaWomvoxhRKB6P0-->计算中…</span><span class="sbtn" id="smartApply"><!--pnid:jnmMagTNi65EodQRmSXazb-->采纳建议 ›</span></div>
       <div class="dcahint" id="dcaHint"><!--pnid:1BsSWNREE3nPIQlBpIGfaD--><!--pnid:dcaHint01Qw8Er--><!--pnid:6LzImQica8ASzBtZP8WyG1-->—</div>
       <details class="sfold" id="smartFold">
@@ -336,7 +336,7 @@ padding:0 6px;font-size:12px;color:var(--ink);font-family:inherit;font-variant-n
         <div class="sigrow" id="smartSig"></div>
         <div class="hedge" id="hedgeAdvice"><span id="hedgeTxt"><!--pnid:9bSs0MIKPkk29bGxEGEut6-->避险模式：计算中…</span><span class="hsave" id="hedgeSave"><!--pnid:OjxeOu7qZx7JZ0yk88GYZM-->采纳 ›</span></div>
         <div class="hedge" id="bullAdvice"><span id="bullTxt"><!--pnid:wfFnZyKrZEs6f653vNSzgK-->牛市增强：计算中…</span><span class="hsave" id="bullSave"><!--pnid:DAPYYaICgJUZQpzA8RcmAp-->采纳 ›</span></div>
-        <div class="snote"><!--pnid:k0SfVDJQ7F6j1qNeKXznpu-->回测（2016年以来，初始1万+月投3000）：全定投收益最高19.5%但回撤-27.8%；自动选档牺牲约3pp收益，换回撤减半至-13.7%、夏普1.51→2.25。自动选档的价值在控回撤，不在多赚钱。</div>
+        <div class="snote"><!--pnid:k0SfVDJQ7F6j1qNeKXznpu-->回测（2016年以来，初始1万+月投3000，真实月度净值）：纯轮动 14.9%/回撤-17.9%/夏普0.78；固定40%+月度再平衡 17.6%/回撤-14.2%/夏普1.02；纳指回撤&gt;10%时减半至20% 17.6%/回撤-12.7%/夏普1.04；全定投 19.5% 但回撤-27.8%。提升来自分散化（纳指夏普0.84 vs 轮动0.78、月度相关0.27），不靠择时。</div>
       </details>
     </div>
     <div class="rg-wrap">
@@ -488,8 +488,8 @@ padding:0 6px;font-size:12px;color:var(--ink);font-family:inherit;font-variant-n
       <b><!--pnid:dBgyO0bDUmUaRQXcoetxxa-->仓位</b><!--pnid:3rUrNTR2iBFUsdqmySPcjM-->：目标波动25%（进取默认），仓位=25%÷近60日组合波动<br>
       <b><!--pnid:fz7BiNJwPU4Aka30UEygNT-->行情判断</b><!--pnid:cLvvYvt2jfzq8hQcKidkXd-->：宽度(价&gt;MA120占比)&lt;15%→普跌，双周且重点是仓位；15–30%→结构性行情，单周；&gt;30%且等权在MA120上方、ER&gt;10%→趋势上行，双周；其余双周<br>
       <b><!--pnid:QF8afyspQMzgIGrlsWn2bY-->策略模式</b><!--pnid:bvJnsyVm5Hw4qqncQf4TeT-->：设置里可切换。①趋势过滤（原策略）：年化9.9%、回撤-37.4%、夏普0.53；②双动量持债+动态单双周(进取默认)：沪深300近180日为负→持债避险（默认全仓511130，可在设置里切换"避险持仓模式"为智能/债+黄金），为正→正常轮动，宽度15–30%单周、其余双周，2016年来年化14.8%、回撤-12.4%、夏普1.17（含25%波动+92%动量）；③三档择时：负且境外强→境外（近6月正、进前3），否则持债，保留作对照。择时窗口可在设置里调（180日），是风控不是预测<br>
-      <b><!--pnid:aHzvrbJjCpegwlCZLfMBwB-->纳指定投</b><!--pnid:Td78udDlpFSOrKw7OsMOjG-->：设置里可开三档（默认关）。月的3000元基数、MA200上方投基准额/下方加倍，标的513100。进取档全定投IRR19.5%（回撤-27.8%）、平衡档各半IRR约17-18%、稳健档全轮动IRR15.3%（回撤-10%）。这是独立于轮动的现金流方案，仅给信号提示、不改动轮动买卖<br>
-      <b><!--pnid:HXPewzngwErbD2EVIJqsUZ-->智能决策</b><!--pnid:K3bVJu4i2xk1o144ngNvTT-->：页首总控卡按"沪深300近180日动量为负→稳健；为正且纳指破MA200→进取加倍；为正且纳指站上MA200→平衡各半"自动建议档位。回测（2016年以来）牺牲约3pp收益换回撤-27.8%→-13.7%、夏普1.51→2.25，6个起始年份夏普全面占优。价值在控回撤、不在多赚钱；点"采纳建议"会自动切到推荐档<br>
+      <b><!--pnid:aHzvrbJjCpegwlCZLfMBwB-->纳指定投</b><!--pnid:Td78udDlpFSOrKw7OsMOjG-->：默认开启「固定40% · 月度再平衡」档（已与沪深300解耦，不再用A股动量开关）：每月3000元基数，40%投纳指513100、60%走轮动，每月再平衡一次；行情走弱（纳指距250日高点回撤&gt;10%）时自动减半至20%（¥600），修复到10%以内回到40%。回测(2016-2026真实月度净值)：IRR 17.6%、回撤-12.7%、夏普1.04。另有进取档全定投IRR19.5%（回撤-27.8%）、平衡档各半约17-18%、稳健档全轮动15.3%。仅给信号提示、不改动轮动买卖<br>
+      <b><!--pnid:HXPewzngwErbD2EVIJqsUZ-->智能决策</b><!--pnid:K3bVJu4i2xk1o144ngNvTT-->：页首总控卡自动执行「固定40% · 月度再平衡」定投档：常态每月40%投纳指（¥1200）、60%走轮动；纳指距250日高点回撤&gt;10%时自动减半至20%（¥600）。已去掉沪深300前置开关（它对纳指无预测力：t=-0.57、置换检验p=0.15，属运气）；提升来自分散化而非择时。<br>
       <b><!--pnid:xSWwseQUOcQlr90oIwqvpJ-->例外</b><!--pnid:c5xdUjB2lEIlpmupKWKriV-->：6只主动ETF（158901/158907/158908/581000/581060/581090）上市不足，不参与打分，单列≤20%仓位持有<br>
       <b><!--pnid:3REzJpoi4guVS5SsWiyZyg-->实盘</b><!--pnid:usWOpuvHnhcuJUElZTQuKq-->：右上「编辑」可从建议组合一键重建/追加，也能手填份额与成本价；这里是实盘数据唯一入口，保存后自动同步到调仓档案「实际」和收益回测页，不用重复录入；区间收益优先用账户每日快照，快照不足时按当前份额回溯历史价<br>
       <b><!--pnid:Dm5QNxlBg0SkRXocseE7sb-->调仓档案</b><!--pnid:1s524Dy9H8EsgbsQZynTmh-->：底部「档案」看最近半年推荐/实际/对照；调仓日自动留档推荐，「实际」页由实盘账户保存时自动写入，点编辑会回到实盘账户修改，按日期自动配对<br>
@@ -533,17 +533,17 @@ padding:0 6px;font-size:12px;color:var(--ink);font-family:inherit;font-variant-n
       <option value="0"><!--pnid:91736KpLpczaYh5FHwVM3S-->关闭 · 完全按180日择时与目标波动定仓</option></select>
       <div class="hint"><!--pnid:fymQv74WsHWKsjnKNqKnyj-->回测：2026收益 1.6%→9.0%；长期回撤2016起 -11.9%→-8.6%、2020起 -13.0%→-6.2%、2023起 -10.5%→-5.1%，夏普/Calmar全面改善。代价：年化略降（2016起16.94%→16.12%），反弹初期可能踏空一小段；避险期不重复降仓。</div></div>
   </div>
-  <div class="fld"><label><!--pnid:o2BD4JAmXBh7duUbzMoxoE-->智能决策 · 自动选档</label><select id="cfgAutoPlan">
+  <div class="fld"><label><!--pnid:o2BD4JAmXBh7duUbzMoxoE-->智能决策 · 定投档</label><select id="cfgAutoPlan">
     <option value="1"><!--pnid:POX4VCx7yWpPaYZbClllQW-->开启（推荐）· 按行情自动建议档位</option>
     <option value="0"><!--pnid:GyMT6C47O2b6D0USMpvCEU-->关闭 · 不显示决策卡</option></select>
-    <div class="hint"><!--pnid:QmShnx5D1Q6ZuZENo5j66N-->综合沪深300择时+纳指MA200，自动建议进取/平衡/稳健档。回测：回撤-27.8%→-13.7%、夏普1.51→2.25，牺牲约3pp收益换更低波动。</div></div>
+    <div class="hint"><!--pnid:QmShnx5D1Q6ZuZENo5j66N-->自动执行「固定40%+月度再平衡」定投档，纳指回撤&gt;10%时自动降到20%。回测(2016-2026)：IRR 17.6%、回撤-12.7%、夏普1.04；旧版沪深300开关夏普仅0.92。</div></div>
   <div class="fld"><label><!--pnid:ox5gDfb8wisyWxgg7CN5Xa-->纳指定投方案</label><select id="cfgDcaPlan">
-    <option value="smart40"><!--pnid:SzAqHZESMLnxk7S4whRwIg-->智能40% · 自动（推荐｜IRR 15.75%／回撤-9%／胜率82%）</option>
+    <option value="smart40"><!--pnid:SzAqHZESMLnxk7S4whRwIg-->固定40% · 月度再平衡（推荐｜IRR 17.6%／回撤-12.7%／夏普1.04）</option>
     <option value="off"><!--pnid:Ck2sAMtDpMP23eZIH7z3tP-->不启用（只看轮动）</option>
     <option value="agg"><!--pnid:uyV7gP4cvfN8Z6loQ62jLf-->进取档 · 全定投纳指（IRR 19.5%／回撤-27.8%）</option>
     <option value="bal"><!--pnid:QAbXIyLGE367379vrzO04F-->平衡档 · 轮动各半（IRR 17-18%／回撤约-18%）</option>
     <option value="con"><!--pnid:LbcmKj1oBnmzOGZybelrVW-->稳健档 · 全轮动（IRR 15.3%／回撤-10%）</option></select>
-    <div class="hint"><!--pnid:ezNbJGWHiqJcoIbWTHPDUa-->智能40%（推荐）：A股弱→不投、纳指MA200下→40%(¥1200)、上→20%(¥600)，系统自动执行。固定档月投3000基数：进取档上3000/下6000；平衡各半；稳健不定投。</div></div>
+    <div class="hint"><!--pnid:ezNbJGWHiqJcoIbWTHPDUa-->固定40%（推荐）：每月40%(¥1200)投纳指、60%走轮动，月度再平衡；纳指距250日高点回撤&gt;10% → 自动减半至20%(¥600)，修复后回40%。已与沪深300开关解耦。月投3000基数：进取档上3000/下6000；平衡各半；稳健不定投。</div></div>
   <div class="fld"><label><!--pnid:E29skKhEQsEdk7FaMXpP4P-->打分权重</label><select id="cfgMomW">
     <option value="0.9"><!--pnid:45oYfYEnAVVCBkT3yZABbw-->动量90% + 指标10%（稳健，年化23.3%）</option>
     <option value="0.6"><!--pnid:nH5jRv8sKp2wM4tQe7Xa1D-->动量60% + 指标40%（更看重趋势与资金，回撤更小）</option>
@@ -790,7 +790,7 @@ if(CFG._v<6){CFG.hedgeMode='bond';CFG._v=6;}
 if(CFG._v<7){CFG.hedgeMode='auto';CFG._v=7;}
 // v8：新增牛市增强开关(默认开)，老缓存强制升级一次
 if(CFG._v<8){CFG.bullBoost=true;CFG._v=8;}
-// v9：纳指定投升级为「智能40%自动档」(默认开启)，老缓存强制升级一次
+// v9：纳指定投升级为「固定40%档」(默认开启)，老缓存强制升级一次
 if(CFG._v<9){CFG.dcaPlan='smart40';CFG.autoPlan=true;CFG._v=9;}
 // v10：新增大盘MA20风控(默认开启)，老缓存强制升级一次
 if(CFG._v<10){CFG.ma20Risk=true;CFG._v=10;}
@@ -943,14 +943,16 @@ async function nasdaqDcaSignal(){
   const today=ymd(new Date()), ck='fr_dca_513100_'+today;
   const cache=LS.get(ck,null);
   let sig=cache;
-  if(!sig||typeof sig.ma200!=='number'){
+  if(!sig||typeof sig.ma200!=='number'||typeof sig.dd250!=='number'){
     try{
       const a=await getKline('513100',2);
       const c=a.map(x=>x[2]);
       if(c.length<200) return null;
       const ma200=c.slice(-200).reduce((x,y)=>x+y,0)/200;
+      const hi250=Math.max(...c.slice(-250));
       sig={px:+c[c.length-1].toFixed(3),ma200:+ma200.toFixed(3),
-           above:c[c.length-1]>ma200,date:a[a.length-1][0]};
+           above:c[c.length-1]>ma200,hi250:+hi250.toFixed(3),
+           dd250:+(c[c.length-1]/hi250-1).toFixed(4),date:a[a.length-1][0]};
       LS.set(ck,sig);
     }catch(e){ return null; }
   }
@@ -982,19 +984,21 @@ function hedgeHolding(){
 }
 const DCA_PLAN={
   off:{name:'未启用',irr:'—',dd:'—'},
-  smart40:{name:'智能40%·自动',irr:'15.75%',dd:'-9.0%',base:0,smart:true},
+  smart40:{name:'固定40%·月度再平衡',irr:'17.6%',dd:'-12.7%',base:0,smart:true},
   agg:{name:'进取·全定投',irr:'19.51%',dd:'-27.8%',base:3000,multLow:2.0},
   bal:{name:'平衡·各半',irr:'17-18%',dd:'约-18%',base:1500,multLow:2.0},
   con:{name:'稳健·全轮动',irr:'15.30%',dd:'-10.0%',base:0,multLow:1.0}
 };
-/* 智能40%档：A股动量为负→0%(全走轮动)；纳指在MA200下方→40%(加倍)；上方→20%
-   回测IRR15.75%/回撤-9.0%/月胜率82.3%/Calmar1.76，收益略低于进取但回撤更小、胜率更高 */
-function smart40Alloc(){
-  const mkt=STATE&&STATE.mkt;
-  const hs=mkt&&typeof mkt.m244==='number'?mkt.m244:null;
-  const weak=hs!==null&&hs<0;
-  if(weak) return {ratio:0,note:'A股近'+ (CFG.lb||180) +'日动量为负 → 本月不投纳指，资金全走轮动(自动持债)'};
-  return {ratio:null,note:''}; // ratio=null 表示需等纳指MA200信号
+/* 固定40%档（已与沪深300开关解耦）：常态每月40%投纳指、60%走轮动，每月再平衡。
+   行情不好时降仓：纳指距250日高点回撤>10% → 当月减半至20%，修复到10%以内自动回40%。
+   回测(2016-2026真实月度净值)：IRR 17.6%/回撤-12.7%/夏普1.04；30-60%为平区间，不依赖精确参数。 */
+const DCA_BRAKE_DD=-0.10; // 回撤刹车阈值
+function smart40Alloc(sig){
+  const dd=sig&&typeof sig.dd250==='number'?sig.dd250:null;
+  if(dd!==null&&dd<DCA_BRAKE_DD){
+    return {ratio:0.20,dd,note:`纳指距250日高点回撤 <b>${(dd*100).toFixed(1)}%</b>（超过10%）→ 行情走弱，本月减半至 <b>20%</b>（¥600），其余走轮动；回撤修复到10%以内自动回到40%。`};
+  }
+  return {ratio:0.40,dd,note:''};
 }
 async function renderDca(){
   const plan=CFG.dcaPlan||'off';
@@ -1004,7 +1008,7 @@ async function renderDca(){
   const P=DCA_PLAN[plan];
   $('dcaPlanTag').textContent=P.name+' · 历史IRR '+P.irr+' / 回撤 '+P.dd;
   const sig=await nasdaqDcaSignal();
-  const sa=smart40Alloc(); // 智能40%的A股信号(动作为负→不投)
+  const sa=smart40Alloc(sig); // 固定40%档 + 回撤刹车
   if(!sig){
     $('dcaAmt').textContent='—';
     $('dcaSig').innerHTML='纳指数据暂不可用（需200日行情），本月定投请稍后刷新重试。';
@@ -1012,15 +1016,16 @@ async function renderDca(){
   }else{
     let amt,posTxt,sigTxt,cls;
     if(P.smart){
-      // 智能40%：A股弱→0；纳指MA200下方→40%(1200)；上方→20%(600)
-      if(sa.ratio===0){
-        amt=0;posTxt='智能·避险';cls='';
-        sigTxt=sa.note+`。纳指 <b>${sig.px.toFixed(3)}</b>（MA200 ${sig.ma200.toFixed(3)}）仅作参考。`;
+      // 固定40%：常态 40%(¥1200)；纳指距250日高点回撤>10% → 减半 20%(¥600)
+      const ratio=sa.ratio;
+      amt=Math.round(3000*ratio);
+      const ddTxt=(sa.dd!=null)?(sa.dd*100).toFixed(1)+'%':'—';
+      if(ratio<0.40){
+        posTxt='回撤降仓·20%';cls=' low';
+        sigTxt=sa.note+` 纳指现价 <b>${sig.px.toFixed(3)}</b>。`;
       }else{
-        const ratio=sig.above?0.20:0.40;
-        amt=Math.round(3000*ratio);
-        posTxt=sig.above?'智能·20%':'智能·40%';cls=sig.above?'':' low';
-        sigTxt=`A股动量为正、纳指${sig.above?'站上':'跌破'}MA200（<b>${sig.px.toFixed(3)}</b> / ${sig.ma200.toFixed(3)}）→ 本月投 <b>${(ratio*100).toFixed(0)}%</b>（¥${fmt(amt)}），其余走轮动。系统自动按信号调整，无需手动。`;
+        posTxt='固定·40%';cls='';
+        sigTxt=`纳指现价 <b>${sig.px.toFixed(3)}</b>，距250日高点 <b>${ddTxt}</b>（回撤≤10%，未触发降仓）→ 本月按固定档投 <b>40%</b>（¥${fmt(amt)}），其余走轮动；<b>每月再平衡一次</b>。`;
       }
     }else{
       amt=Math.round(P.base*(sig.above?1:P.multLow));
@@ -1040,56 +1045,51 @@ async function renderDca(){
   }
   const cur=plan;
   $('dcaPlans').innerHTML=
-    `<div class="${cur==='smart40'?'on':''}">■ 智能40%档：A股弱→不投、纳指MA200下→40%、上→20% · 自动执行，回撤仅-9%、胜率82%</div>`+
+    `<div class="${cur==='smart40'?'on':''}">■ 固定40%档：每月40%纳指+60%轮动、月度再平衡；纳指回撤&gt;10%自动减半至20% · IRR 17.6%/回撤-12.7%/夏普1.04</div>`+
     `<div class="${cur==='agg'?'on':''}">■ 进取档：全额定投纳指（MA200上投3000/下投6000）· 收益最高、需扛-27.8%回撤</div>`+
     `<div class="${cur==='bal'?'on':''}">■ 平衡档：轮动各半（定投上1500/下3000）· IRR约17-18%、回撤约-18%</div>`+
     `<div class="${cur==='con'?'on':''}">■ 稳健档：全部走轮动、不定投 · IRR 15.3%、回撤仅-10%</div>`;
 }
-/* ===== 智能决策总控：dyn4 自动选档 =====
-   规则(均事前可观测)：
-   - 沪深300近180日动量为负 → A股避险 → 稳健档(全轮动，自动持债)
-   - 沪深300为正 且 纳指在MA200下方 → 低位 → 进取档(全定投加倍)
-   - 沪深300为正 且 纳指在MA200上方 → 高位 → 平衡档(各半落袋)
-   回测：全期IRR 16.4%、回撤-13.7%、夏普2.25；6个起始年份夏普全面优于全定投 */
+/* ===== 智能决策总控：固定40%定投档 + 回撤刹车 =====
+   规则（已与沪深300开关解耦，沪深300只管轮动账户自己的股/债切换）：
+   - 常态：每月40%定投纳指513100、60%走轮动，月度再平衡
+   - 行情不好（纳指距250日高点回撤>10%）：当月减半至20%，修复到-10%以内回到40%
+   回测(2016-2026真实月度净值)：IRR 17.6%、回撤-12.7%、夏普1.04；旧版沪深300前置开关 0.92 */
 let AUTO_PLAN=null; // 缓存当前推荐档位
 async function renderAutoPlan(){
   const box=$('smartCard');
   if(!box){return;}
   if(CFG.autoPlan===false){box.style.display='none';return;}
   box.style.display='';
-  // A股择时：复用 STATE.mkt.m244（已按 CFG.lb 计算，实为近lb日动量）
+  // 沪深300仅用于下方信号 chip 展示（轮动账户自己的股/债择时），不再参与纳指定投
   const hs=STATE&&STATE.mkt&&typeof STATE.mkt.m244==='number'?STATE.mkt.m244:null;
   const hsNeg=hs!==null&&hs<0;
   const sig=await nasdaqDcaSignal();
-  const ndAbove=sig?sig.above:null;
-  // 智能开启：自动生效「智能40%」档，按信号在 0%/20%/40% 间自动切换，无需手动采纳
+  // 固定40%档：常态 40%；纳指距250日高点回撤>10% → 减半 20%（行情不好降仓）
   const rec='smart40';
   let role,ratio,ratioNote;
-  if(hsNeg){
-    ratio=0;role='智能40% · 当前避险不投';
-    ratioNote=`沪深300近${CFG.lb||180}日 <b>${hs!=null?(hs*100).toFixed(1)+'%':'为负'}</b>，A股处避险区 → 本月 <b>0%</b> 投纳指，资金全部走轮动(自动切债)。`;
-  }else if(ndAbove===false){
-    ratio=0.40;role='智能40% · 低位加配';
-    ratioNote=`A股动量为正、纳指跌破MA200（现价 <b>${sig.px.toFixed(3)}</b> / <b>${sig.ma200.toFixed(3)}</b>）→ 低位，本月投 <b>40%</b>（¥1200），其余走轮动。`;
-  }else if(ndAbove===true){
-    ratio=0.20;role='智能40% · 高位减配';
-    ratioNote=`A股动量为正、纳指站上MA200（现价 <b>${sig.px.toFixed(3)}</b> ≥ <b>${sig.ma200.toFixed(3)}</b>）→ 高位，本月投 <b>20%</b>（¥600），落袋为主。`;
+  if(!sig||typeof sig.dd250!=='number'){
+    ratio=0.40;role='固定40% · 数据待更新';
+    ratioNote=`纳指回撤数据暂不可用 → 按固定档 <b>40%</b>（¥1200）执行；回撤刹车待数据恢复后自动生效。`;
+  }else if(sig.dd250<DCA_BRAKE_DD){
+    ratio=0.20;role='固定40% · 回撤降仓→20%';
+    ratioNote=`纳指现价 <b>${sig.px.toFixed(3)}</b>，距250日高点 <b>${(sig.dd250*100).toFixed(1)}%</b>（回撤超10%）→ 行情走弱，本月减半投 <b>20%</b>（¥600），其余走轮动；修复到-10%以内自动回40%。`;
   }else{
-    ratio=0;role='智能40% · 数据待更新';
-    ratioNote=`纳指数据暂不可用，按A股信号保守处理 → 本月不投纳指，资金走轮动。`;
+    ratio=0.40;role='固定40% · 常态';
+    ratioNote=`纳指现价 <b>${sig.px.toFixed(3)}</b>，距250日高点 <b>${(sig.dd250*100).toFixed(1)}%</b>（回撤≤10%）→ 本月按固定档投 <b>40%</b>（¥1200）、60%走轮动，每月再平衡。`;
   }
-  const desc=ratioNote+' <b>系统自动执行</b>，无需手动切换；回测IRR 15.75%、回撤-9.0%、月胜率82.3%。';
+  const desc=ratioNote+' <b>固定档执行 + 月度再平衡</b>，已与沪深300开关解耦；回测(2016-2026) IRR 17.6%、回撤-12.7%、夏普1.04。';
   AUTO_PLAN=rec;
   // 自动生效：智能开启时直接写入配置，无需点采纳
   if(CFG.dcaPlan!==rec){ CFG.dcaPlan=rec; LS.set('fr_cfg',CFG); if($('cfgDcaPlan'))$('cfgDcaPlan').value=rec; renderDca(); }
-  $('smartPlan').textContent='智能40%';
+  $('smartPlan').textContent='固定40%';
   $('smartRole').textContent=role;
   $('smartDesc').innerHTML=desc;
   // 常显提示：当前行情下纳指定投是否开启、投多少（直接回答"何时开定投"）
   const dh=$('dcaHint');
   if(dh){
-    if(ratio===0) dh.innerHTML='<span class="dt-off">纳指定投：<b class="dt-off">暂停(0%)</b> · A股避险期资金全走轮动</span>';
-    else dh.innerHTML=`纳指定投：<b>开启 · ${(ratio*100).toFixed(0)}%（¥${fmt(Math.round(3000*ratio))}）/月</b> · 智能自动档已生效`;
+    if(ratio<0.40) dh.innerHTML='<span class="dt-off">纳指定投：<b class="dt-off">回撤降仓 20%（¥600）/月</b> · 纳指深回撤，自动减半</span>';
+    else dh.innerHTML=`纳指定投：<b>开启 · ${(ratio*100).toFixed(0)}%（¥${fmt(Math.round(3000*ratio))}）/月</b> · 固定40%档已生效`;
   }
   const hsTxt=hs!=null?((hs*100).toFixed(1)+'%'):'—';
   const bbChip=BULL_BOOST_ACTIVE
@@ -1100,10 +1100,10 @@ async function renderAutoPlan(){
     : `<span class="chip">MA20风控 <b>关闭</b></span>`;
   $('smartSig').innerHTML=
     `<span class="chip">沪深300近${CFG.lb||180}日 <b>${hsTxt}</b> · ${hsNeg?'避险':'正常'}</span>`+
-    `<span class="chip">纳指MA200 <b>${sig?(sig.above?'上方':'下方'):'—'}</b></span>`+
+    `<span class="chip">纳指距250日高 <b>${sig&&typeof sig.dd250==='number'?(sig.dd250*100).toFixed(1)+'%':'—'}</b></span>`+
     bbChip+
     ma20Chip+
-    `<span class="chip">智能40%回撤 <b>-9.0%</b></span>`;
+    `<span class="chip">固定40% 回撤 <b>-12.7%</b> · 夏普 <b>1.04</b></span>`;
   const btn=$('smartApply');
   btn.textContent='✓ 智能运行中';
   btn.className='sbtn done';
@@ -2637,7 +2637,7 @@ $('rgMeta').onclick=()=>openDrawer(true);
     if(id==='cfgMomW') CFG.momW=+$('cfgMomW').value;
     if(id==='cfgExec') CFG.exec=$('cfgExec').value;
     if(id==='cfgLb'){CFG.lb=+$('cfgLb').value; $('lbLabel').textContent=String(CFG.lb);}
-    if(id==='cfgDcaPlan'){CFG.dcaPlan=$('cfgDcaPlan').value; if(CFG.dcaPlan!=='smart40'&&CFG.autoPlan){CFG.autoPlan=false; if($('cfgAutoPlan'))$('cfgAutoPlan').value='0';} setMsg(CFG.dcaPlan==='smart40'?'已启用智能40%自动档':'已切到手动档，智能接管暂停');}
+    if(id==='cfgDcaPlan'){CFG.dcaPlan=$('cfgDcaPlan').value; if(CFG.dcaPlan!=='smart40'&&CFG.autoPlan){CFG.autoPlan=false; if($('cfgAutoPlan'))$('cfgAutoPlan').value='0';} setMsg(CFG.dcaPlan==='smart40'?'已启用固定40%+月度再平衡档':'已切到手动档，智能接管暂停');}
     if(id==='cfgAutoPlan'){CFG.autoPlan=$('cfgAutoPlan').value==='1';}
     if(id==='cfgHedge'){CFG.hedgeMode=$('cfgHedge').value; goldTrendOk().then(()=>replan()); replan();}
     if(id==='cfgBullBoost') CFG.bullBoost=$('cfgBullBoost').value==='1';
@@ -2645,7 +2645,7 @@ $('rgMeta').onclick=()=>openDrawer(true);
     LS.set('fr_cfg',CFG); replan();
   });
 });
-// 智能40%自动生效中；点击暂停智能、切回稳健手动档
+// 固定40%档自动生效中；点击暂停智能、切回稳健手动档
 $('smartApply').onclick=()=>{
   CFG.autoPlan=false;              // 暂停智能接管
   CFG.dcaPlan='con';               // 切回稳健手动档
