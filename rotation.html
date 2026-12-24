@@ -485,9 +485,9 @@ padding:0 6px;font-size:12px;color:var(--ink);font-family:inherit;font-variant-n
       <b><!--pnid:WJfkuqgc9Mn4pCawyjUosm-->否决</b><!--pnid:zkrh0TYvKEj89pGybyosoW-->：价&lt;MA120 或 MA20&lt;MA60 剔除；跨境溢价超上限剔除（港股3%/海外ETF6%/海外LOF4%；涨停ETF不因涨幅被排除）<br>
       <b><!--pnid:MKECoTWa0Gmb1urAhSoHQN-->选几只</b><!--pnid:19YQSjALfpg8K3DldiklPK-->：基础3只（可改4/5）；牛市增强开启且沪深300动量为正时自动加到4只+纯动量；同层≤2只，两两126日相关&lt;0.9，跌出前8才卖<br>
       <b><!--pnid:FqoaKdm1T274RQ54ih6BiW-->权重</b><!--pnid:UV8EC2tIJGdn29w8Vr9FYp-->：1/波动，单只15%–30%；只数≤3 时上限放到40%（否则1/3=33%会顶破30%，逆波动失效）；不满5只的钱进511130<br>
-      <b><!--pnid:dBgyO0bDUmUaRQXcoetxxa-->仓位</b><!--pnid:3rUrNTR2iBFUsdqmySPcjM-->：目标波动25%（进取默认），仓位=25%÷近60日组合波动<br>
+      <b><!--pnid:dBgyO0bDUmUaRQXcoetxxa-->仓位</b><!--pnid:3rUrNTR2iBFUsdqmySPcjM-->：目标波动20%（默认），仓位=20%÷近60日组合波动<br>
       <b><!--pnid:fz7BiNJwPU4Aka30UEygNT-->行情判断</b><!--pnid:cLvvYvt2jfzq8hQcKidkXd-->：宽度(价&gt;MA120占比)&lt;15%→普跌，双周且重点是仓位；15–30%→结构性行情，单周；&gt;30%且等权在MA120上方、ER&gt;10%→趋势上行，双周；其余双周<br>
-      <b><!--pnid:QF8afyspQMzgIGrlsWn2bY-->策略模式</b><!--pnid:bvJnsyVm5Hw4qqncQf4TeT-->：设置里可切换。①趋势过滤（原策略）：年化9.9%、回撤-37.4%、夏普0.53；②双动量持债+动态单双周(进取默认)：沪深300近180日为负→持债避险（默认全仓511130，可在设置里切换"避险持仓模式"为智能/债+黄金），为正→正常轮动，宽度15–30%单周、其余双周，2016年来年化14.8%、回撤-12.4%、夏普1.17（含25%波动+92%动量）；③三档择时：负且境外强→境外（近6月正、进前3），否则持债，保留作对照。择时窗口可在设置里调（180日），是风控不是预测<br>
+      <b><!--pnid:QF8afyspQMzgIGrlsWn2bY-->策略模式</b><!--pnid:bvJnsyVm5Hw4qqncQf4TeT-->：设置里可切换。①趋势过滤（原策略）：年化9.9%、回撤-37.4%、夏普0.53；②双动量持债+动态单双周(进取默认)：沪深300近180日为负→持债避险（默认全仓511130，可在设置里切换"避险持仓模式"为智能/债+黄金），为正→正常轮动，宽度15–30%单周、其余双周，2016年来年化14.8%、回撤-12.4%、夏普1.17（旧口径：25%波动+92%动量）；③三档择时：负且境外强→境外（近6月正、进前3），否则持债，保留作对照。择时窗口可在设置里调（180日），是风控不是预测<br>
       <b><!--pnid:aHzvrbJjCpegwlCZLfMBwB-->纳指定投</b><!--pnid:Td78udDlpFSOrKw7OsMOjG-->：默认开启「固定40% · 月度再平衡」档（已与沪深300解耦，不再用A股动量开关）：每月3000元基数，40%投纳指513100、60%走轮动，每月再平衡一次；行情走弱（纳指距250日高点回撤&gt;10%）时自动减半至20%（¥600），修复到10%以内回到40%。回测(2016-2026真实月度净值)：IRR 17.6%、回撤-12.7%、夏普1.04。另有进取档全定投IRR19.5%（回撤-27.8%）、平衡档各半约17-18%、稳健档全轮动15.3%。仅给信号提示、不改动轮动买卖<br>
       <b><!--pnid:HXPewzngwErbD2EVIJqsUZ-->智能决策</b><!--pnid:K3bVJu4i2xk1o144ngNvTT-->：页首总控卡自动执行「固定40% · 月度再平衡」定投档：常态每月40%投纳指（¥1200）、60%走轮动；纳指距250日高点回撤&gt;10%时自动减半至20%（¥600）。已去掉沪深300前置开关（它对纳指无预测力：t=-0.57、置换检验p=0.15，属运气）；提升来自分散化而非择时。<br>
       <b><!--pnid:xSWwseQUOcQlr90oIwqvpJ-->例外</b><!--pnid:c5xdUjB2lEIlpmupKWKriV-->：6只主动ETF（158901/158907/158908/581000/581060/581090）上市不足，不参与打分，单列≤20%仓位持有<br>
@@ -566,7 +566,7 @@ padding:0 6px;font-size:12px;color:var(--ink);font-family:inherit;font-variant-n
       <option value="244"><!--pnid:TmCx8ZAdXvqETVRqhaV8g3-->244日（原口径·滞后但稳）</option>
       <option selected value="180"><!--pnid:s919QiTSfsAJwV0iucBSKw-->180日（进取默认·2024转正）</option>
       <option value="120"><!--pnid:ErnrOdDUsoBWNqoZSGUpD3-->120日（更灵敏·波动大）</option></select>
-    <div class="hint"><!--pnid:FZFw0hpRTq5thFtCYhpfi8-->窗口越短反应越快、但假信号更多。180日：2024由-2.1%→+3.4%、全期年化11.4%→14.8%（含25%波动+92%动量）</div></div>
+    <div class="hint"><!--pnid:FZFw0hpRTq5thFtCYhpfi8-->窗口越短反应越快、但假信号更多。180日：2024由-2.1%→+3.4%、全期年化11.4%→14.8%（旧口径：25%波动+92%动量）</div></div>
   <div class="fld" id="fldFreq"><label><!--pnid:74rRKvZRpqUiUUOlq3gSCo-->调仓节奏</label><select id="cfgFreq">
     <option value="2"><!--pnid:sE3MtlcWnPofuoh6hPEnYk-->双周五（默认，摩擦最小）</option>
     <option value="1"><!--pnid:uagihkRTfN5Iso3Q9peQ8B-->每周五（换手翻倍，成本敏感）</option>
@@ -579,8 +579,8 @@ padding:0 6px;font-size:12px;color:var(--ink);font-family:inherit;font-variant-n
     <div class="hint"><!--pnid:aqqcr5hkCVcx3FCYgpC3LH-->买卖隔得越远，空仓越久；A股收益主要在日内</div></div>
   <div class="fld"><label><!--pnid:qyV0ouHySbeoPYB8NxqrWc-->目标波动</label><select id="cfgVol">
     <option value="0.15"><!--pnid:5r97KquNR7v9tzLxNSNGn8-->15%（保守，回撤更小）</option>
-    <option value="0.20"><!--pnid:k7SbtJ28cMp7a0Boy9Y9TI-->20%（稳健）</option>
-    <option selected value="0.25"><!--pnid:NEsKJIclwWB7xbrT02Axic-->25%（进取默认）</option>
+    <option selected value="0.20"><!--pnid:k7SbtJ28cMp7a0Boy9Y9TI-->20%（默认：稳健，年化12.2%、夏普0.96）</option>
+    <option value="0.25"><!--pnid:NEsKJIclwWB7xbrT02Axic-->25%（进取，原默认）</option>
     <option value="0"><!--pnid:PV6m1mjXHHkvk0HnoVTBzu-->不控制（满仓）</option></select>
     <div class="hint"><!--pnid:ocmPsFqc6GWfFUrPquo1nk-->波动高于目标就按比例减仓，钱进国债</div></div>
   <div class="fld"><label><!--pnid:qoNIw7Gt2P9Ltytzqn5lf7-->点基金名称跳到哪个行情</label><select id="cfgSite">
@@ -840,11 +840,11 @@ const LS={
  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},
  del(k){try{localStorage.removeItem(k)}catch(e){}}
 };
-const CFG_DEF={money:100000,freq:2,vol:0.25,topn:3,prem:null,exec:'same',site:'qq',autoRec:true,timing:true,strategy:'dual_dyn',momW:0.6,lb:180,dcaPlan:'smart40',autoPlan:true,hedgeMode:'auto',bullBoost:true,ma20Risk:true,_v:11};
+const CFG_DEF={money:100000,freq:2,vol:0.20,topn:3,prem:null,exec:'same',site:'qq',autoRec:true,timing:true,strategy:'dual_dyn',momW:0.6,lb:180,dcaPlan:'smart40',autoPlan:true,hedgeMode:'auto',bullBoost:true,ma20Risk:true,_v:12};
 const _savedCfg=LS.get('fr_cfg',{});
 const CFG=Object.assign({},CFG_DEF,_savedCfg);
-// 进取型默认(v3)：择时180日+波动25%+动量92%。老缓存(<3)强制刷新这4项一次，其余保留用户设置
-if(!_savedCfg._v||_savedCfg._v<3){CFG.vol=0.25;CFG.momW=0.6;CFG.lb=180;CFG._v=3;}
+// 默认(v3)：择时180日+波动20%+动量60%。老缓存(<3)强制刷新这4项一次，其余保留用户设置
+if(!_savedCfg._v||_savedCfg._v<3){CFG.vol=0.20;CFG.momW=0.6;CFG.lb=180;CFG._v=3;}
 // v4：新增纳指定投方案(默认off，不影响原有轮动)
 if(CFG._v<4){CFG.dcaPlan='off';CFG._v=4;}
 // v5：新增智能决策总控(默认开)
@@ -861,6 +861,8 @@ if(CFG._v<9){CFG.dcaPlan='smart40';CFG.autoPlan=true;CFG._v=9;}
 if(CFG._v<10){CFG.ma20Risk=true;CFG._v=10;}
 // v11：打分权重默认由92/8改为60/40（同口径回测年化11.78% vs 9.12%、回撤-27.2% vs -34.4%），老缓存强制升级一次
 if(CFG._v<11){CFG.momW=0.6;CFG._v=11;}
+// v12：目标波动默认由25%改为20%（同口径回测：年化12.23% vs 12.04%、回撤-27.04% vs -27.15%、夏普0.955 vs 0.918），老缓存强制升级一次
+if(CFG._v<12){CFG.vol=0.20;CFG._v=12;}
 if(!['off','smart40','agg','bal','con'].includes(CFG.dcaPlan)) CFG.dcaPlan='smart40';
 if(typeof CFG.autoPlan!=='boolean') CFG.autoPlan=true;
 if(!['bond','goldfilt','auto'].includes(CFG.hedgeMode)) CFG.hedgeMode='auto';
