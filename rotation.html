@@ -479,10 +479,10 @@ padding:0 6px;font-size:12px;color:var(--ink);font-family:inherit;font-variant-n
     <div class="note">
       <div><!--pnid:wzPUMk3N2qcDZtk42Mrkhs-->动量+指标双打分（默认92%/8%），1/波动加权，单只 15–30%（3 只时放到 40%）</div>
       <div class="hidden" id="ruleFull" style="margin-top:9px; padding-top:9px; border-top:1px dashed var(--line)">
-      <b><!--pnid:bQ4ymwDLsyURso7g0gK75p-->综合分</b><!--pnid:gon40lcwAuxp8TeY7psiga-->：动量权重×动量排名 + 指标权重×指标排名（池内百分位，默认92%/8%，可在设置里调整）<br>
+      <b><!--pnid:bQ4ymwDLsyURso7g0gK75p-->综合分</b><!--pnid:gon40lcwAuxp8TeY7psiga-->：动量权重×动量排名 + 指标权重×指标排名（池内百分位，默认60%/40%，可在设置里调整）<br>
       <b><!--pnid:vcSV1iSWWPCcM0fRiqoBsL-->动量</b><!--pnid:MLwjkSVDN81yNWv2An2VZ5-->：(0.3×近3月 + 0.2×近6月 + 0.5×近1月) ÷ 63日年化波动<br>
       <b><!--pnid:kXRoK3MJZiddVjVGCkhmHo-->指标</b><!--pnid:znnTxtPjvuVfD0VsclJpbZ-->：通达信主图分（趋势30+资金25+形态20+动量15+风险10，含上涨概率修正）<br>
-      <b><!--pnid:WJfkuqgc9Mn4pCawyjUosm-->否决</b><!--pnid:zkrh0TYvKEj89pGybyosoW-->：价&lt;MA120 或 MA20&lt;MA60 剔除；跨境溢价&gt;8%剔除（涨停ETF不因涨幅被排除）<br>
+      <b><!--pnid:WJfkuqgc9Mn4pCawyjUosm-->否决</b><!--pnid:zkrh0TYvKEj89pGybyosoW-->：价&lt;MA120 或 MA20&lt;MA60 剔除；跨境溢价超上限剔除（港股3%/海外ETF6%/海外LOF4%；涨停ETF不因涨幅被排除）<br>
       <b><!--pnid:MKECoTWa0Gmb1urAhSoHQN-->选几只</b><!--pnid:19YQSjALfpg8K3DldiklPK-->：基础3只（可改4/5）；牛市增强开启且沪深300动量为正时自动加到4只+纯动量；同层≤2只，两两126日相关&lt;0.9，跌出前8才卖<br>
       <b><!--pnid:FqoaKdm1T274RQ54ih6BiW-->权重</b><!--pnid:UV8EC2tIJGdn29w8Vr9FYp-->：1/波动，单只15%–30%；只数≤3 时上限放到40%（否则1/3=33%会顶破30%，逆波动失效）；不满5只的钱进511130<br>
       <b><!--pnid:dBgyO0bDUmUaRQXcoetxxa-->仓位</b><!--pnid:3rUrNTR2iBFUsdqmySPcjM-->：目标波动25%（进取默认），仓位=25%÷近60日组合波动<br>
@@ -545,15 +545,15 @@ padding:0 6px;font-size:12px;color:var(--ink);font-family:inherit;font-variant-n
     <option value="con"><!--pnid:LbcmKj1oBnmzOGZybelrVW-->稳健档 · 全轮动（IRR 15.3%／回撤-10%）</option></select>
     <div class="hint"><!--pnid:ezNbJGWHiqJcoIbWTHPDUa-->固定40%（推荐）：每月40%(¥1200)投纳指、60%走轮动，月度再平衡；纳指距250日高点回撤&gt;10% → 自动减半至20%(¥600)，修复后回40%。已与沪深300开关解耦。月投3000基数：进取档上3000/下6000；平衡各半；稳健不定投。</div></div>
   <div class="fld"><label><!--pnid:E29skKhEQsEdk7FaMXpP4P-->打分权重</label><select id="cfgMomW">
-    <option value="0.9"><!--pnid:45oYfYEnAVVCBkT3yZABbw-->动量90% + 指标10%（稳健，年化23.3%）</option>
-    <option value="0.6"><!--pnid:nH5jRv8sKp2wM4tQe7Xa1D-->动量60% + 指标40%（更看重趋势与资金，回撤更小）</option>
-    <option selected value="0.92"><!--pnid:xTlJ41Ytxf3RE3Ds0byu1y-->动量92% + 指标8%（进取默认，年化最高24.3%）</option></select>
-    <div class="hint"><!--pnid:cZ4hT7wMk9sQ2xR8vN1JbY-->综合分=动量权重×动量排名+(1-权重)×指标排名；动量90%稳健、92%年化最高</div></div>
+    <option value="0.9"><!--pnid:45oYfYEnAVVCBkT3yZABbw-->动量90% + 指标10%（高动量档）</option>
+    <option selected value="0.6"><!--pnid:nH5jRv8sKp2wM4tQe7Xa1D-->动量60% + 指标40%（默认：年化11.8%、回撤-27.2%、夏普0.89）</option>
+    <option value="0.92"><!--pnid:xTlJ41Ytxf3RE3Ds0byu1y-->动量92% + 指标8%（高动量档，回撤更深-34.4%）</option></select>
+    <div class="hint"><!--pnid:cZ4hT7wMk9sQ2xR8vN1JbY-->综合分=动量权重×动量排名+(1-权重)×指标排名；默认60/40（2011-2026回测：年化11.8%、最大回撤-27.2%、夏普0.89，优于92/8的9.1%/-34.4%/0.67）</div></div>
   <div class="fld"><label><!--pnid:pp9LSeWD1hWpMaIi7vsTfR-->策略模式</label><select id="cfgStrat">
     <option value="trend"><!--pnid:ZVqOdUb28NhaHLhsrNTLQZ-->趋势过滤（原策略 · 无择时）</option>
     <option selected value="dual_dyn"><!--pnid:YNqCgUpHrSFFhHarDUAm1n-->双动量持债 + 动态单/双周（默认）</option>
     <option value="three"><!--pnid:pB9nxPKiqiGBqHGtmPPnwP-->三档择时（境外切换 · 保留对照）</option></select>
-    <div class="hint" id="stratHint"><!--pnid:8uijEPBFElRhrY3IqdGW1Q-->趋势过滤：价&gt;MA120、MA20&gt;MA60、溢价≤8% 后按综合分轮动</div></div>
+    <div class="hint" id="stratHint"><!--pnid:8uijEPBFElRhrY3IqdGW1Q-->趋势过滤：价&gt;MA120、MA20&gt;MA60、溢价≤上限（港股3%/海外ETF6%/LOF4%）后按综合分轮动</div></div>
   <div class="fld" id="fldHedge"><label><!--pnid:1V3bxz04Kz06DLSc8bM0Bq--><!--pnid:hdgLbl02Wn7Rs--><!--pnid:pJLy3oWgs1yFOTVDRzshFC-->避险持仓模式</label><select id="cfgHedge">
     <option value="bond"><!--pnid:FMpvYAGOe2hz9VdRYajD43--><!--pnid:hdgOpt04Bk2Zx--><!--pnid:OMCCAkhyvjDUwkuBTCM4Rx-->纯债511130（最稳，回撤-1%~-3%）</option>
     <option selected value="auto"><!--pnid:TpOjSTJVCnnRiFffaCVvT3--><!--pnid:hdgOpt05Cm3Yw--><!--pnid:nEVPzEdkNpOdw0qhcRVJvw-->智能切换（默认·黄金MA120上方→债+黄金，下方→纯债）</option>
@@ -591,7 +591,7 @@ padding:0 6px;font-size:12px;color:var(--ink);font-family:inherit;font-variant-n
     <div class="hint"><!--pnid:jok1vCDVxIn2KD0lITnQh0-->集思录适合查溢价，需登录</div></div>
   <div class="fld"><label><!--pnid:3Bcu0DTU798wCj5agNK7xM-->跨境溢价参考（%，按代码，一行一个）</label>
     <textarea id="cfgPrem" style="width:100%; height:88px; border:1px solid var(--line); border-radius:8px; padding:8px 10px; font-size:12px; font-family:ui-monospace,monospace; color:var(--ink); background:#fff"></textarea>
-    <div class="hint"><!--pnid:YTSj14LdD4sVmO2noXEzFu-->内置 11-27 快照，超 8% 剔除</div></div>
+    <div class="hint"><!--pnid:YTSj14LdD4sVmO2noXEzFu-->实时：ETF 取腾讯 IOPV、LOF 取最新净值（T-1）；上限：港股3% / 海外ETF 6% / 海外LOF 4%，超出剔除。手填会覆盖实时值，留空即用实时</div></div>
   <div class="sw"><span><!--pnid:2pFzNNvQ83bqXcpiJh9gzT-->调仓日自动留档推荐</span><span class="mini" id="btnAutoRec"><!--pnid:oQe1hN5NE4PF3DJiIMEeeL-->开</span></div>
   <div class="sw"><span><!--pnid:LJjChmgg9YSP4VWBJyLDyV-->持仓记录</span><span class="mini" id="btnReset"><!--pnid:lhC0UXAG3SwYe7Av1BU4vc-->清空</span></div>
   <div class="sw"><span><!--pnid:ktarYnNsX7U8nxfyyd4rh3-->行情缓存</span><span class="mini" id="btnClear"><!--pnid:ibhsWSg83gkjReYtViqdxD-->清除</span></div>
@@ -763,11 +763,76 @@ function applyTAdvice(data,force,asOf){
   LS.set(TD_CACHE_KEY,{q,asOf,calcAt:now,advice:fresh});
 }
 
-/* 内置溢价快照（2026-11-26 收盘 价格/净值-1，%）*/
+/* 内置溢价快照（2026-11-26 收盘 价格/净值-1，%）
+   —— 仅作离线兜底：在线时由 fetchLivePrem() 用腾讯实时行情覆盖（ETF=IOPV，LOF=最新净值）*/
 const PREM_SNAP={'159509':39.7,'159501':20.1,'161128':12.1,'513310':6.0,'513290':4.0,'513520':2.3,
 '159100':2.1,'164824':1.9,'160644':1.6,'159518':1.6,'513050':1.0,'501096':0.9,'159545':0.1,
 '513130':0.1,'513120':-0.1,'513190':-0.3,'159735':-0.5,'159545':0.1,'513750':-0.1,'513730':-0.6};
 const PREM_DATE='2026-11-26';
+/* ===== 实时溢价（跨境品种）=====
+   数据源：腾讯 minute/query 的 qt 数组  3=现价 78=IOPV(实时估算净值) 81=最新净值 30=行情时间
+   - ETF：premium = 现价 / IOPV - 1（78 字段；境内 ETF 实测 现价≈IOPV，误差 ±0.2%）
+   - LOF：腾讯不给 IOPV（78=0），退回 现价 / 最新净值 - 1（QDII 净值 T-1/T-2，仅供参照）
+   - 手填 CFG.prem 优先级最高；实时失败的个别代码回退到 PREM_SNAP 快照 */
+let PREM_LIVE={}, PREM_AT=null; // PREM_LIVE[code]={pct,src,px,iopv,nav,t}
+/* 跨境溢价上限（%）：港股通ETF 3、海外QDII ETF 6、海外LOF 4（净值T-1滞后） */
+const PREM_CAP_HK=3, PREM_CAP_OV=6, PREM_CAP_LOF=4;
+function premCap(c){
+  if(LAYER[c]==='港股') return PREM_CAP_HK;
+  if(/^16/.test(c)) return PREM_CAP_LOF;
+  return PREM_CAP_OV;
+}
+function premTag(c){ return LAYER[c]==='港股'?'港股':(/^16/.test(c)?'LOF':'海外ETF'); }
+function premOver(c){ return CROSS(c)&&PREM[c]!=null&&PREM[c]>premCap(c); }
+function premAtTxt(){
+  if(!PREM_AT) return '';
+  const p=n=>String(n).padStart(2,'0');
+  return `${PREM_AT.getMonth()+1}-${p(PREM_AT.getDate())} ${p(PREM_AT.getHours())}:${p(PREM_AT.getMinutes())}`;
+}
+function premSrcOf(c){
+  if(CFG.prem&&CFG.prem[c]!=null) return '手填';
+  const L=PREM_LIVE[c];
+  if(L&&L.pct!=null) return L.src==='IOPV'?'IOPV':'最新净值';
+  return PREM_DATE+'快照';
+}
+function rebuildPrem(){
+  Object.keys(PREM).forEach(k=>delete PREM[k]);
+  Object.assign(PREM,PREM_SNAP);
+  Object.keys(PREM_LIVE).forEach(c=>{ if(PREM_LIVE[c]&&PREM_LIVE[c].pct!=null) PREM[c]=PREM_LIVE[c].pct; });
+  Object.assign(PREM,CFG.prem||{}); // 手填覆盖实时
+}
+async function fetchLivePrem(){
+  const codes=POOL.map(x=>x[0]).filter(CROSS);
+  const q=codes.slice(); let ok=0, lastT='';
+  async function worker(){
+    while(q.length){
+      const c=q.shift();
+      try{
+        const s=sym(c);
+        const ctl=new AbortController(); const tm=setTimeout(()=>ctl.abort(),6000);
+        const r=await fetch(`https://proxy.finance.qq.com/ifzqgtimg/appstock/app/minute/query?code=${s}`,{cache:'no-store',signal:ctl.signal});
+        clearTimeout(tm);
+        if(!r.ok) throw new Error('HTTP '+r.status);
+        const j=await r.json();
+        const f=(j.data&&j.data[s]&&j.data[s].qt&&j.data[s].qt[s])||null;
+        if(!f) throw new Error('nodata');
+        const px=+f[3], iopv=+(f[78]||0), nav=+(f[81]||0);
+        let pct=null, src='';
+        if(px>0&&iopv>0){ pct=(px/iopv-1)*100; src='IOPV'; }
+        else if(px>0&&nav>0){ pct=(px/nav-1)*100; src='NAV'; }
+        if(pct!=null&&isFinite(pct)){
+          PREM_LIVE[c]={pct:+pct.toFixed(2),src,px:+px.toFixed(3),iopv,nav,t:String(f[30]||'')};
+          if(f[1]&&!NAME[c]) NAME[c]=f[1];
+          ok++; if(String(f[30])>lastT) lastT=String(f[30]);
+        }
+      }catch(e){}
+    }
+  }
+  await Promise.all([worker(),worker(),worker(),worker(),worker()]);
+  if(ok>0){ PREM_AT=new Date(); }
+  rebuildPrem();
+  return ok;
+}
 
 /* ================= 存储 ================= */
 const LS={
@@ -775,11 +840,11 @@ const LS={
  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},
  del(k){try{localStorage.removeItem(k)}catch(e){}}
 };
-const CFG_DEF={money:100000,freq:2,vol:0.25,topn:3,prem:null,exec:'same',site:'qq',autoRec:true,timing:true,strategy:'dual_dyn',momW:0.92,lb:180,dcaPlan:'smart40',autoPlan:true,hedgeMode:'auto',bullBoost:true,ma20Risk:true,_v:10};
+const CFG_DEF={money:100000,freq:2,vol:0.25,topn:3,prem:null,exec:'same',site:'qq',autoRec:true,timing:true,strategy:'dual_dyn',momW:0.6,lb:180,dcaPlan:'smart40',autoPlan:true,hedgeMode:'auto',bullBoost:true,ma20Risk:true,_v:11};
 const _savedCfg=LS.get('fr_cfg',{});
 const CFG=Object.assign({},CFG_DEF,_savedCfg);
 // 进取型默认(v3)：择时180日+波动25%+动量92%。老缓存(<3)强制刷新这4项一次，其余保留用户设置
-if(!_savedCfg._v||_savedCfg._v<3){CFG.vol=0.25;CFG.momW=0.92;CFG.lb=180;CFG._v=3;}
+if(!_savedCfg._v||_savedCfg._v<3){CFG.vol=0.25;CFG.momW=0.6;CFG.lb=180;CFG._v=3;}
 // v4：新增纳指定投方案(默认off，不影响原有轮动)
 if(CFG._v<4){CFG.dcaPlan='off';CFG._v=4;}
 // v5：新增智能决策总控(默认开)
@@ -794,6 +859,8 @@ if(CFG._v<8){CFG.bullBoost=true;CFG._v=8;}
 if(CFG._v<9){CFG.dcaPlan='smart40';CFG.autoPlan=true;CFG._v=9;}
 // v10：新增大盘MA20风控(默认开启)，老缓存强制升级一次
 if(CFG._v<10){CFG.ma20Risk=true;CFG._v=10;}
+// v11：打分权重默认由92/8改为60/40（同口径回测年化11.78% vs 9.12%、回撤-27.2% vs -34.4%），老缓存强制升级一次
+if(CFG._v<11){CFG.momW=0.6;CFG._v=11;}
 if(!['off','smart40','agg','bal','con'].includes(CFG.dcaPlan)) CFG.dcaPlan='smart40';
 if(typeof CFG.autoPlan!=='boolean') CFG.autoPlan=true;
 if(!['bond','goldfilt','auto'].includes(CFG.hedgeMode)) CFG.hedgeMode='auto';
@@ -803,7 +870,7 @@ let GOLD_TREND=null; // 黄金MA120状态缓存 {above,px,ma120,date}，由goldT
 if(typeof CFG.lb!=='number'||CFG.lb<60||CFG.lb>244) CFG.lb=180; // 择时窗口钳制60~244
 if(CFG.topn<3||CFG.topn>5) CFG.topn=3; // 已移除6只选项，钳制到3~5只
 if(CFG.exec==='mon_thu') CFG.exec='same'; // 已移除周一卖组合，回退到默认
-if(typeof CFG.momW!=='number'||CFG.momW<0||CFG.momW>1) CFG.momW=0.92; // 打分权重钳制
+if(typeof CFG.momW!=='number'||CFG.momW<0||CFG.momW>1) CFG.momW=0.6; // 打分权重钳制
 const FOREIGN_RANK_MAX=3; // 三档择时：境外候选进全池前3才算“相对强”
 const STRAT_NAME={trend:'趋势过滤',dual_dyn:'双动量+动态频率',three:'三档择时'};
 function strat(){return CFG.strategy||'trend';}
@@ -825,7 +892,7 @@ function applyMa20Risk(k,met,defMode){
   return hsBelowMa20(met)?k*0.5:k;
 }
 function effTopn(){ return BULL_BOOST_ACTIVE?4:CFG.topn; }
-function effMomW(){ return BULL_BOOST_ACTIVE?1:(typeof CFG.momW==='number'?CFG.momW:0.92); }
+function effMomW(){ return BULL_BOOST_ACTIVE?1:(typeof CFG.momW==='number'?CFG.momW:0.6); }
 let HOLD=LS.get('fr_hold',null);             // {date,items:[{code,weight,price,shares}],k}
 let PF=LS.get('fr_pf',null);                 // 实盘 {cash,total_in,items:[{code,shares,cost}],hist:[{d,v}]}
 /* 调仓档案：推荐快照 / 实际快照，只留最近半年（180 天） */
@@ -1378,7 +1445,7 @@ function pick(met){
   composeScores(met);
   const codes=Object.keys(met).filter(c=>met[c]);
   // 涨停ETF不排除：当日涨幅不参与否决，仅按趋势+溢价上限过滤
-  const passed=codes.filter(c=>met[c].trend&&(!CROSS(c)||(PREM[c]==null?true:PREM[c]<=8)));
+  const passed=codes.filter(c=>met[c].trend&&(!CROSS(c)||(PREM[c]==null?true:PREM[c]<=premCap(c))));
   const sorted=passed.sort((a,b)=>met[b].comp-met[a].comp);
   const rank={}; sorted.forEach((c,i)=>rank[c]=i+1);
   const prev=holdingCodes();
@@ -2060,7 +2127,7 @@ function renderOrders(sel,w,k,money,prevMap,broken,plan){
     note=`<div class="fold-tip">已卖出，等 <b>${plan.bDowTxt} 14:50</b> 买入。今天只确认价格没有异常跳空（开盘涨超3%就先不追，等回踩）。</div>`;
   }else if(plan.role==='buy'){
     show=buys;
-    note=`<div class="fold-tip"><b>14:50–14:55</b> 用限价单挂买一买入，别用市价单；跨境品种先看溢价，超 2% 不碰。</div>`;
+    note=`<div class="fold-tip"><b>14:50–14:55</b> 用限价单挂买一买入，别用市价单；跨境品种先看溢价，超上限不碰（港股3%/海外ETF6%/LOF4%）。</div>`;
   }else if(plan.role==='both'){
     note=`<div class="fold-tip"><b>14:50–14:55</b> 一次完成，先卖后买，中间不留过夜现金。</div>`;
   }
@@ -2109,7 +2176,8 @@ function renderPassed(passed,met,sel){
   if(same) return true;
   const allRank={}; all.forEach((c,i)=>allRank[c]=i+1);
   const arr=passed.slice().sort((a,b)=>met[b].comp-met[a].comp);
-  let h=`<div class="fold-tip">通过趋势＋溢价过滤 · ${arr.length}只 · 点名称看行情</div>`;
+  const premTxt=PREM_AT?` · 溢价实时 ${premAtTxt()}（IOPV/净值）`:` · 溢价为 ${PREM_DATE} 快照`;
+  let h=`<div class="fold-tip">通过趋势＋溢价过滤 · ${arr.length}只${premTxt} · 点名称看行情</div>`;
   arr.forEach((c,i)=>{
     const m=met[c], p=PREM[c];
     const why=CROSS(c)&&p!=null?`溢${p.toFixed(1)}%`:'境内';
@@ -2129,7 +2197,7 @@ function renderRank(met){
   arr.forEach((c,i)=>{
     const m=met[c], p=PREM[c];
     const s=Math.max(0,Math.min(1,m.comp));
-    const ok=m.trend&&(!CROSS(c)||p==null||p<=8);
+    const ok=m.trend&&(!CROSS(c)||p==null||p<=premCap(c));
     h+=`<div class="item"><div class="rk">${i+1}</div>
       <div class="l"><div class="nm">${nl(c,ok?'':'<span class="dim"> ✕</span>')}</div>
       <div class="sub">综${(m.comp*100).toFixed(0)} · 动#${m.momR} · 指#${m.tdxR||'—'}(${m.tdx!=null?m.tdx.toFixed(0):'—'}) · 溢${p!=null?p.toFixed(1)+'%':'—'} ${tTag(c)}</div></div>
@@ -2141,11 +2209,16 @@ function renderRank(met){
 
 function warn(){
   const {met,sel,w,k}=STATE; const ws=[];
-  const hi=Object.keys(met).filter(c=>CROSS(c)&&PREM[c]!=null&&PREM[c]>8)
-    .sort((a,b)=>PREM[b]-PREM[a]).slice(0,3);
-  if(hi.length) ws.push(`<b>溢价超限</b>：${hi.map(c=>`${NAME[c]} ${PREM[c].toFixed(0)}%`).join('、')} —— 已从候选剔除，别因为"动量分高"去接。`);
-  if(sel.length&&sel.some(CROSS)&&Math.max(...sel.filter(CROSS).map(c=>PREM[c]||0))>7)
-    ws.push(`持仓中的跨境品种溢价接近红线，加仓前务必核对实时溢价。`);
+  const hi=Object.keys(met).filter(c=>premOver(c))
+    .sort((a,b)=>(PREM[b]-premCap(b))-(PREM[a]-premCap(a))).slice(0,3);
+  if(hi.length){
+    const srcs=[...new Set(hi.map(premSrcOf))];
+    const liveN=hi.filter(c=>premSrcOf(c)!=='${PREM_DATE}快照').length;
+    const how=liveN?`实时 · ${premAtTxt()} · ${srcs.join('/')}`:`内置 ${PREM_DATE} 快照（实时溢价未取到）`;
+    ws.push(`<b>溢价超限</b>（上限：港股${PREM_CAP_HK}% / 海外ETF ${PREM_CAP_OV}% / 海外LOF ${PREM_CAP_LOF}% · ${how}）：${hi.map(c=>`${NAME[c]} ${PREM[c].toFixed(1)}%（${premTag(c)}上限${premCap(c)}%）`).join('、')} —— 已从候选剔除，别因为"动量分高"去接。`);
+  }
+  if(sel.length&&sel.some(c=>CROSS(c)&&PREM[c]!=null&&PREM[c]>premCap(c)-1))
+    ws.push(`持仓中的跨境品种溢价接近上限（港股${PREM_CAP_HK}% / 海外ETF ${PREM_CAP_OV}% / 海外LOF ${PREM_CAP_LOF}%），加仓前务必核对实时溢价。`);
   const pairs=[];
   for(let i=0;i<sel.length;i++)for(let j=i+1;j<sel.length;j++){
     const cv=corr(met[sel[i]].rets,met[sel[j]].rets);
@@ -2504,7 +2577,7 @@ function renderCmpTab(){
 async function run(force=false){
   try{
     $('btnRefresh').disabled=true;
-    const data=await loadAll(force);
+    const [data]=await Promise.all([loadAll(force), fetchLivePrem()]); // 实时溢价与行情并行
     const cal=buildCalendar(data);
     const met={};
     POOL.forEach(([c])=>{
@@ -2565,7 +2638,7 @@ function updateStratUI(){
   $('fldFreq').style.display=(s==='dual_dyn')?'none':'';
   $('btnTiming').textContent=timingOn()?'开':'关';
   const H={
-    trend:'价>MA120、MA20>MA60、跨境溢价≤8% 后按综合分轮动；不做大盘择时，频率手动。2020年来年化9.9%。',
+    trend:'价>MA120、MA20>MA60、跨境溢价≤上限（港股3%/海外ETF6%/LOF4%）后按综合分轮动；不做大盘择时，频率手动。2020年来年化9.9%。',
     dual_dyn:'沪深300近180日为负→全仓511130；为正→正常轮动。频率按宽度自动：15–30%单周、其余双周。2016年来年化14.8%、回撤-12.4%。',
     three:'沪深300为负时境外强则切境外、否则持债。2020年来年化11.2%，保留作对照。'
   };
@@ -2582,7 +2655,7 @@ function openDrawer(on){
     if($('cfgBullBoost')) $('cfgBullBoost').value=CFG.bullBoost===false?'0':'1';
     if($('cfgMa20Risk')) $('cfgMa20Risk').value=CFG.ma20Risk===false?'0':'1';
     $('cfgTop').value=String(CFG.topn||3);
-    if($('cfgMomW')) $('cfgMomW').value=String(CFG.momW!=null?CFG.momW:0.92);
+    if($('cfgMomW')) $('cfgMomW').value=String(CFG.momW!=null?CFG.momW:0.6);
     if($('cfgLb')){$('cfgLb').value=String(CFG.lb||180); $('lbLabel').textContent=String(CFG.lb||180);}
     $('cfgExec').value=CFG.exec||'same';
     $('cfgVol').value=CFG.vol===0?'0':CFG.vol.toFixed(2);
@@ -2660,8 +2733,7 @@ $('cfgPrem').addEventListener('change',()=>{
     const m=l.trim().match(/^(\d{6})\s+(-?\d+(?:\.\d+)?)$/); if(m) o[m[1]]=+m[2];
   });
   CFG.prem=o; LS.set('fr_cfg',CFG);
-  Object.keys(PREM).forEach(k=>delete PREM[k]);
-  Object.assign(PREM,PREM_SNAP,o);
+  rebuildPrem();
   if(STATE) run();
 });
 $('cfgSite').addEventListener('change',()=>{
