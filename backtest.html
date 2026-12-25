@@ -73,7 +73,7 @@ textarea{width:100%;min-height:88px;border:1px solid var(--line);border-radius:7
 <body>
 <div class="wrap">
 <header>
-  <h1>轮动策略 · 收益曲线对比<small>同一张图上比较理论回测与你的实操表现</small></h1>
+  <h1>轮动策略 · 收益曲线对比<small>同一张图上比较理论回测（轮动+智能定投·旧口径）与你的实操表现</small></h1>
   <a class="back" href="rotation.html">← 返回轮动台</a>
 </header>
 
@@ -92,16 +92,18 @@ textarea{width:100%;min-height:88px;border:1px solid var(--line);border-radius:7
 
 <div class="card">
   <div class="stats" id="stats"></div>
+  <div class="note" style="margin:8px 0 0">年化按 244 交易日/年；夏普按无风险利率 0、日收益标准差年化；最大回撤按每日累计收益；理论曲线为剔除定投现金流的 TWR 口径。</div>
   <div class="chartbox">
     <svg id="chart" viewBox="0 0 1000 470" preserveAspectRatio="xMidYMid meet"></svg>
     <div class="tip" id="tip"></div>
   </div>
   <div class="legend">
-    <span class="lg"><i style="background:#3C7A6A"></i>理论收益（轮动策略）</span>
+    <span class="lg"><i style="background:#3C7A6A"></i>理论收益（轮动+智能定投）</span>
     <span class="lg"><i style="background:#B0846A"></i>实操收益（你的账户）</span>
     <span class="lg" id="lgBench" style="display:none"><i style="background:#A8A092"></i>沪深300</span>
     <span class="hint">悬停曲线查看当日数值</span>
   </div>
+  <div class="note" id="dataNote" style="margin:10px 0 0;line-height:1.75"></div>
 </div>
 
 <div class="card">
@@ -125,7 +127,7 @@ textarea{width:100%;min-height:88px;border:1px solid var(--line);border-radius:7
   </details>
   <details id="holdBox">
     <summary>按持仓明细拟合收益（多基金 / 不同买入时间 / 不同份额）</summary>
-    <p class="note">每行一条：<code>日期,代码,份额</code>，表示该日收盘后该代码的目标份额；同一天可写多行，未提及的标的不变。代码可用 6 位代码或名称，<code>现金</code>/<code>CASH</code> 按净值 1 处理。份额增加/减少视为外部资金流入/流出，不计入收益率；按前复权收盘价估算，未扣交易费用。非交易日自动向前匹配最近交易日。</p>
+    <p class="note">每行一条：<code>日期,代码,份额</code>，表示该日收盘后该代码的目标份额；同一天可写多行，未提及的标的不变。代码可用 6 位代码或名称，<code>现金</code>/<code>CASH</code> 按净值 1 处理。份额增加/减少视为外部资金流入/流出，不计入收益率；按前复权收盘价估算，未扣交易费用。非交易日顺延至下一个交易日；日期晚于价格数据截止日会报错，不会用最后一天价格硬凑。</p>
     <textarea id="holdCsv" placeholder="2024-01-02,159915,10000&#10;2024-01-02,513100,5000&#10;2024-02-06,159915,12000&#10;2024-03-01,现金,50000"></textarea>
     <div class="row">
       <button class="btn" id="holdSave">拟合并绘制</button>
@@ -140,10 +142,11 @@ textarea{width:100%;min-height:88px;border:1px solid var(--line);border-radius:7
   <details>
     <summary>回测口径与局限（请先看）</summary>
     <ul>
-      <li><b>完整投资逻辑</b>：轮动 + 智能40%纳指定投，从轮动台网页脚本逐项移植。①<b>轮动</b>：综合分 = 92% 动量 + 8% 通达信指标分；牛市（沪深300近180日动量≥0）取前4只纯动量排序，否则前3只；价&gt;MA120 且 MA20&gt;MA60 才入选；跨境标的允许入选（溢价≤8%，历史溢价缺失则放行）、同层≤2只、两两相关&lt;0.9；旧持仓排名≤8保留；1/波动加权、单只15%–40%，25%目标波动控仓、破MA20再减半；双边万1。②<b>择时避险</b>：沪深300近180日动量为负→按网页默认「智能切换」：<b>518850 黄金站上MA120→债+黄金各半，MA120下方→纯债</b>（511260 十年国债，2017年起全程可用；黄金2020-06上市前单持债）。③<b>动态调仓</b>：宽度15%–30%每周、其余隔周（ISO周奇数周五）。④<b>智能40%纳指定投</b>：每月首个交易日投3000元，用网页指定的 <b>513100 国泰纳指ETF</b> 作 MA200 信号与买入标的——沪深300动量为负→0%（全走轮动）、为正且纳指站上MA200→20%（600元）、为正且破MA200→40%（1200元）。曲线为剔除定投现金流的TWR口径，与"月投3000"的账户绝对收益是两回事。</li>
-      <li><b>数据口径修正</b>：全部标的用<b>真实ETF前复权价</b>（东财 push2his），不再用指数代理——早前版本误把创业板指1904、纳指9178等点位当ETF价格，导致波动率和加权全错，已修正。资金与成本账目与资料库逐笔交易表交叉核对（2020-01-02 513050 前复权价同为1.466）。本页2016起年化13.78%、最大回撤-12.22%、夏普1.08，与轮动台说明里的14.8%/-12.4%/1.17 高度吻合。修了三处导致回撤虚高的实现偏差：①逐笔移植脚本把海外/港股ETF一刀切排除（网页实际允许、仅溢价&gt;8%才排除）——2021抱团崩盘期因此少配了60%海外资产，回撤从-8.3%虚增到-18%；②避险黄金MA120智能切换被误改为固定债金各半，已恢复网页默认 auto；③避险债511130到2024才上市，改用511260全程可用。与资料库逐笔表同区间回撤对比：2021抱团 -8.30% vs -8.41%、2026年初 -12.22% vs -12.51%。</li>
+      <li><b>口径提示（先看）</b>：本页理论曲线是<b>旧版参数</b>下的回测——92%动量+8%指标、牛市增强4只纯动量、25%目标波动、MA20风控、黄金MA120智能避险 + 旧版「智能40%」纳指定投（沪深300动量为负→0%、为正且纳指站上MA200→20%、破MA200→40%）。轮动台<b>当前默认</b>已改为 60/40 打分、20%目标波动、固定40%月度再平衡（纳指回撤&gt;10%减半至20%），<b>本页曲线未按新默认重算</b>，不能直接当作当前默认策略的历史业绩。理论曲线包含轮动与纳指定投两部分，图例中的"理论收益"即二者合并后的 TWR。</li>
+      <li><b>旧口径完整投资逻辑</b>：轮动 + 智能40%纳指定投，从轮动台网页脚本逐项移植。①<b>轮动</b>：综合分 = 92% 动量 + 8% 通达信指标分；牛市（沪深300近180日动量≥0）取前4只纯动量排序，否则前3只；价&gt;MA120 且 MA20&gt;MA60 才入选；跨境标的允许入选（溢价≤8%，历史溢价缺失则放行）、同层≤2只、两两相关&lt;0.9；旧持仓排名≤8保留；1/波动加权、单只15%–40%，25%目标波动控仓、破MA20再减半；双边万1。②<b>择时避险</b>：沪深300近180日动量为负→按网页默认「智能切换」：<b>518850 黄金站上MA120→债+黄金各半，MA120下方→纯债</b>（511260 十年国债，2017年起全程可用；黄金2020-06上市前单持债；实盘网页默认用511130，该ETF 2024-03才上市，回测用511260替代）。③<b>动态调仓</b>：宽度15%–30%每周、其余隔周（ISO周奇数周五）。④<b>智能40%纳指定投</b>：每月首个交易日投3000元，用网页指定的 <b>513100 国泰纳指ETF</b> 作 MA200 信号与买入标的——沪深300动量为负→0%（全走轮动）、为正且纳指站上MA200→20%（600元）、为正且破MA200→40%（1200元）。曲线为剔除定投现金流的TWR口径，与"月投3000"的账户绝对收益是两回事。</li>
+      <li><b>数据口径修正</b>：全部标的用<b>真实ETF前复权价</b>（东财 push2his），不再用指数代理——早前版本误把创业板指1904、纳指9178等点位当ETF价格，导致波动率和加权全错，已修正。资金与成本账目与资料库逐笔交易表交叉核对（2020-01-02 513050 前复权价同为1.466）。按本页数据实算：2016-01-04 至 2026-11-27 年化 13.78%、最大回撤 -12.22%、夏普 1.08（无风险利率 0、244 交易日/年）。轮动台说明里的 14.8%/-12.4%/1.17 是另一套口径（旧参数92/8+25%波动、只算轮动账户、不含定投），与本页含定投、旧参数的曲线年化相差约 1 个百分点，<b>不能互相验证</b>，此前写"高度吻合"不准确。数据截至 2026-11-27，之后未自动更新。修了三处导致回撤虚高的实现偏差：①逐笔移植脚本把海外/港股ETF一刀切排除（网页实际允许、仅溢价&gt;8%才排除）——2021抱团崩盘期因此少配了60%海外资产，回撤从-8.3%虚增到-18%；②避险黄金MA120智能切换被误改为固定债金各半，已恢复网页默认 auto；③避险债511130到2024才上市，改用511260全程可用。与资料库逐笔表同区间回撤对比：2021抱团 -8.30% vs -8.41%、2026年初 -12.22% vs -12.51%。</li>
       <li><b>标的池</b>：与当前轮动台完全一致47只（A成长15/A价值11/港股6/海外12/债商3），另加沪深300指数择时基准与513100定投标的。均用真实价格、各自上市日起参与打分。2016年初可用约5只（159915/510300/510050/513100），故早期样本有限。</li>
-      <li><b>起点的含义</b>：选择某个年月，表示"从该月起按既定规则持续运行策略"，曲线从 0% 开始累计。并非对历史重新优化参数，无未来函数。</li>
+      <li><b>起点的含义</b>：选择某个年月，表示"从该月起按既定规则持续运行策略"，曲线从 0% 开始累计，含起始月首个交易日的涨跌（相当于上月末收盘建仓）；截止年份取该年最后一个交易日。并非对历史重新优化参数，无未来函数。</li>
       <li><b>实操收益</b>：默认自动读取轮动台「实盘账户／调仓档案-实际」的同一份数据，按各次留档的份额与现金逐日拟合 TWR，份额变化视为外部现金流、不计入收益率，未扣交易费用；调仓档案只留最近 180 天，更早的可手动补。点「改用手动录入」后可二选一：①日期+净值/累计收益率；②持仓明细（日期,代码,份额）。手动保存会关闭自动同步，点「立即同步」可恢复。</li>
     </ul>
   </details>
@@ -267,7 +270,7 @@ function parseCSV(txt){
     if(!/^\d{4}-\d{2}-\d{2}$/.test(d)) return;
     let v=parseFloat(p[1]);
     if(!isFinite(v)) return;
-    // 带 % 号或绝对值 > 3 视为收益率百分数；其余视为净值
+    // 带 % 号按收益率百分数；不带 % 一律按净值
     if(p[1].includes('%')) v=v/100; else v=v-1;  // 不带 % 一律按净值；收益率必须带 %
     o[d]=+v.toFixed(6);
   });
@@ -306,6 +309,7 @@ function fitHoldings(txt){
     if(p.length<3) return;
     const d=p[0].trim();
     if(!/^\d{4}-\d{2}-\d{2}$/.test(d)) throw new Error('第'+(idx+1)+'行日期格式应为 YYYY-MM-DD');
+    if(d>DATES[DATES.length-1]) throw new Error('第'+(idx+1)+'行日期 '+d+' 晚于价格数据截止日 '+DATES[DATES.length-1]);
     const code=normCode(p[1]);
     if(!code) throw new Error('第'+(idx+1)+'行代码「'+p[1].trim()+'」不在价格表中');
     const sh=parseFloat(p[2]);
@@ -337,10 +341,22 @@ function fitHoldings(txt){
 }
 
 /* ---------- 区间与统计 ---------- */
+let QSTART=null;
 function findIdx(y,m){
   const prefix=y+'-'+String(m).padStart(2,'0');
   let i=DATES.findIndex(d=>d>=prefix+'-01');
   return i<0?DATES.length-1:i;
+}
+function lastIdxOfYear(y){
+  let lo=0,hi=DATES.length-1,r=-1;
+  while(lo<=hi){const m=(lo+hi)>>1;if(+DATES[m].slice(0,4)<=y){r=m;lo=m+1}else hi=m-1}
+  return r;
+}
+function shiftYear(ds,n){
+  const y=+ds.slice(0,4)+n,m=+ds.slice(5,7),d=+ds.slice(8,10);
+  const nd=new Date(Date.UTC(y,m-1,d));
+  if(nd.getUTCMonth()!==m-1) nd.setUTCDate(0);
+  return nd.toISOString().slice(0,10);
 }
 function series(i0,i1){
   const r=[],b=[],a=[],dates=[];
@@ -380,7 +396,8 @@ function fmtPct(v,cls){return '<span class="'+(v>0?'pos':v<0?'neg':'')+'">'+(v*1
 /* ---------- 绘图 ---------- */
 function draw(){
   const sy=+$('sy').value, sm=+$('sm').value, ey=+$('ey').value;
-  const i0=findIdx(sy,sm), i1=ey===9999?DATES.length-1:findIdx(ey,12);
+  const _qi=QSTART?DATES.findIndex(d=>d>=QSTART):-2;
+  const i0=_qi===-2?findIdx(sy,sm):(_qi<0?DATES.length-1:_qi), i1=ey===9999?DATES.length-1:Math.max(i0+1,lastIdxOfYear(ey));
   if(i1<=i0+1) return;
   const S=series(i0,i1);
   const st=stat(S.r), sa=stat(S.a), sb=stat(S.b);
@@ -508,17 +525,18 @@ $('autoOff').onclick=()=>{
 document.querySelectorAll('[data-q]').forEach(b=>{
   b.onclick=()=>{
     const q=b.dataset.q;
-    if(q==='all'){$('sy').value=2016;$('sm').value=1;$('ey').value=9999}
+    if(q==='all'){QSTART=null;$('sy').value=2016;$('sm').value=1;$('ey').value=9999}
     else{
-      const last=DATES[DATES.length-1], y=+last.slice(0,4), m=+last.slice(5,7);
-      const target=new Date(y-q,m-1,1);
-      $('sy').value=target.getFullYear();$('sm').value=target.getMonth()+1;$('ey').value=9999;
+      const last=DATES[DATES.length-1], target=shiftYear(last,-q);
+      QSTART=target;
+      $('sy').value=+target.slice(0,4); $('sm').value=+target.slice(5,7); $('ey').value=9999;
     }
     draw();
   };
 });
 $('bench').onchange=draw;
-$('sy').onchange=draw;$('sm').onchange=draw;$('ey').onchange=draw;
+function _selChange(){QSTART=null;draw()}
+$('sy').onchange=_selChange;$('sm').onchange=_selChange;$('ey').onchange=_selChange;
 
 (function init(){
   const ys=[...new Set(DATES.map(d=>+d.slice(0,4)))];
@@ -527,6 +545,8 @@ $('sy').onchange=draw;$('sm').onchange=draw;$('ey').onchange=draw;
   $('ey').innerHTML='<option value="9999">至今</option>'+ys.map(y=>'<option value="'+y+'">'+y+'年末</option>').join('');
   $('sy').value=2016;$('sm').value=1;$('ey').value=9999;
   $('codeList').innerHTML=Object.keys(PX).sort().map(c=>c+' '+PX_NAME[c]).join(' · ');
+  const note=$('dataNote');
+  if(note) note.innerHTML='<b style="color:var(--amber)">口径提示</b>：理论曲线数据截至 <b>'+D.meta.end+'</b>，为<b>旧版参数</b>回测（92%动量+8%指标 / 25%目标波动 / 牛市增强 / MA20风控 / 黄金MA120智能避险 + 旧版智能40%定投）。轮动台当前默认已改为 60/40、20%目标波动、固定40%月度再平衡（纳指回撤&gt;10%减半），<b>本页曲线未按新默认重算</b>，不能直接当作当前默认策略的历史业绩；实操曲线仍按实盘记录实时更新。详见下方「回测口径与局限」。';
   loadActual(); draw();
 })();
 </script>
