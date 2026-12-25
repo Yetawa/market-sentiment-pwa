@@ -13,7 +13,7 @@
 <title>基金轮动台</title>
 <style>
 :root{--ink:#2C3E50;--teal:#5F9E8F;--teal-d:#3C7A6A;--teal-bg:#EAF3EF;--teal-line:#D6E4DC;
---paper:#F7F4ED;--line:#E4DDD0;--text:#3A4048;--dim:#88827A;--dim2:#A8A092;
+--paper:#F7F4ED;--line:#E4DDD0;--text:#3A4048;--dim:#6E6862;--dim2:#756F66;
 --red:#C0392B;--green:#1E8449;--amber:#B0846A;--card:#fff;--shadow:0 1px 4px rgba(44,62,80,.06)}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{width:100%;overflow-x:hidden}
@@ -318,34 +318,34 @@ padding:0 6px;font-size:12px;color:var(--ink);font-family:inherit;font-variant-n
 <div class="wrap">
   <header>
     <div>
-      <h1><!--pnid:YktFOcwStfwMWuaslj88hI-->基金轮动台 <span id="poolMeta"><!--pnid:dhNZaykBAzG03hHqATe8WV-->动量+指标双打分</span></h1>
-      <div class="meta" id="meta"><!--pnid:XVFleFSz4hja3aqEn4TyfW-->数据准备中…</div>
+      <h1>基金轮动台 <span id="poolMeta">动量+指标双打分</span></h1>
+      <div class="meta" id="meta">数据准备中…</div>
     </div>
-    <div id="xpBar"><button id="xpBtn" type="button"><!--pnid:HOJUTKzVt5oXf45hQ0Pyv2-->说明 ▾</button><span id="gear"><!--pnid:MZhnCiQmWJAgNpko1wcnKA-->⚙</span></div>
+    <div id="xpBar"><button id="xpBtn" type="button">说明 ▾</button><span id="gear">⚙</span></div>
   </header>
-  <div class="bar"><div class="pb"><i id="pbi"></i></div><div class="msg" id="pmsg"><!--pnid:RwgBEOqx4Zy5AWXcjwZNPj-->正在连接行情…</div></div>
+  <div class="bar"><div class="pb"><i id="pbi"></i></div><div class="msg" id="pmsg">正在连接行情…</div></div>
 
   <section id="smartSec">
     <div class="smart" id="smartCard">
-      <div class="sh"><span><!--pnid:z7s50Ph9MLI6pfvDHFCCgT-->智能决策 · 定投档</span><b id="smartTag"><!--pnid:GaL4AUDEx6kwOcOA43e8m5-->基于当前行情</b></div>
-      <div class="sg"><span class="spill" id="smartPlan"><!--pnid:zBEfOaCdnsvuKJh9fB2yUR-->—</span><span class="srole" id="smartRole"><!--pnid:w1HiI8MCaWomvoxhRKB6P0-->计算中…</span><span class="sbtn" id="smartApply"><!--pnid:jnmMagTNi65EodQRmSXazb-->采纳建议 ›</span></div>
-      <div class="dcahint" id="dcaHint"><!--pnid:1BsSWNREE3nPIQlBpIGfaD--><!--pnid:dcaHint01Qw8Er--><!--pnid:6LzImQica8ASzBtZP8WyG1-->—</div>
+      <div class="sh"><span>智能决策 · 定投档</span><b id="smartTag">基于当前行情</b></div>
+      <div class="sg"><span class="spill" id="smartPlan">—</span><span class="srole" id="smartRole">计算中…</span><span class="sbtn" id="smartApply">采纳建议 ›</span></div>
+      <div class="dcahint" id="dcaHint">—</div>
       <details class="sfold" id="smartFold">
-        <summary><!--pnid:zM6an54l6LE2FVLD5wtDcn--><!--pnid:sfSumm01Bx3Kp--><!--pnid:lxenuUw6Z85i4F6lUMUJqO-->研判理由<span class="sarw"><!--pnid:upD7s85qUsIEO7jFe6xYWs-->▾</span></summary>
-        <div class="sdesc" id="smartDesc"><!--pnid:Yof7SzbnNJLFp7C4lRpz3U-->综合 A股择时信号 与 纳指MA200 位置，自动建议当前该走哪一档。</div>
+        <summary>研判理由<span class="sarw">▾</span></summary>
+        <div class="sdesc" id="smartDesc">综合 A股择时信号 与 纳指MA200 位置，自动建议当前该走哪一档。</div>
         <div class="sigrow" id="smartSig"></div>
-        <div class="hedge" id="hedgeAdvice"><span id="hedgeTxt"><!--pnid:9bSs0MIKPkk29bGxEGEut6-->避险模式：计算中…</span><span class="hsave" id="hedgeSave"><!--pnid:OjxeOu7qZx7JZ0yk88GYZM-->采纳 ›</span></div>
-        <div class="hedge" id="bullAdvice"><span id="bullTxt"><!--pnid:wfFnZyKrZEs6f653vNSzgK-->牛市增强：计算中…</span><span class="hsave" id="bullSave"><!--pnid:DAPYYaICgJUZQpzA8RcmAp-->采纳 ›</span></div>
-        <div class="snote"><!--pnid:k0SfVDJQ7F6j1qNeKXznpu-->回测（2016-01~2026-11，初始1万+月投3000；收益为资金加权IRR，回撤按账户净值；轮动端为真实月度净值，口径：60/40、每周五调仓、3只、不含避险与目标波动控仓）：纯轮动 IRR 14.9%/回撤-17.9%/夏普0.78；固定40%+月度再平衡 IRR 17.6%/回撤-14.2%/夏普1.02；纳指回撤&gt;10%时减半至20% IRR 17.6%/回撤-12.7%/夏普1.04；进取档(全额定投) IRR 19.5% 但回撤-27.8%。提升来自分散化（纳指夏普0.84 vs 轮动0.78、月度相关0.27），不靠择时。月度再平衡未另计交易费用。</div>
+        <div class="hedge" id="hedgeAdvice"><span id="hedgeTxt">避险模式：计算中…</span><span class="hsave" id="hedgeSave">采纳 ›</span></div>
+        <div class="hedge" id="bullAdvice"><span id="bullTxt">牛市增强：计算中…</span><span class="hsave" id="bullSave">采纳 ›</span></div>
+        <div class="snote">回测（2016-01~2026-11，初始10万+月投3000；收益为资金加权IRR，回撤按账户净值；轮动端为真实月度净值，口径：60/40、每周五调仓、3只、不含避险与目标波动控仓）：纯轮动 IRR 14.9%/回撤-17.9%/夏普0.78；固定40%+月度再平衡 IRR 17.6%/回撤-14.2%/夏普1.02；纳指回撤&gt;10%时减半至20% IRR 17.6%/回撤-12.7%/夏普1.04；进取档(全额定投) IRR 19.5% 但回撤-27.8%。提升来自分散化（纳指夏普0.84 vs 轮动0.78、月度相关0.27），不靠择时。月度再平衡未另计交易费用。</div>
       </details>
     </div>
     <div class="rg-wrap">
-      <h2><!--pnid:AqZuVOmfEAxDzpc26NF55M-->行情判断 <em class="lk" id="rgMeta" title="点击切换策略"></em><small id="rgApply"><!--pnid:X5RUIr0SMZlGlWXTFB7ESY-->采纳 ›</small></h2>
+      <h2>行情判断 <em class="lk" id="rgMeta" title="点击切换策略"></em><small id="rgApply">采纳 ›</small></h2>
       <div class="rg">
-        <div class="rgtop"><b id="rgName"><!--pnid:QqXOX7bXFuDHEOPLvcaUWl-->—</b><span class="adv" id="rgAdv"><!--pnid:1WtNv846mE7UFgMrT46GCL-->—</span></div>
-        <div class="why xp-detail" id="rgWhy"><!--pnid:jSqgE3gers9BVKydrlzrKh-->—</div>
-        <div class="tmline" id="tmLine"><!--pnid:PZjSmvXEbvixfgENbNJuZk-->—</div>
-        <button class="foldbtn" id="rgTog"><!--pnid:FdqsNljJ1ay96eqkM9oZC2-->看依据</button>
+        <div class="rgtop"><b id="rgName">—</b><span class="adv" id="rgAdv">—</span></div>
+        <div class="why xp-detail" id="rgWhy">—</div>
+        <div class="tmline" id="tmLine">—</div>
+        <button class="foldbtn" id="rgTog">看依据</button>
         <div class="hidden" id="rgFold">
           <div class="rgl" id="rgBars"></div>
           <div class="rgnote" id="rgNote"></div>
@@ -356,146 +356,146 @@ padding:0 6px;font-size:12px;color:var(--ink);font-family:inherit;font-variant-n
 
   <section>
     <div class="act">
-      <div class="big" id="actTitle"><!--pnid:gDnsRG9A4upd7NFrcw7ZyD-->—</div>
-      <button class="foldbtn actfold" id="actTog"><!--pnid:8TCFIdDuUMLojOEDakkPXU--><!--pnid:actTog01Kp8Vq3Xn--><!--pnid:8ufhk8BjxQILA4VhO2PZdY-->看说明</button>
-      <div class="sub hidden" id="actSub"><!--pnid:hBBH3mTNDX0XZaJdqUJmVW-->—</div>
+      <div class="big" id="actTitle">—</div>
+      <button class="foldbtn actfold" id="actTog">看说明</button>
+      <div class="sub hidden" id="actSub">—</div>
       <div class="row3">
-        <div><a class="lk" href="#" id="lnkBreadth"><b id="mBreadth"><!--pnid:Gew6COVww3lLkQGKH1qABd-->—</b></a><span><!--pnid:Mln8Eby7kY4qHcMbBepg9l-->达标标的 ›</span></div>
-        <div><b id="mVol"><!--pnid:hN0BoKmvz6eyR1gKdvL0wZ-->—</b><span><!--pnid:f5TeCJgUmGi7BRg2awSlI9-->组合波动</span></div>
-        <div><b id="mPos"><!--pnid:hazWIXs7BOFyu70XiBMgla-->—</b><span><!--pnid:wEB2qg8NOSdhBjweQRqt9c-->建议仓位</span></div>
+        <div><a class="lk" href="#" id="lnkBreadth"><b id="mBreadth">—</b></a><span>达标标的 ›</span></div>
+        <div><b id="mVol">—</b><span>组合波动</span></div>
+        <div><b id="mPos">—</b><span>建议仓位</span></div>
       </div>
       <div class="tb list hidden" id="passedBox"></div>
     </div>
   </section>
 
   <section>
-    <h2><!--pnid:Zq2hpVvDf03xOPN0NVSxR7-->建议组合 <em id="comboMeta"></em><small id="btnRank"><!--pnid:l3wYiDGX3CdDHQemAxVgLW-->全部排名 ›</small></h2>
+    <h2>建议组合 <em id="comboMeta"></em><small id="btnRank">全部排名 ›</small></h2>
     <div class="tb" id="combo"></div>
   </section>
 
   <section id="secAct">
-    <h2><!--pnid:ZVZh8RriIjQsP7w9I6yZvt-->操作清单 <em id="actMeta"></em></h2>
+    <h2>操作清单 <em id="actMeta"></em></h2>
     <div class="tb" id="orders"></div>
   </section>
 
   <section id="dcaSec" style="display:none">
     <div class="dca">
-      <div class="dh"><span><!--pnid:vuJlR3xQDD5KtZS1w4fiNL-->纳指定投信号 <em><!--pnid:EfuUribjycACkCMi0s7u7m-->· 513100 国泰纳指ETF</em></span><em id="dcaPlanTag"></em></div>
-      <div class="amt" id="dcaAmt"><!--pnid:mERcd1o8gVDyqQD78jLupe-->—</div>
-      <div class="sig" id="dcaSig"><!--pnid:akCRhntIsU96uJiRni50v3-->计算中…</div>
+      <div class="dh"><span>纳指定投信号 <em>· 513100 国泰纳指ETF</em></span><em id="dcaPlanTag"></em></div>
+      <div class="amt" id="dcaAmt">—</div>
+      <div class="sig" id="dcaSig">计算中…</div>
       <div class="grid">
-        <div><b id="dcaPx"><!--pnid:dDH2n7BRuOH4gCawDOeJQq-->—</b><span><!--pnid:2zdLQih18ePE06Sh4IlIfW-->纳指现价</span></div>
-        <div><b id="dcaMa"><!--pnid:4KkrSSlhVlWMccAQwRJ9Hv-->—</b><span><!--pnid:VZC1jQbZWb6DCs90aNSQjD-->MA200</span></div>
-        <div><b id="dcaPos"><!--pnid:215BGJwxsvIXEATDUPX8wz-->—</b><span><!--pnid:iWY6D34heJuVbqjZfsQVzx-->位置</span></div>
+        <div><b id="dcaPx">—</b><span>纳指现价</span></div>
+        <div><b id="dcaMa">—</b><span>MA200</span></div>
+        <div><b id="dcaPos">—</b><span>位置</span></div>
       </div>
       <div class="plans xp-detail" id="dcaPlans"></div>
     </div>
   </section>
 
   <section>
-    <h2><!--pnid:UWTIPkeDI2G5Wlm17GvdJV-->持仓体检 <em><!--pnid:odkQoFCH7R5GoLK4BffVyx-->相对上次记录</em></h2>
+    <h2>持仓体检 <em>相对上次记录</em></h2>
     <div class="tb" id="health"></div>
   </section>
 
   <section id="secPf">
-    <h2><!--pnid:i2Dsmq6ai4sVsKxixPcxE8-->实盘账户 <em id="pfMeta"></em><small id="pfEdit"><!--pnid:qSlUYrzWoeUsoRka8NEyAu-->编辑 ›</small></h2>
+    <h2>实盘账户 <em id="pfMeta"></em><small id="pfEdit">编辑 ›</small></h2>
     <div id="pfBox"></div>
   </section>
 
   <section class="hidden" id="secRank">
-    <h2><!--pnid:J0UVFryO1xzGOAyN1A6CJ2-->全池排名 <em id="rankMeta"><!--pnid:74fdfGRQPzvfo72MebZc3T-->47只 · 按综合分</em><small id="btnRank2"><!--pnid:V9veKwaDWcI4f1ixRhMzVa-->收起 ‹</small></h2>
+    <h2>全池排名 <em id="rankMeta">47只 · 按综合分</em><small id="btnRank2">收起 ‹</small></h2>
     <div class="tb list" id="rank"></div>
-    <div class="fold-tip xp-detail"><!--pnid:FDGUeAass1D28vCWlICdv6-->条=综合分（灰为负）· 右侧为当日涨跌，不是买入信号 · ✕ 表示趋势或溢价不达标</div>
+    <div class="fold-tip xp-detail">条=综合分（灰为负）· 右侧为当日涨跌，不是买入信号 · ✕ 表示趋势或溢价不达标</div>
   </section>
 
   <section id="secT">
-    <h2><!--pnid:cGe6qqCCyLcSqw6UqzVfhl-->周内做T参考 <em id="tdMeta"><!--pnid:XzUlngelQ7uoV21xXZKMIR-->按波动率分层 · 47只</em><small class="foldbtn" id="tdTog"><!--pnid:wb8UbmMTgd5ciTMi1opZBk-->展开</small></h2>
-    <div class="note" style="font-size:11.5px; color:var(--dim)"><!--pnid:fJqknG6U0ex8wcZQIAcqiX-->
+    <h2>周内做T参考 <em id="tdMeta">按波动率分层 · 47只</em><small class="foldbtn" id="tdTog">展开</small></h2>
+    <div class="note" style="font-size:11.5px; color:var(--dim)">
       周五建仓后，周一至周四冲高卖一部分、回落买回，下个调仓日份额还原。
     </div>
     <div class="tdmeta" id="tdMetaBar">
-      <span id="tdMetaInfo"><!--pnid:08VuiKhbsZAII0Htke5pdK-->数据截至 — · 重算 — · 内置</span>
-      <button id="tdRecalc" title="用最新行情立即重算并缓存本季度"><!--pnid:pLjPBGI5XFCfRH3Po1oDih-->⟳ 立即重算</button>
+      <span id="tdMetaInfo">数据截至 — · 重算 — · 内置</span>
+      <button id="tdRecalc" title="用最新行情立即重算并缓存本季度">⟳ 立即重算</button>
     </div>
     <div class="tdhelp hidden" id="tdFull">
       <div class="tfilter" id="tdFilter">
-        <button class="on" data-g="all"><!--pnid:KnfAvqGgQXQrQSAW72k1KV-->全部</button><button data-g="A"><!--pnid:rZIwTstqfsoYvmA4uDY7Kd-->A适合</button>
-        <button data-g="B"><!--pnid:Uc9Ye42241bQLgSTW5Mqa2-->B谨慎</button><button data-g="C"><!--pnid:iTn6bzzM3tTtFUAfP6o2T5-->C次选</button><button data-g="D"><!--pnid:dFDHyWwmKD9RVwwzfdlDIk-->D勿做</button>
+        <button class="on" data-g="all">全部</button><button data-g="A">A适合</button>
+        <button data-g="B">B谨慎</button><button data-g="C">C次选</button><button data-g="D">D勿做</button>
       </div>
       <div id="tdList"></div>
       <div style="margin-top:9px; padding-top:8px; border-top:1px dashed var(--teal-line)">
-        <b><!--pnid:d7jjjDnJytRcOd7QpOSXEk-->分层策略</b><br>
-        <span class="mini"><!--pnid:Qem3kqBDZPFKUGmAHvgeF3-->高波动(振幅≥2%)：门槛 N=2.5–3.5%，单次卖 20–30% 底仓，每周 1–2 轮，优先中韩半导体/科创50/人工智能/通信，回避卫星ETF、半导体设备（强趋势易接回）。</span><br>
-        <span class="mini"><!--pnid:kvNI6XknRa7lst9m9Ih8wg-->中波动(1.2–2%)：门槛 N=1.5–2%，单次卖 15–20%，只做冲高回落率&gt;55% 的，每周最多 1 次；跨境品种溢价&gt;2% 不碰。</span><br>
-        <span class="mini"><!--pnid:TURsBNfvW65ysmbZQ6RZOr-->低波动(&lt;1.2%)：不建议做T。国债/黄金/纳指/红利低波振幅覆盖不了成本，作为底仓长期持有即可。</span><br>
-        <span class="mini"><!--pnid:vd2ZMjAG9mxXzQD9wjoECE-->实测：评级与做T收益相关系数 −0.13，47只中35只回转≤3次——能否赚钱主要看挂单执行，不是波动率。</span>
+        <b>分层策略</b><br>
+        <span class="mini">高波动(振幅≥2%)：门槛 N=2.5–3.5%，单次卖 20–30% 底仓，每周 1–2 轮，优先中韩半导体/科创50/人工智能/通信，回避卫星ETF、半导体设备（强趋势易接回）。</span><br>
+        <span class="mini">中波动(1.2–2%)：门槛 N=1.5–2%，单次卖 15–20%，只做冲高回落率&gt;55% 的，每周最多 1 次；跨境品种溢价&gt;2% 不碰。</span><br>
+        <span class="mini">低波动(&lt;1.2%)：不建议做T。国债/黄金/纳指/红利低波振幅覆盖不了成本，作为底仓长期持有即可。</span><br>
+        <span class="mini">实测：评级与做T收益相关系数 −0.13，47只中35只回转≤3次——能否赚钱主要看挂单执行，不是波动率。</span>
       </div>
     </div>
   </section>
 
 
   <section id="secCK">
-    <h2><!--pnid:W4OJjiqkl98Ae84vO2zwPC-->每周执行清单 <em><!--pnid:cuIXfBh5tyHBD1hHT68f9J-->周五调仓 + 周内条件单 · 照做即可</em><small class="foldbtn" id="ckTog"><!--pnid:ZoPoPK0FdAsh6WyRNw9rwK-->展开</small></h2>
+    <h2>每周执行清单 <em>周五调仓 + 周内条件单 · 照做即可</em><small class="foldbtn" id="ckTog">展开</small></h2>
     <div class="ckwrap hidden" id="ckFull">
       <div class="ckgrp">
-        <div class="ckhd"><span class="no"><!--pnid:9kDX5MU58CYr2R0aGo0WWB-->1</span><!--pnid:us1q82fDkHchNwP9LavLZt-->周五调仓（确定性收益，优先做）<span class="tm"><!--pnid:VL2IjNKMNTL0bYlV8rp8ke-->14:30 – 15:00</span></div>
-        <label class="ckline"><input data-ck="f1" type="checkbox"><span><b><!--pnid:Y4O7cB236mANZuzKV7GuIS-->看建议</b><!--pnid:MfXCIyJlvAirlSS7Izl6C8-->：14:30 打开本页，记录「调仓建议」里的目标持仓与权重。</span></label>
-        <label class="ckline"><input data-ck="f2" type="checkbox"><span><b><!--pnid:i6KfNCwj9XOWmkRQCSY6dA-->查溢价</b><!--pnid:DWtHyfjWd3FS4x5gqH2VGk-->：逐个看 IOPV，溢价率 = 现价÷IOPV−1；<span class="warn"><!--pnid:vC3jj3MAq0zRIR6maNANFz-->QDII 溢价 &gt;2% 的跳过不买</span><!--pnid:pF4TUtaZ1axTvLei3N6zcW-->。</span></label>
-        <label class="ckline"><input data-ck="f3" type="checkbox"><span><b><!--pnid:89m7kI93fKeYkY1NuS6gJO-->挂限价单</b><!--pnid:Vl5jsRnHkFg4RNXyDZemVs-->：买入挂现价下方 0.2–0.5%，卖出挂上方 0.2–0.5%，不用市价单。</span></label>
-        <label class="ckline"><input data-ck="f4" type="checkbox"><span><b><!--pnid:rAxBhJgPPcWZrpFGyVHsEM-->避尾盘</b><!--pnid:OSAf7ac1NKYhHUyzECFBk6-->：不在 14:57–15:00 集合竞价下单，滑点不可控。</span></label>
-        <label class="ckline"><input data-ck="f5" type="checkbox"><span><b><!--pnid:RAjFwbnOWLt8Efac181ckI-->查成交</b><!--pnid:T8nBdHoLeMYoloYMSJdM5d-->：14:55 检查；<span class="warn"><!--pnid:g0W7X5q975jqYUeEYFUMl2-->未成交就撤单，不追价</span><!--pnid:WCauLPNmKYWINXtNHDLMu4-->，宁可下周再来。</span></label>
+        <div class="ckhd"><span class="no">1</span>周五调仓（确定性收益，优先做）<span class="tm">14:30 – 15:00</span></div>
+        <label class="ckline"><input data-ck="f1" type="checkbox"><span><b>看建议</b>：14:30 打开本页，记录「调仓建议」里的目标持仓与权重。</span></label>
+        <label class="ckline"><input data-ck="f2" type="checkbox"><span><b>查溢价</b>：逐个看 IOPV，溢价率 = 现价÷IOPV−1；<span class="warn">QDII 溢价 &gt;2% 的跳过不买</span>。</span></label>
+        <label class="ckline"><input data-ck="f3" type="checkbox"><span><b>挂限价单</b>：买入挂现价下方 0.2–0.5%，卖出挂上方 0.2–0.5%，不用市价单。</span></label>
+        <label class="ckline"><input data-ck="f4" type="checkbox"><span><b>避尾盘</b>：不在 14:57–15:00 集合竞价下单，滑点不可控。</span></label>
+        <label class="ckline"><input data-ck="f5" type="checkbox"><span><b>查成交</b>：14:55 检查；<span class="warn">未成交就撤单，不追价</span>，宁可下周再来。</span></label>
       </div>
       <div class="ckgrp">
-        <div class="ckhd"><span class="no"><!--pnid:EYmoECnMmZnRB4fmeyqFBL-->2</span><!--pnid:DJEL4WCkgMX1TvNS5Lrgez-->周内条件单（周五收盘后挂好，周一自动生效）<span class="tm"><!--pnid:asRYQuhTmgr2QbIZf2ayRN-->一周最多一轮</span></div>
+        <div class="ckhd"><span class="no">2</span>周内条件单（周五收盘后挂好，周一自动生效）<span class="tm">一周最多一轮</span></div>
         <table class="cktb">
-          <thead><tr><th class="l"><!--pnid:wqZQQMFDdEvYOtrdvlj1u2-->波动档</th><th><!--pnid:UowSlslWREiO9Dukf4T9qq-->冲高门槛</th><th><!--pnid:sUQxNZIx8kOKFLgyBIfGpq-->卖出比例</th><th><!--pnid:SdjO1WFfJjo8bU47nPDmMC-->买回点</th><th><!--pnid:lxNIK6AOfg8BX7EETA2uE3-->次数上限</th><th><!--pnid:tMxGsP70oDk68dMezcSgJ9-->有效期</th><th class="l"><!--pnid:IUeogafg5UUzFCWnrsZABM-->适用 / 回避</th></tr></thead>
+          <thead><tr><th class="l">波动档</th><th>冲高门槛</th><th>卖出比例</th><th>买回点</th><th>次数上限</th><th>有效期</th><th class="l">适用 / 回避</th></tr></thead>
           <tbody>
-            <tr><td class="l"><b><!--pnid:NCBfT5GdrXD0lwdjqyFpAL-->高波动</b><br><span style="color:var(--dim)"><!--pnid:4Cg3sqo6f2O5Uw0kFmvE5P-->振幅≥2%</span></td><td><!--pnid:wYkUBKPo7ua0NfmRTYyIGd-->+3%</td><td><!--pnid:UBWPzeitjYcK2iURR7a1EW-->25% 底仓</td><td><!--pnid:rSAk5eWeAZg4p44fxr6UoM-->卖价×0.97</td><td><b><!--pnid:63ofJHPCBJ0yWdVGmRDACh-->1 轮</b></td><td><!--pnid:2YxeRDYx8TWNmfCuInNdD9-->至下周四</td><td class="l"><!--pnid:4slRTwZPuQbZtYAPJ44P2z-->科创50/AI/通信/半导体</td></tr>
-            <tr><td class="l"><b><!--pnid:bsPSrd3MgIgvlBjFNTcmGv-->中波动</b><br><span style="color:var(--dim)"><!--pnid:fm6TxPq0lJqVYrsFGUQCIA-->1.2–2%</span></td><td><!--pnid:zu1PTbhcSE8N5FZqUhyfsL-->+2%</td><td><!--pnid:efMSteUjCLf9Mul4vkG1B5-->15% 底仓</td><td><!--pnid:uV6bEnV8PZSy0mmLuU0W58-->卖价×0.98</td><td><b><!--pnid:VapRQFNT0AWNIFIG3hElbm-->1 轮</b></td><td><!--pnid:N7sjduEA5ML9LpECCM4waN-->至下周四</td><td class="l"><!--pnid:5fbb63bi0v1NA5YbiDsgWC-->仅回落率&gt;55%的品种</td></tr>
-            <tr class="na"><td class="l"><b><!--pnid:oUuVytv9W0E1wqHbm80ylY-->低波动</b><br><span style="color:var(--dim)"><!--pnid:r8lr9J63NPlULybPTbMh2y-->&lt;1.2%</span></td><td colspan="5"><!--pnid:2iUdaZ0CmNWGZ9lz7113AZ-->不做T（振幅不够覆盖成本）</td><td class="l"><!--pnid:SjvXOKwstncL04XQLSPpSU-->国债/黄金/纳指/红利低波</td></tr>
+            <tr><td class="l"><b>高波动</b><br><span style="color:var(--dim)">振幅≥2%</span></td><td>+3%</td><td>25% 底仓</td><td>卖价×0.97</td><td><b>1 轮</b></td><td>至下周四</td><td class="l">科创50/AI/通信/半导体</td></tr>
+            <tr><td class="l"><b>中波动</b><br><span style="color:var(--dim)">1.2–2%</span></td><td>+2%</td><td>15% 底仓</td><td>卖价×0.98</td><td><b>1 轮</b></td><td>至下周四</td><td class="l">仅回落率&gt;55%的品种</td></tr>
+            <tr class="na"><td class="l"><b>低波动</b><br><span style="color:var(--dim)">&lt;1.2%</span></td><td colspan="5">不做T（振幅不够覆盖成本）</td><td class="l">国债/黄金/纳指/红利低波</td></tr>
           </tbody>
         </table>
-        <div style="font-size:10.5px; color:var(--dim); margin-top:6px; line-height:1.6"><!--pnid:UDYlcSZPiH3vqcfq5PtnU4-->
-          设置：条件单 → 网格交易 / 价格触发单；<b style="color:var(--teal-d)"><!--pnid:N91F50Ki657eBQHqsKC1Nj-->买卖次数上限设 1</b><!--pnid:kQsrQ6KbytOP8KcP8NwhDo-->、有效期一周，到期自动失效。具体标的等级与门槛见上方「周内做T参考」表。
+        <div style="font-size:10.5px; color:var(--dim); margin-top:6px; line-height:1.6">
+          设置：条件单 → 网格交易 / 价格触发单；<b style="color:var(--teal-d)">买卖次数上限设 1</b>、有效期一周，到期自动失效。具体标的等级与门槛见上方「周内做T参考」表。
         </div>
       </div>
       <div class="ckgrp">
-        <div class="ckhd"><span class="no"><!--pnid:v3uPiziXiO2ZwW8HeiHjTN-->3</span><!--pnid:P6NEuIvElH2LxmzOtnDeDZ-->三条铁律（违反任一条，做T就变负期望）</div>
+        <div class="ckhd"><span class="no">3</span>三条铁律（违反任一条，做T就变负期望）</div>
         <div class="ckrules">
-          <b><!--pnid:s3OkuL38Kth1wgjWxigU86-->① 一周只做一轮</b><!--pnid:9gDxaCXn1FaT1TBHnRrdXx-->：实测 70–80% 的周连一轮都完不成，仅 4–10% 能做出第二轮；多轮在上涨里卖飞、下跌里接飞刀。<br>
-          <b><!--pnid:Q1wAWvj2w9MZtrNk5WVGCC-->② T+1 限制</b><!--pnid:OkGPoZie3STbEhUUeX4FKX-->：境内股票ETF（酒/煤炭/科创50等）当日买回的部分当天不能再卖，一周一轮正好避开。<br>
-          <b><!--pnid:HCBXZnpPCUwTEfccqhRL4p-->③ 溢价优先于波动</b><!--pnid:uhMjBPAmCObFqBVc49x1Bo-->：跨境ETF 买回时若溢价&gt;2%，等于高价接回，这次做T白做——买回前再看一眼 IOPV。
+          <b>① 一周只做一轮</b>：实测 70–80% 的周连一轮都完不成，仅 4–10% 能做出第二轮；多轮在上涨里卖飞、下跌里接飞刀。<br>
+          <b>② T+1 限制</b>：境内股票ETF（酒/煤炭/科创50等）当日买回的部分当天不能再卖，一周一轮正好避开。<br>
+          <b>③ 溢价优先于波动</b>：跨境ETF 买回时若溢价&gt;2%，等于高价接回，这次做T白做——买回前再看一眼 IOPV。
         </div>
       </div>
       <div class="ckfoot">
-        <span id="ckProgress"><!--pnid:cV6A6YbCLZDVYo5SFIhIPQ-->本周进度 0 / 5</span>
-        <button id="ckReset" title="清空本周勾选"><!--pnid:8rxCfNQ8eOK4ItvhbBilaj-->↺ 重置本周</button>
+        <span id="ckProgress">本周进度 0 / 5</span>
+        <button id="ckReset" title="清空本周勾选">↺ 重置本周</button>
       </div>
     </div>
   </section>
 
   <section>
-    <h2><!--pnid:JqpA28a9XNzwkWYBtrRIw1-->规则速查<small class="foldbtn" id="ruleTog"><!--pnid:hcCEqul9qMagT31MmexsAk-->展开</small></h2>
+    <h2>规则速查<small class="foldbtn" id="ruleTog">展开</small></h2>
     <div class="note">
-      <div><!--pnid:wzPUMk3N2qcDZtk42Mrkhs-->动量+指标双打分（默认60%/40%），1/波动加权，单只 15–30%（3 只时放到 40%）</div>
+      <div>动量+指标双打分（默认60%/40%），1/波动加权，单只 15–30%（3 只时放到 40%）</div>
       <div class="hidden" id="ruleFull" style="margin-top:9px; padding-top:9px; border-top:1px dashed var(--line)">
-      <b><!--pnid:bQ4ymwDLsyURso7g0gK75p-->综合分</b><!--pnid:gon40lcwAuxp8TeY7psiga-->：动量权重×动量排名 + 指标权重×指标排名（池内百分位，默认60%/40%，可在设置里调整）<br>
-      <b><!--pnid:vcSV1iSWWPCcM0fRiqoBsL-->动量</b><!--pnid:MLwjkSVDN81yNWv2An2VZ5-->：(0.3×近3月 + 0.2×近6月 + 0.5×近1月) ÷ 63日年化波动<br>
-      <b><!--pnid:kXRoK3MJZiddVjVGCkhmHo-->指标</b><!--pnid:znnTxtPjvuVfD0VsclJpbZ-->：通达信主图分（趋势30+资金25+形态20+动量15+风险10，含上涨概率修正）<br>
-      <b><!--pnid:WJfkuqgc9Mn4pCawyjUosm-->否决</b><!--pnid:zkrh0TYvKEj89pGybyosoW-->：价&lt;MA120 或 MA20&lt;MA60 剔除；跨境溢价超上限剔除（港股3%/海外ETF6%/海外LOF4%；涨停ETF不因涨幅被排除）<br>
-      <b><!--pnid:MKECoTWa0Gmb1urAhSoHQN-->选几只</b><!--pnid:19YQSjALfpg8K3DldiklPK-->：基础3只（可改4/5）；牛市增强开启且沪深300动量为正时自动加到4只+纯动量；同层≤2只，两两126日相关&lt;0.9，跌出前8才卖<br>
-      <b><!--pnid:FqoaKdm1T274RQ54ih6BiW-->权重</b><!--pnid:UV8EC2tIJGdn29w8Vr9FYp-->：1/波动，单只15%–30%；只数≤3 时上限放到40%（否则1/3=33%会顶破30%，逆波动失效）；不满5只的钱进511130<br>
-      <b><!--pnid:dBgyO0bDUmUaRQXcoetxxa-->仓位</b><!--pnid:3rUrNTR2iBFUsdqmySPcjM-->：目标波动20%（默认），仓位=20%÷近60日组合波动<br>
-      <b><!--pnid:fz7BiNJwPU4Aka30UEygNT-->行情判断</b><!--pnid:cLvvYvt2jfzq8hQcKidkXd-->：宽度(价&gt;MA120占比)&lt;15%→普跌，双周且重点是仓位；15–30%→结构性行情，单周；&gt;30%且等权在MA120上方、ER&gt;10%→趋势上行，双周；其余双周<br>
-      <b><!--pnid:QF8afyspQMzgIGrlsWn2bY-->策略模式</b><!--pnid:bvJnsyVm5Hw4qqncQf4TeT-->：设置里可切换。①趋势过滤（原策略）：年化9.9%、回撤-37.4%、夏普0.53；②双动量持债+动态单双周(进取默认)：沪深300近180日为负→持债避险（避险持仓默认「智能切换」：518850黄金站上MA120→债+黄金各半，否则全仓511130；可在设置里改为纯债511130或固定债+黄金），为正→正常轮动，宽度15–30%单周、其余双周，2016年来年化14.8%、回撤-12.4%、夏普1.17（旧口径：92%动量+8%指标、25%目标波动；默认已改为60/40+20%波动，新口径未重算）；③三档择时：负且境外强→境外（近6月正、进前3），否则持债，保留作对照。择时窗口可在设置里调（180日），是风控不是预测<br>
-      <b><!--pnid:aHzvrbJjCpegwlCZLfMBwB-->纳指定投</b><!--pnid:Td78udDlpFSOrKw7OsMOjG-->：默认开启「固定40% · 月度再平衡」档（已与沪深300解耦，不再用A股动量开关）：每月3000元基数，40%投纳指513100、60%走轮动，每月再平衡一次；行情走弱（纳指距250日高点回撤&gt;10%）时自动减半至20%（¥600），修复到10%以内回到40%。回测(2016-2026真实月度净值)：IRR 17.6%、回撤-12.7%、夏普1.04。另有进取档全定投IRR19.5%（回撤-27.8%）、平衡档各半约17.7%（回撤-18.4%）、稳健档全轮动IRR 14.9%（回撤-17.9%）。仅给信号提示、不改动轮动买卖<br>
-      <b><!--pnid:HXPewzngwErbD2EVIJqsUZ-->智能决策</b><!--pnid:K3bVJu4i2xk1o144ngNvTT-->：页首总控卡自动执行「固定40% · 月度再平衡」定投档：常态每月40%投纳指（¥1200）、60%走轮动；纳指距250日高点回撤&gt;10%时自动减半至20%（¥600）。已去掉沪深300前置开关（它对纳指无预测力：t=-0.57、置换检验p=0.15，属运气）；提升来自分散化而非择时。<br>
-      <b><!--pnid:xSWwseQUOcQlr90oIwqvpJ-->例外</b><!--pnid:c5xdUjB2lEIlpmupKWKriV-->：6只主动ETF（158901/158907/158908/581000/581060/581090）上市不足，不参与打分，单列≤20%仓位持有<br>
-      <b><!--pnid:3REzJpoi4guVS5SsWiyZyg-->实盘</b><!--pnid:usWOpuvHnhcuJUElZTQuKq-->：右上「编辑」可从建议组合一键重建/追加，也能手填份额与成本价；这里是实盘数据唯一入口，保存后自动同步到调仓档案「实际」和收益回测页，不用重复录入；区间收益优先用账户每日快照，快照不足时按当前份额回溯历史价<br>
-      <b><!--pnid:Dm5QNxlBg0SkRXocseE7sb-->调仓档案</b><!--pnid:1s524Dy9H8EsgbsQZynTmh-->：底部「档案」看最近半年推荐/实际/对照；调仓日自动留档推荐，「实际」页由实盘账户保存时自动写入，点编辑会回到实盘账户修改，按日期自动配对<br>
-      <b><!--pnid:abXVxBu9hY4KDHTnT8h87v-->排行榜</b><!--pnid:FUcqEuN5GpLNacg1UqItbZ-->：按综合分排序，右侧百分比是当日涨跌；点「达标标的」可看通过趋势/溢价过滤的具体品种，点名称跳行情<br>
-      <b><!--pnid:j9YBF3uLu8OtBAj7m85hqn-->行情</b><!--pnid:vNvH7Vt9QKcnWMgWlmI3n4-->：点任意基金名称直接跳行情页（设置里可换腾讯/东方财富/天天基金/集思录）<br>
-      <b><!--pnid:iJgIqx6HBABkkvMgZ4hnu3-->提示</b><!--pnid:f1BlWyI9MitYlnAo0nxPDs-->：指标分是“当日强度”，盘中会跳动，收盘前14:50再看一次更稳
+      <b>综合分</b>：动量权重×动量排名 + 指标权重×指标排名（池内百分位，默认60%/40%，可在设置里调整）<br>
+      <b>动量</b>：(0.3×近3月 + 0.2×近6月 + 0.5×近1月) ÷ 63日年化波动<br>
+      <b>指标</b>：通达信主图分（趋势30+资金25+形态20+动量15+风险10，含上涨概率修正）<br>
+      <b>否决</b>：价&lt;MA120 或 MA20&lt;MA60 剔除；跨境溢价超上限剔除（港股3%/海外ETF6%/海外LOF4%；涨停ETF不因涨幅被排除）<br>
+      <b>选几只</b>：基础3只（可改4/5）；牛市增强开启且沪深300动量为正时自动加到4只+纯动量；同层≤2只，两两126日相关&lt;0.9，跌出前8才卖<br>
+      <b>权重</b>：1/波动，单只15%–30%；只数≤3 时上限放到40%（否则1/3=33%会顶破30%，逆波动失效）；不满5只的钱进511130<br>
+      <b>仓位</b>：目标波动20%（默认），仓位=20%÷近60日组合波动<br>
+      <b>行情判断</b>：宽度(价&gt;MA120占比)&lt;15%→普跌，双周且重点是仓位；15–30%→结构性行情，单周；&gt;30%且等权在MA120上方、ER&gt;10%→趋势上行，双周；其余双周<br>
+      <b>策略模式</b>：设置里可切换。①趋势过滤（原策略）：年化9.9%、回撤-37.4%、夏普0.53；②双动量持债+动态单双周(进取默认)：沪深300近180日为负→持债避险（避险持仓默认「智能切换」：518850黄金站上MA120→债+黄金各半，否则全仓511130；可在设置里改为纯债511130或固定债+黄金），为正→正常轮动，宽度15–30%单周、其余双周，2016年来年化14.8%、回撤-12.4%、夏普1.17（旧口径：92%动量+8%指标、25%目标波动；默认已改为60/40+20%波动，新口径未重算）；③三档择时：负且境外强→境外（近6月正、进前3），否则持债，保留作对照。择时窗口可在设置里调（180日），是风控不是预测<br>
+      <b>纳指定投</b>：默认开启「固定40% · 月度再平衡」档（已与沪深300解耦，不再用A股动量开关）：每月3000元基数，40%投纳指513100、60%走轮动，每月再平衡一次；行情走弱（纳指距250日高点回撤&gt;10%）时自动减半至20%（¥600），修复到10%以内回到40%。回测(2016-2026真实月度净值)：IRR 17.6%、回撤-12.7%、夏普1.04。另有进取档全定投IRR19.5%（回撤-27.8%）、平衡档各半约17.7%（回撤-18.4%）、稳健档全轮动IRR 14.9%（回撤-17.9%）。仅给信号提示、不改动轮动买卖<br>
+      <b>智能决策</b>：页首总控卡自动执行「固定40% · 月度再平衡」定投档：常态每月40%投纳指（¥1200）、60%走轮动；纳指距250日高点回撤&gt;10%时自动减半至20%（¥600）。已去掉沪深300前置开关（它对纳指无预测力：t=-0.57、置换检验p=0.15，属运气）；提升来自分散化而非择时。<br>
+      <b>例外</b>：6只主动ETF（158901/158907/158908/581000/581060/581090）上市不足，不参与打分，单列≤20%仓位持有<br>
+      <b>实盘</b>：右上「编辑」可从建议组合一键重建/追加，也能手填份额与成本价；这里是实盘数据唯一入口，保存后自动同步到调仓档案「实际」和收益回测页，不用重复录入；区间收益优先用账户每日快照，快照不足时按当前份额回溯历史价<br>
+      <b>调仓档案</b>：底部「档案」看最近半年推荐/实际/对照；调仓日自动留档推荐，「实际」页由实盘账户保存时自动写入，点编辑会回到实盘账户修改，按日期自动配对<br>
+      <b>排行榜</b>：按综合分排序，右侧百分比是当日涨跌；点「达标标的」可看通过趋势/溢价过滤的具体品种，点名称跳行情<br>
+      <b>行情</b>：点任意基金名称直接跳行情页（设置里可换腾讯/东方财富/天天基金/集思录）<br>
+      <b>提示</b>：指标分是“当日强度”，盘中会跳动，收盘前14:50再看一次更稳
       </div>
     </div>
   </section>
@@ -506,116 +506,116 @@ padding:0 6px;font-size:12px;color:var(--ink);font-family:inherit;font-variant-n
 </div>
 
 <div class="bottombar"><div class="bb">
-  <button class="btn s" id="btnRefresh"><!--pnid:zpcWlZ4FcFGQQv61VbwRK0-->刷新</button>
-  <button class="btn s" id="btnPf"><!--pnid:X983lZquAsThbbKf2WjAJG-->实盘</button>
+  <button class="btn s" id="btnRefresh">刷新</button>
+  <button class="btn s" id="btnPf">实盘</button>
   <a class="btn s" href="backtest.html">收益回测</a>
-  <button class="btn p" id="btnHis"><!--pnid:tXDMiJ37d9wO8p5tD9r6d6-->调仓档案</button>
+  <button class="btn p" id="btnHis">调仓档案</button>
 </div></div>
 
 <div class="mask" id="mask"></div>
 <div class="drawer" id="drawer"><div class="dw">
-  <div class="dh"><b><!--pnid:9q4aQpVkIvKXY8bBBXKxw9-->设置</b><span id="dwClose"><!--pnid:nZKKbF5oTZnbNR5StjdaZW-->×</span></div>
-  <div class="fld"><label><!--pnid:GjsPtsuMifyQJqgnY2tDKd-->总资金（元）</label><input id="cfgMoney" inputmode="numeric" step="1000" type="number">
-    <div class="hint"><!--pnid:YLh2kxylDdgQavDqjRfZm6-->只影响金额和份数展示</div></div>
+  <div class="dh"><b>设置</b><span id="dwClose">×</span></div>
+  <div class="fld"><label>总资金（元）</label><input id="cfgMoney" inputmode="numeric" step="1000" type="number">
+    <div class="hint">只影响金额和份数展示</div></div>
   <div class="fldgrp">
-    <div class="grp-t"><!--pnid:SF3zQ9f07ESZcHcVhMqVqA-->持仓只数 / 牛市增强</div>
-    <div class="fld"><label><!--pnid:McVtw4KzaFtMACBMbSAxVi-->基础持仓只数（熊市 / 增强关闭时生效）</label><select id="cfgTop">
-      <option selected value="3"><!--pnid:yEEbNdjdGtzwjpKalzUoFP-->3只（最集中，回撤最浅）</option>
-      <option value="4"><!--pnid:tfioYtqbyoFAKvc4i8YNur-->4只（夏普最高）</option>
-      <option value="5"><!--pnid:L6bMjRW2UQmMFmUMXKBVIF-->5只（更分散，换手更低）</option></select>
-      <div class="hint"><!--pnid:X0x1EMEa4sm0pz3pIvp9zW-->旧口径回测（92/8+25%波动）2020年来：3只20.6%（回撤-15%）／4只20.2%（-22%）／5只16.7%</div></div>
-    <div class="fld" id="fldBullBoost"><label><!--pnid:VFIQzazU9YZSTtxC4UUwZX-->牛市增强（动量为正时自动加到4只+纯动量）</label><select id="cfgBullBoost">
-      <option selected value="1"><!--pnid:IKCWi9wvR9MAHG9eRsQGLE-->开启（推荐）· 沪深300动量为正时自动切4只+100%纯动量</option>
-      <option value="0"><!--pnid:wdp0SyHo00b0QcD61lMT6Y-->关闭 · 始终按上方基础只数与打分权重执行</option></select>
-      <div class="hint"><!--pnid:csewRVviXQaBLP5fWhJfOy-->旧口径回测（92/8+25%波动，未按新默认重算）2016年以来：年化15.87%→16.34%、夏普1.26→1.33、回撤-12.4%→-12.0%；牛市年份2025 +32.8%→+44.4%、2019 +13.9%→+17.3%。代价：2020少赚12pp、2024少赚2.4pp。熊市自动维持基础配置，不额外放大风险。</div></div>
-    <div class="fld" id="fldMa20Risk"><label><!--pnid:O4WhGxl07RdN0RL5EL1jSv-->大盘MA20风控（沪深300跌破MA20时仓位减半，站回恢复）</label><select id="cfgMa20Risk">
-      <option selected value="1"><!--pnid:WDEbqQ2UVS3nm1kdYZnJq7-->开启（推荐）· 180日择时偏慢，MA20提前3~4周逃顶</option>
-      <option value="0"><!--pnid:91736KpLpczaYh5FHwVM3S-->关闭 · 完全按180日择时与目标波动定仓</option></select>
-      <div class="hint"><!--pnid:fymQv74WsHWKsjnKNqKnyj-->旧口径回测（92/8+25%波动，未按新默认重算）：2026收益 1.6%→9.0%；长期回撤2016起 -11.9%→-8.6%、2020起 -13.0%→-6.2%、2023起 -10.5%→-5.1%，夏普/Calmar全面改善。代价：年化略降（2016起16.94%→16.12%），反弹初期可能踏空一小段；避险期不重复降仓。</div></div>
+    <div class="grp-t">持仓只数 / 牛市增强</div>
+    <div class="fld"><label>基础持仓只数（熊市 / 增强关闭时生效）</label><select id="cfgTop">
+      <option selected value="3">3只（最集中，回撤最浅）</option>
+      <option value="4">4只（夏普最高）</option>
+      <option value="5">5只（更分散，换手更低）</option></select>
+      <div class="hint">旧口径回测（92/8+25%波动）2020年来：3只20.6%（回撤-15%）／4只20.2%（-22%）／5只16.7%</div></div>
+    <div class="fld" id="fldBullBoost"><label>牛市增强（动量为正时自动加到4只+纯动量）</label><select id="cfgBullBoost">
+      <option selected value="1">开启（推荐）· 沪深300动量为正时自动切4只+100%纯动量</option>
+      <option value="0">关闭 · 始终按上方基础只数与打分权重执行</option></select>
+      <div class="hint">旧口径回测（92/8+25%波动，未按新默认重算）2016年以来：年化15.87%→16.34%、夏普1.26→1.33、回撤-12.4%→-12.0%；牛市年份2025 +32.8%→+44.4%、2019 +13.9%→+17.3%。代价：2020少赚12pp、2024少赚2.4pp。熊市自动维持基础配置，不额外放大风险。</div></div>
+    <div class="fld" id="fldMa20Risk"><label>大盘MA20风控（沪深300跌破MA20时仓位减半，站回恢复）</label><select id="cfgMa20Risk">
+      <option selected value="1">开启（推荐）· 180日择时偏慢，MA20提前3~4周逃顶</option>
+      <option value="0">关闭 · 完全按180日择时与目标波动定仓</option></select>
+      <div class="hint">旧口径回测（92/8+25%波动，未按新默认重算）：2026收益 1.6%→9.0%；长期回撤2016起 -11.9%→-8.6%、2020起 -13.0%→-6.2%、2023起 -10.5%→-5.1%，夏普/Calmar全面改善。代价：年化略降（2016起16.94%→16.12%），反弹初期可能踏空一小段；避险期不重复降仓。</div></div>
   </div>
-  <div class="fld"><label><!--pnid:o2BD4JAmXBh7duUbzMoxoE-->智能决策 · 定投档</label><select id="cfgAutoPlan">
-    <option value="1"><!--pnid:POX4VCx7yWpPaYZbClllQW-->开启（推荐）· 按行情自动建议档位</option>
-    <option value="0"><!--pnid:GyMT6C47O2b6D0USMpvCEU-->关闭 · 不显示决策卡</option></select>
-    <div class="hint"><!--pnid:QmShnx5D1Q6ZuZENo5j66N-->自动执行「固定40%+月度再平衡」定投档，纳指回撤&gt;10%时自动降到20%。回测(2016-2026)：IRR 17.6%、回撤-12.7%、夏普1.04；旧版沪深300开关夏普仅0.92。</div></div>
-  <div class="fld"><label><!--pnid:ox5gDfb8wisyWxgg7CN5Xa-->纳指定投方案</label><select id="cfgDcaPlan">
-    <option value="smart40"><!--pnid:SzAqHZESMLnxk7S4whRwIg-->固定40% · 月度再平衡（推荐｜IRR 17.6%／回撤-12.7%／夏普1.04）</option>
-    <option value="off"><!--pnid:Ck2sAMtDpMP23eZIH7z3tP-->不启用（只看轮动）</option>
-    <option value="agg"><!--pnid:uyV7gP4cvfN8Z6loQ62jLf-->进取档 · 全定投纳指（IRR 19.5%／回撤-27.8%）</option>
-    <option value="bal"><!--pnid:QAbXIyLGE367379vrzO04F-->平衡档 · 轮动各半（IRR 17.7%／回撤-18.4%）</option>
-    <option value="con"><!--pnid:LbcmKj1oBnmzOGZybelrVW-->稳健档 · 全轮动（IRR 14.9%／回撤-17.9%）</option></select>
-    <div class="hint"><!--pnid:ezNbJGWHiqJcoIbWTHPDUa-->固定40%（推荐）：每月40%(¥1200)投纳指、60%走轮动，月度再平衡；纳指距250日高点回撤&gt;10% → 自动减半至20%(¥600)，修复后回40%。已与沪深300开关解耦。月投3000基数：进取档上3000/下6000；平衡各半；稳健不定投。</div></div>
-  <div class="fld"><label><!--pnid:E29skKhEQsEdk7FaMXpP4P-->打分权重</label><select id="cfgMomW">
-    <option value="0.9"><!--pnid:45oYfYEnAVVCBkT3yZABbw-->动量90% + 指标10%（高动量档）</option>
-    <option selected value="0.6"><!--pnid:nH5jRv8sKp2wM4tQe7Xa1D-->动量60% + 指标40%（默认：年化11.8%、回撤-27.2%、夏普0.89）</option>
-    <option value="0.92"><!--pnid:xTlJ41Ytxf3RE3Ds0byu1y-->动量92% + 指标8%（高动量档，回撤更深-34.4%）</option></select>
-    <div class="hint"><!--pnid:cZ4hT7wMk9sQ2xR8vN1JbY-->综合分=动量权重×动量排名+(1-权重)×指标排名；默认60/40（2011-2026回测，口径：固定3只、每周调仓、不含避险与目标波动控仓：年化11.8%、最大回撤-27.2%、夏普0.89，优于92/8的9.1%/-34.4%/0.67）</div></div>
-  <div class="fld"><label><!--pnid:pp9LSeWD1hWpMaIi7vsTfR-->策略模式</label><select id="cfgStrat">
-    <option value="trend"><!--pnid:ZVqOdUb28NhaHLhsrNTLQZ-->趋势过滤（原策略 · 无择时）</option>
-    <option selected value="dual_dyn"><!--pnid:YNqCgUpHrSFFhHarDUAm1n-->双动量持债 + 动态单/双周（默认）</option>
-    <option value="three"><!--pnid:pB9nxPKiqiGBqHGtmPPnwP-->三档择时（境外切换 · 保留对照）</option></select>
-    <div class="hint" id="stratHint"><!--pnid:8uijEPBFElRhrY3IqdGW1Q-->趋势过滤：价&gt;MA120、MA20&gt;MA60、溢价≤上限（港股3%/海外ETF6%/LOF4%）后按综合分轮动</div></div>
-  <div class="fld" id="fldHedge"><label><!--pnid:1V3bxz04Kz06DLSc8bM0Bq--><!--pnid:hdgLbl02Wn7Rs--><!--pnid:pJLy3oWgs1yFOTVDRzshFC-->避险持仓模式</label><select id="cfgHedge">
-    <option value="bond"><!--pnid:FMpvYAGOe2hz9VdRYajD43--><!--pnid:hdgOpt04Bk2Zx--><!--pnid:OMCCAkhyvjDUwkuBTCM4Rx-->纯债511130（最稳，回撤-1%~-3%）</option>
-    <option selected value="auto"><!--pnid:TpOjSTJVCnnRiFffaCVvT3--><!--pnid:hdgOpt05Cm3Yw--><!--pnid:nEVPzEdkNpOdw0qhcRVJvw-->智能切换（默认·黄金MA120上方→债+黄金，下方→纯债）</option>
-    <option value="goldfilt"><!--pnid:UsKYdF2hmNLq4R3tksTya1--><!--pnid:hdgOpt06Dn4Xv--><!--pnid:lt6rm423In8fUzmf8iTEo3-->固定债+黄金各半（收益高但回撤-10%）</option></select>
-    <div class="hint"><!--pnid:f7wvBhnL5OCdrbKRnQxBwD--><!--pnid:hdgHint07Ep5Zu--><!--pnid:hIgSHoLKFgHXYKM4XnFTuR-->回测：避险期纯债+9.9%（回撤-1%）、债+黄金带过滤+38.6%（回撤-3%）；油气不是避险品，不提供。智能模式按518850的MA120自动切换</div></div>
-  <div class="fld" id="fldTiming"><label><!--pnid:uMfDqDa87PyVIBVNyDt2eE-->大盘动量择时</label>
-    <div class="sw"><span><!--pnid:TUTrs5C0Dv0XVBZQ7gvNLn-->沪深300 近 <b id="lbLabel"><!--pnid:wnDMLP5eNsSubxxFf6vXT4-->180</b><!--pnid:VmjpS116DrtWLegElXLfDk--> 日动量为负 → 触发避险</span><span class="mini" id="btnTiming"><!--pnid:USmyg33veYaBgUhST2QVse-->开</span></div>
-    <div class="hint"><!--pnid:PdPAxC9UvLKnY0B5n1ocvS-->仅双动量/三档模式生效；趋势过滤模式不使用择时</div>
+  <div class="fld"><label>智能决策 · 定投档</label><select id="cfgAutoPlan">
+    <option value="1">开启（推荐）· 按行情自动建议档位</option>
+    <option value="0">关闭 · 不显示决策卡</option></select>
+    <div class="hint">自动执行「固定40%+月度再平衡」定投档，纳指回撤&gt;10%时自动降到20%。回测(2016-2026)：IRR 17.6%、回撤-12.7%、夏普1.04；旧版沪深300开关夏普仅0.92。</div></div>
+  <div class="fld"><label>纳指定投方案</label><select id="cfgDcaPlan">
+    <option value="smart40">固定40% · 月度再平衡（推荐｜IRR 17.6%／回撤-12.7%／夏普1.04）</option>
+    <option value="off">不启用（只看轮动）</option>
+    <option value="agg">进取档 · 全定投纳指（IRR 19.5%／回撤-27.8%）</option>
+    <option value="bal">平衡档 · 轮动各半（IRR 17.7%／回撤-18.4%）</option>
+    <option value="con">稳健档 · 全轮动（IRR 14.9%／回撤-17.9%）</option></select>
+    <div class="hint">固定40%（推荐）：每月40%(¥1200)投纳指、60%走轮动，月度再平衡；纳指距250日高点回撤&gt;10% → 自动减半至20%(¥600)，修复后回40%。已与沪深300开关解耦。月投3000基数：进取档上3000/下6000；平衡各半；稳健不定投。</div></div>
+  <div class="fld"><label>打分权重</label><select id="cfgMomW">
+    <option value="0.9">动量90% + 指标10%（高动量档）</option>
+    <option selected value="0.6">动量60% + 指标40%（默认：年化11.8%、回撤-27.2%、夏普0.89）</option>
+    <option value="0.92">动量92% + 指标8%（高动量档，回撤更深-34.4%）</option></select>
+    <div class="hint">综合分=动量权重×动量排名+(1-权重)×指标排名；默认60/40（2011-2026回测，口径：固定3只、每周调仓、不含避险与目标波动控仓：年化11.8%、最大回撤-27.2%、夏普0.89，优于92/8的9.1%/-34.4%/0.67）</div></div>
+  <div class="fld"><label>策略模式</label><select id="cfgStrat">
+    <option value="trend">趋势过滤（原策略 · 无择时）</option>
+    <option selected value="dual_dyn">双动量持债 + 动态单/双周（默认）</option>
+    <option value="three">三档择时（境外切换 · 保留对照）</option></select>
+    <div class="hint" id="stratHint">趋势过滤：价&gt;MA120、MA20&gt;MA60、溢价≤上限（港股3%/海外ETF6%/LOF4%）后按综合分轮动</div></div>
+  <div class="fld" id="fldHedge"><label>避险持仓模式</label><select id="cfgHedge">
+    <option value="bond">纯债511130（最稳，回撤-1%~-3%）</option>
+    <option selected value="auto">智能切换（默认·黄金MA120上方→债+黄金，下方→纯债）</option>
+    <option value="goldfilt">固定债+黄金各半（收益高但回撤-10%）</option></select>
+    <div class="hint">回测：避险期纯债+9.9%（回撤-1%）、债+黄金带过滤+38.6%（回撤-3%）；油气不是避险品，不提供。智能模式按518850的MA120自动切换</div></div>
+  <div class="fld" id="fldTiming"><label>大盘动量择时</label>
+    <div class="sw"><span>沪深300 近 <b id="lbLabel">180</b> 日动量为负 → 触发避险</span><span class="mini" id="btnTiming">开</span></div>
+    <div class="hint">仅双动量/三档模式生效；趋势过滤模式不使用择时</div>
     <select id="cfgLb" style="margin-top:8px; width:100%; border:1px solid var(--line); border-radius:8px; padding:7px 10px; font-size:12px; color:var(--ink); background:#fff">
-      <option value="244"><!--pnid:TmCx8ZAdXvqETVRqhaV8g3-->244日（原口径·滞后但稳）</option>
-      <option selected value="180"><!--pnid:s919QiTSfsAJwV0iucBSKw-->180日（进取默认·2024转正）</option>
-      <option value="120"><!--pnid:ErnrOdDUsoBWNqoZSGUpD3-->120日（更灵敏·波动大）</option></select>
-    <div class="hint"><!--pnid:FZFw0hpRTq5thFtCYhpfi8-->窗口越短反应越快、但假信号更多。180日：2024由-2.1%→+3.4%、全期年化11.4%→14.8%（旧口径：25%波动+92%动量）</div></div>
-  <div class="fld" id="fldFreq"><label><!--pnid:74rRKvZRpqUiUUOlq3gSCo-->调仓节奏</label><select id="cfgFreq">
-    <option value="2"><!--pnid:sE3MtlcWnPofuoh6hPEnYk-->双周五（默认，摩擦最小）</option>
-    <option value="1"><!--pnid:uagihkRTfN5Iso3Q9peQ8B-->每周五（换手翻倍，成本敏感）</option>
-    <option value="0.5"><!--pnid:GdoOWXMOumgBq6ilRREvLh-->每月1日/16日（信号钝化）</option></select>
-    <div class="hint"><!--pnid:MR1DRxPhRUV4lKpFpIXUWn-->旧口径回测（92/8+25%波动）2020年来：单周14.2%／双周12.9%；动态频率14.7%</div></div>
-  <div class="fld"><label><!--pnid:HNxBFKc67Zy0h7DD18WX3f-->执行时点</label><select id="cfgExec">
-    <option value="same"><!--pnid:cmwmqFWOSIryNhcViTMivB-->周五尾盘一次完成（旧口径回测 21.4%，无空仓）</option>
-    <option value="thu_fri"><!--pnid:shjFe1JIo6lqR4mhOGNOT9-->周四早盘卖 + 周五尾盘买（20.9%）</option>
-    <option value="wed_fri"><!--pnid:7N4SmoT3DnxY60hx0Ps8l6-->周三早盘卖 + 周五尾盘买（18.0%）</option></select>
-    <div class="hint"><!--pnid:aqqcr5hkCVcx3FCYgpC3LH-->买卖隔得越远，空仓越久；A股收益主要在日内</div></div>
-  <div class="fld"><label><!--pnid:qyV0ouHySbeoPYB8NxqrWc-->目标波动</label><select id="cfgVol">
-    <option value="0.15"><!--pnid:5r97KquNR7v9tzLxNSNGn8-->15%（保守，回撤更小）</option>
-    <option selected value="0.20"><!--pnid:k7SbtJ28cMp7a0Boy9Y9TI-->20%（默认：稳健，2011-2026年化12.2%、夏普0.96）</option>
-    <option value="0.25"><!--pnid:NEsKJIclwWB7xbrT02Axic-->25%（进取，原默认）</option>
-    <option value="0"><!--pnid:PV6m1mjXHHkvk0HnoVTBzu-->不控制（满仓）</option></select>
-    <div class="hint"><!--pnid:ocmPsFqc6GWfFUrPquo1nk-->波动高于目标就按比例减仓，钱进国债</div></div>
-  <div class="fld"><label><!--pnid:qoNIw7Gt2P9Ltytzqn5lf7-->点基金名称跳到哪个行情</label><select id="cfgSite">
-    <option value="qq"><!--pnid:RqfHS9srLko13I82HnWopV-->腾讯行情 gu.qq.com</option>
-    <option value="em"><!--pnid:PlCjY92XvztYWhm54rOgtJ-->东方财富 quote.eastmoney.com</option>
-    <option value="tt"><!--pnid:NMpHv6qRcThNzGQqm8r5Cd-->天天基金 fund.eastmoney.com</option>
-    <option value="jsl"><!--pnid:C6BmUYg9vWbEY0hB1Odt3b-->集思录（看溢价/折价）</option></select>
-    <div class="hint"><!--pnid:jok1vCDVxIn2KD0lITnQh0-->集思录适合查溢价，需登录</div></div>
-  <div class="fld"><label><!--pnid:3Bcu0DTU798wCj5agNK7xM-->跨境溢价参考（%，按代码，一行一个）</label>
+      <option value="244">244日（原口径·滞后但稳）</option>
+      <option selected value="180">180日（进取默认·2024转正）</option>
+      <option value="120">120日（更灵敏·波动大）</option></select>
+    <div class="hint">窗口越短反应越快、但假信号更多。180日：2024由-2.1%→+3.4%、全期年化11.4%→14.8%（旧口径：25%波动+92%动量）</div></div>
+  <div class="fld" id="fldFreq"><label>调仓节奏</label><select id="cfgFreq">
+    <option value="2">双周五（默认，摩擦最小）</option>
+    <option value="1">每周五（换手翻倍，成本敏感）</option>
+    <option value="0.5">每月1日/16日（信号钝化）</option></select>
+    <div class="hint">旧口径回测（92/8+25%波动）2020年来：单周14.2%／双周12.9%；动态频率14.7%</div></div>
+  <div class="fld"><label>执行时点</label><select id="cfgExec">
+    <option value="same">周五尾盘一次完成（旧口径回测 21.4%，无空仓）</option>
+    <option value="thu_fri">周四早盘卖 + 周五尾盘买（20.9%）</option>
+    <option value="wed_fri">周三早盘卖 + 周五尾盘买（18.0%）</option></select>
+    <div class="hint">买卖隔得越远，空仓越久；A股收益主要在日内</div></div>
+  <div class="fld"><label>目标波动</label><select id="cfgVol">
+    <option value="0.15">15%（保守，回撤更小）</option>
+    <option selected value="0.20">20%（默认：稳健，2011-2026年化12.2%、夏普0.96）</option>
+    <option value="0.25">25%（进取，原默认）</option>
+    <option value="0">不控制（满仓）</option></select>
+    <div class="hint">波动高于目标就按比例减仓，钱进国债</div></div>
+  <div class="fld"><label>点基金名称跳到哪个行情</label><select id="cfgSite">
+    <option value="qq">腾讯行情 gu.qq.com</option>
+    <option value="em">东方财富 quote.eastmoney.com</option>
+    <option value="tt">天天基金 fund.eastmoney.com</option>
+    <option value="jsl">集思录（看溢价/折价）</option></select>
+    <div class="hint">集思录适合查溢价，需登录</div></div>
+  <div class="fld"><label>跨境溢价参考（%，按代码，一行一个）</label>
     <textarea id="cfgPrem" style="width:100%; height:88px; border:1px solid var(--line); border-radius:8px; padding:8px 10px; font-size:12px; font-family:ui-monospace,monospace; color:var(--ink); background:#fff"></textarea>
-    <div class="hint"><!--pnid:YTSj14LdD4sVmO2noXEzFu-->实时：ETF 取腾讯 IOPV、LOF 取最新净值（T-1）；上限：港股3% / 海外ETF 6% / 海外LOF 4%，超出剔除。手填会覆盖实时值，留空即用实时</div></div>
-  <div class="sw"><span><!--pnid:2pFzNNvQ83bqXcpiJh9gzT-->调仓日自动留档推荐</span><span class="mini" id="btnAutoRec"><!--pnid:oQe1hN5NE4PF3DJiIMEeeL-->开</span></div>
-  <div class="sw"><span><!--pnid:LJjChmgg9YSP4VWBJyLDyV-->持仓记录</span><span class="mini" id="btnReset"><!--pnid:lhC0UXAG3SwYe7Av1BU4vc-->清空</span></div>
-  <div class="sw"><span><!--pnid:ktarYnNsX7U8nxfyyd4rh3-->行情缓存</span><span class="mini" id="btnClear"><!--pnid:ibhsWSg83gkjReYtViqdxD-->清除</span></div>
-  <div class="sw"><span><!--pnid:tUTbqJDf8gAxRSQzhT66ca-->持仓与设置</span><span class="mini" id="btnExport"><!--pnid:DabWcsH667PAbxY23utQZG-->导出</span></div>
-  <div class="sw"><span><!--pnid:mVsEH3VWOWzEXTSi9BhS80-->导入备份</span><span class="mini" id="btnImport"><!--pnid:91r4Lx9lPMpZER9TzwDVYO-->选择文件</span></div>
+    <div class="hint">实时：ETF 取腾讯 IOPV、LOF 取最新净值（T-1）；上限：港股3% / 海外ETF 6% / 海外LOF 4%，超出剔除。手填会覆盖实时值，留空即用实时</div></div>
+  <div class="sw"><span>调仓日自动留档推荐</span><span class="mini" id="btnAutoRec">开</span></div>
+  <div class="sw"><span>持仓记录</span><span class="mini" id="btnReset">清空</span></div>
+  <div class="sw"><span>行情缓存</span><span class="mini" id="btnClear">清除</span></div>
+  <div class="sw"><span>持仓与设置</span><span class="mini" id="btnExport">导出</span></div>
+  <div class="sw"><span>导入备份</span><span class="mini" id="btnImport">选择文件</span></div>
   <input accept="application/json" id="fileImp" type="file" style="display:none">
-  <div class="note" style="margin-top:16px"><!--pnid:b6t6YGhL9c3x5Tsh8iwhAr-->
+  <div class="note" style="margin-top:16px">
     历史数据计算，不构成投资建议。
   </div>
 </div></div>
 
 <div class="mask" id="mask2"></div>
 <div class="drawer" id="drawer2"><div class="dw">
-  <div class="dh"><b><!--pnid:UodYGzb3edK8InmavP5MnN-->实盘记录</b><span id="dw2Close"><!--pnid:zxrlSEMz2SrGh0nNmVaC7w-->×</span></div>
+  <div class="dh"><b>实盘记录</b><span id="dw2Close">×</span></div>
   <div id="pfForm"></div>
 </div></div>
 
 <div class="mask" id="mask3"></div>
 <div class="drawer" id="drawer3"><div class="dw">
-  <div class="dh"><b><!--pnid:kdJ1Pohil8vXqUZ4K6Rsrk-->调仓档案 · 最近半年</b><span id="dw3Close"><!--pnid:VF2MzXfDDvA5V0D2bHWB6e-->×</span></div>
+  <div class="dh"><b>调仓档案 · 最近半年</b><span id="dw3Close">×</span></div>
   <div class="seg" id="hisTabs">
-    <button class="on" data-t="rec"><!--pnid:s3HP2F5atLrnY4aeL72mBM-->推荐</button>
-    <button data-t="act"><!--pnid:PMn3BgzJVkCIFKWeiJZVEX-->实际</button>
-    <button data-t="cmp"><!--pnid:qItFOK0HYCD3q8tzGxxovN-->对照</button>
+    <button class="on" data-t="rec">推荐</button>
+    <button data-t="act">实际</button>
+    <button data-t="cmp">对照</button>
   </div>
   <div id="hisBody"></div>
 </div></div>
@@ -765,10 +765,13 @@ function applyTAdvice(data,force,asOf){
 
 /* 内置溢价快照（2026-11-26 收盘 价格/净值-1，%）
    —— 仅作离线兜底：在线时由 fetchLivePrem() 用腾讯实时行情覆盖（ETF=IOPV，LOF=最新净值）*/
-const PREM_SNAP={'159509':39.7,'159501':20.1,'161128':12.1,'513310':6.0,'513290':4.0,'513520':2.3,
-'159100':2.1,'164824':1.9,'160644':1.6,'159518':1.6,'513050':1.0,'501096':0.9,'159545':0.1,
-'513130':0.1,'513120':-0.1,'513190':-0.3,'159735':-0.5,'159545':0.1,'513750':-0.1,'513730':-0.6};
-const PREM_DATE='2026-11-26';
+const PREM_SNAP={'159509':40.0,'159501':18.6,'161128':8.9,'513310':8.6,'513290':13.3,'513520':3.2,
+'159100':0.0,'164824':-1.6,'160644':-1.3,'159518':0.0,'513050':-0.7,'501096':0.9,'159545':-0.4,
+'513130':0.0,'513120':-0.3,'513190':0.3,'159735':0.0,'513750':0.0,'513730':0.5};
+const PREM_DATE='2026-12-25';
+/* 快照超过 7 天视为过期：跨境品种的溢价否决不可信，页面会标红提示 */
+function premStaleDays(){ const d=new Date(PREM_DATE+'T00:00:00'); return Math.max(0,Math.floor((Date.now()-d.getTime())/864e5)); }
+function premStale(){ return premStaleDays()>7; }
 /* ===== 实时溢价（跨境品种）=====
    数据源：腾讯 minute/query 的 qt 数组  3=现价 78=IOPV(实时估算净值) 81=最新净值 30=行情时间
    - ETF：premium = 现价 / IOPV - 1（78 字段；境内 ETF 实测 现价≈IOPV，误差 ±0.2%）
@@ -793,7 +796,7 @@ function premSrcOf(c){
   if(CFG.prem&&CFG.prem[c]!=null) return '手填';
   const L=PREM_LIVE[c];
   if(L&&L.pct!=null) return L.src==='IOPV'?'IOPV':'最新净值';
-  return PREM_DATE+'快照';
+  return PREM_DATE+(premStale()?'旧快照⚠':'快照');
 }
 function rebuildPrem(){
   Object.keys(PREM).forEach(k=>delete PREM[k]);
@@ -837,8 +840,10 @@ async function fetchLivePrem(){
 /* ================= 存储 ================= */
 const LS={
  get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
- set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},
- del(k){try{localStorage.removeItem(k)}catch(e){}}
+ set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){LS.fail(k);return false}},
+ del(k){try{localStorage.removeItem(k)}catch(e){}},
+ _warned:{},
+ fail(k){ if(LS._warned[k])return; LS._warned[k]=1; try{setMsg('本地缓存写入失败（配额已满或隐私模式）：'+k+' 未保存，下次打开会重新拉取行情',true)}catch(e){} }
 };
 const CFG_DEF={money:100000,freq:2,vol:0.20,topn:3,prem:null,exec:'same',site:'qq',autoRec:true,timing:true,strategy:'dual_dyn',momW:0.6,lb:180,dcaPlan:'smart40',autoPlan:true,hedgeMode:'auto',bullBoost:true,ma20Risk:true,_v:12};
 const _savedCfg=LS.get('fr_cfg',{});
@@ -1213,18 +1218,28 @@ function inDefense(){ // 当前策略是否进入避险
   return !!(STATE&&defenseActive(STATE.mkt));
 }
 
+/* 盘中（9:30-11:30 / 13:00-15:00）缓存 20 分钟，收盘后当日缓存当天有效 */
+const KLINE_TTL=20*60*1000;
+function marketOpen(){ const d=new Date(),w=d.getDay(); if(w===0||w===6)return false; const t=d.getHours()*100+d.getMinutes(); return (t>=930&&t<1130)||(t>=1300&&t<1500); }
+function pruneKline(keep){ try{ Object.keys(localStorage).filter(k=>k.indexOf('fr_k_')===0&&k!==keep).forEach(k=>localStorage.removeItem(k)); }catch(e){} }
 async function loadAll(force=false){
   const today=ymd(new Date());
   const ck='fr_k_'+today;
-  let cached=LS.get(ck,null), stale=false;
+  let rec=LS.get(ck,null), stale=false, cached=null;
+  if(rec&&rec.data){ cached=rec.data; } else if(rec){ cached=rec; } // 兼容旧格式（裸 map）
   if(!force){ // 手动刷新时跳过所有缓存，强制重新拉取
     if(!cached){
       const keys=Object.keys(localStorage).filter(k=>k.indexOf('fr_k_')===0).sort();
-      if(keys.length){ cached=LS.get(keys[keys.length-1],null); stale=true; }
+      if(keys.length){ const r=LS.get(keys[keys.length-1],null); cached=r&&r.data?r.data:r; stale=true; }
     }
     if(cached&&Object.keys(cached).length>=POOL.length-2){
-      setMsg(stale?'离线数据（最近一次缓存）· 点刷新重新拉取':'使用今日缓存 · 点刷新重新拉取',stale);
-      return cached;
+      const age=(rec&&rec.ts)?Date.now()-rec.ts:Infinity;
+      if(stale||!marketOpen()||age<KLINE_TTL){
+        setMsg(stale?'离线数据（最近一次缓存）· 点刷新重新拉取'
+          :(marketOpen()?'使用 '+(age<60000?'刚刚':Math.round(age/60000)+' 分钟前')+'的盘中缓存（20分钟自动更新）· 点刷新立即重拉'
+            :'使用今日收盘缓存 · 点刷新重新拉取'),stale);
+        return cached;
+      }
     }
   }
   const out={}; let done=0, fail=[];
@@ -1240,7 +1255,8 @@ async function loadAll(force=false){
   }
   await Promise.all([worker(),worker(),worker(),worker(),worker()]);
   if(Object.keys(out).length<10) throw new Error('行情源不可用，请稍后重试');
-  LS.set(ck,out);
+  LS.set(ck,{ts:Date.now(),data:out});
+  pruneKline(ck); // 只留今天这一份，避免每天 800KB 撑爆 5MB 配额
   return out;
 }
 
@@ -2579,7 +2595,7 @@ function renderCmpTab(){
 async function run(force=false){
   try{
     $('btnRefresh').disabled=true;
-    const [data]=await Promise.all([loadAll(force), fetchLivePrem()]); // 实时溢价与行情并行
+    const [data,,mkt0]=await Promise.all([loadAll(force), fetchLivePrem(), marketMomentum().catch(()=>undefined)]); // 溢价/指数动量与行情并行
     const cal=buildCalendar(data);
     const met={};
     POOL.forEach(([c])=>{
@@ -2588,7 +2604,7 @@ async function run(force=false){
       const m=calc(a); if(m) met[c]=m;
     });
     if(Object.keys(met).length<20) throw new Error('有效数据不足');
-    const mkt=await marketMomentum();
+    const mkt=mkt0===undefined?await marketMomentum():mkt0;
     setBullBoost(mkt); // 牛市增强：动量为正→4只+纯动量
     const {sel,rank,passed,passedCount}=pick(met);
     const rawSel=sel.slice(), rawW=weights(sel,met);
@@ -2620,6 +2636,10 @@ async function run(force=false){
   }finally{
     $('btnRefresh').disabled=false;
     setProg(1);
+    if(premStale()&&!Object.keys(PREM_LIVE).length){
+      const m=$('pmsg');
+      if(m){ m.textContent='⚠ 溢价快照已过期 '+premStaleDays()+' 天，且本次实时溢价全部没取到：跨境品种的溢价否决不可信，请手动核对 IOPV 或在设置里手填溢价'; m.className='msg err'; }
+    }
   }
 }
 
@@ -2908,6 +2928,12 @@ run();
   }
 })();
 
+</script>
+<script>
+/* PWA：离线可看 + 秒开。只接管 rotation.html 的导航请求，行情走网络优先、失败回退上次缓存 */
+if('serviceWorker' in navigator){
+  addEventListener('load',()=>{ navigator.serviceWorker.register('./rotation-sw.js',{scope:'./'}).catch(()=>{}); });
+}
 </script>
 </body>
 </html>
