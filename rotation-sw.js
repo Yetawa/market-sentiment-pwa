@@ -2,7 +2,7 @@
    - 全部网络优先 + 缓存兜底：在线永远拿最新页面/数据，断网仍能看上次内容
    - 页面导航：仅接管 rotation.html，其他页面完全不缓存、不污染
    - 行情快照 data/rotation.json 与腾讯行情接口：缓存键去掉查询串，离线可复用
-   - 周度快照由 GitHub Action 每周五 14:20（北京时间）生成，非半小时刷新 */
+   - 行情快照按需手动生成；没有半小时定时刷新，平时页面直连实时行情 */
 const SHELL='rot-shell-v3', DATA='rot-data-v3';
 const SHELL_FILES=['./rotation.html','./manifest.json','./icon-192.png'];
 
@@ -29,7 +29,7 @@ self.addEventListener('fetch', e=>{
     return;
   }
 
-  // 周度行情快照：网络优先 + 兜底缓存（?t= 只绕过 CDN，缓存键固定为不带查询串的地址）
+  // 行情快照：网络优先 + 兜底缓存（?t= 只绕过 CDN，缓存键固定为不带查询串的地址）
   if(url.origin===location.origin && /\/data\//.test(url.pathname)){
     const key=url.origin+url.pathname;
     e.respondWith(
