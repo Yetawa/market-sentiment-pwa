@@ -87,6 +87,11 @@ border-radius:14px;padding:4px 11px;white-space:nowrap;cursor:pointer}
 .chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 .chip u{text-decoration:none;color:var(--dim);margin-left:4px;font-size:11px}
 .chip.on u{color:rgba(255,255,255,.7)}
+/* 回补的历史条目：虚线边框 + 「补」角标，与当天真实刷新记录区分 */
+.chip.bf{border-style:dashed}
+.chip .bfm{font-style:normal;font-size:10px;line-height:1.2;color:var(--dim);margin-left:3px;
+border:1px solid var(--line);border-radius:4px;padding:0 3px;vertical-align:1px}
+.chip.on .bfm{color:rgba(255,255,255,.78);border-color:rgba(255,255,255,.45)}
 
 /* 回测 */
 .btop{display:flex;align-items:center;gap:10px;margin-bottom:8px}
@@ -1689,7 +1694,9 @@ body.busy #sync,body.busy #ct,body.busy #wipe{opacity:.5;pointer-events:none}
     if (!S.hist.length) { box.style.display = 'none'; return; }
     box.style.display = 'block';
     chips.innerHTML = S.hist.slice(0, 12).map(function (h, i) {
-      return '<div class="chip' + (i === 0 ? ' on' : '') + '" data-i="' + i + '">' + h.date.slice(5) + '<u>' + h.rows.length + '</u></div>';
+      return '<div class="chip' + (i === 0 ? ' on' : '') + (h.bf ? ' bf' : '') + '" data-i="' + i + '"'
+        + ' title="' + (h.bf ? '回补：按日线重算，未含当日换手率' : '当天刷新时的记录') + '">'
+        + h.date.slice(5) + '<u>' + h.rows.length + '</u>' + (h.bf ? '<i class="bfm">补</i>' : '') + '</div>';
     }).join('');
     Array.prototype.forEach.call(chips.querySelectorAll('.chip'), function (el) {
       el.onclick = function () {
@@ -1711,6 +1718,86 @@ body.busy #sync,body.busy #ct,body.busy #wipe{opacity:.5;pointer-events:none}
     S.hist.unshift({ date: date, ts: ts, rows: rows });
     S.hist = S.hist.slice(0, 20);
     TDXData.putMetaKey('hist', { rows: S.hist });
+  }
+
+  /* ---------- 历史回补 ----------
+     以前历史里只有「你点过刷新」的那些天，隔一天没开就断档。
+     信号引擎本来就为每只票保留了最近 80 根的逐日命中（回测/入选汇总在用），
+     所以过去几个交易日的选股结果可以直接从本地日线重算，不用重拉行情。
+     回补条目带 bf 标记：不覆盖当天真实记录；换手率没有历史值 → 置 0，卡片显示「—」；
+     流通市值按 当前市值 × 该日收盘/最新收盘 近似；chip 上标「补」以示区分。 */
+  var BF_DAYS = 5;        // 回补最近 5 个交易日
+  var BF_BUSY = false;    // 后台静默回补进行中（避免和手动刷新抢 Worker）
+
+  function backfillHist(K, stk, latest, maxDays) {
+    maxDays = maxDays || BF_DAYS;
+    var byDate = {}, cnt = {};
+    K.forEach(function (k, code) {
+      var info = stk[code];
+      if (!info || !k || k.n < 140) return;
+      if (!(k.dd && k.dd.length === k.n)) return;
+      var rec = ECACHE.get(code);
+      if (!rec) { try { rec = getSignals(code, k, info); } catch (e) { return; } }
+      var cN = k.c[k.n - 1] / 1000;
+      for (var off = 1; off <= maxDays; off++) {
+        var idx = k.n - 1 - off;
+        if (idx < 130) break;
+        var date = TDXData.dayStr(k.dd[idx]);
+        if (!date) continue;
+        cnt[date] = (cnt[date] || 0) + 1;                 // 该日有交易的票数，用来判定是不是真交易日
+        var tags = [];
+        for (var s = 0; s < STRATS.length; s++) if (rec.sigs[STRATS[s]][idx + rec.base]) tags.push(STRATS[s]);
+        if (!tags.length) continue;
+        var c0 = k.c[idx] / 1000, c1 = k.c[idx - 1] / 1000;
+        if (!(c0 > 0) || !(c1 > 0)) continue;
+        (byDate[date] = byDate[date] || []).push({
+          code: code, name: info[0], price: c0, chg: (c0 / c1 - 1) * 100,
+          nmc: (info[1] || 0) / 10000 * (cN > 0 ? c0 / cN : 1), turnover: 0, tags: tags
+        });
+      }
+    });
+    var dates = Object.keys(cnt).filter(function (d) { return cnt[d] >= 300 && d < latest; }).sort().reverse().slice(0, maxDays);
+    var have = {};
+    S.hist.forEach(function (h) { have[h.date] = 1; });
+    var added = 0;
+    dates.forEach(function (d) {
+      if (have[d]) return;                                 // 当天真实记录优先，绝不覆盖
+      var rows = byDate[d] || [];
+      rows.sort(function (a, b) { return STRATS.indexOf(a.tags[0]) - STRATS.indexOf(b.tags[0]); });
+      S.hist.push({ date: d, ts: '回补·按日线重算', rows: rows, bf: 1 });
+      added++;
+    });
+    if (added) {
+      S.hist.sort(function (a, b) { return a.date < b.date ? 1 : (a.date > b.date ? -1 : 0); });
+      S.hist = S.hist.slice(0, 20);
+      TDXData.putMetaKey('hist', { rows: S.hist });
+    }
+    return added;
+  }
+
+  /* 后台静默回补：本地日线已经比历史记录新（例如刚点过「同步日线」、或换了设备）时补一次。
+     没东西可补就立即返回，不读日线库、不占 CPU。 */
+  async function waitBF() { var n = 0; while (BF_BUSY && n++ < 300) await sleep(100); }
+  async function autoBackfill() {
+    if (BF_BUSY || S.busy) return;
+    var m = S.meta || {}, stk = m.stocks || {};
+    if (!((m.count || 0) > 500) || !Object.keys(stk).length) return;
+    var latest = m.lastDate || '';
+    if (!latest) return;
+    if (S.hist.length && S.hist[0].date >= latest) return;   // 已覆盖到最新一根，无需回补
+    BF_BUSY = true;
+    try {
+      var K = await ensureK();
+      if (K.size < 500 || S.busy) return;
+      await warmSignals(K, function (code) { return stk[code] || null; }, 140, null);
+      if (S.busy) return;
+      var nb = backfillHist(K, stk, latest);
+      if (nb) {
+        renderChips();
+        if (S.view === 'pick') stage('已回补近 ' + nb + ' 个交易日的记录（按日线重算，标「补」）', 100);
+      }
+    } catch (e) { console.warn('自动回补失败', e); }
+    finally { BF_BUSY = false; }
   }
 
   /* ---------- 数据新鲜度 ----------
@@ -1759,6 +1846,7 @@ body.busy #sync,body.busy #ct,body.busy #wipe{opacity:.5;pointer-events:none}
   async function runPicker() {
     if (S.busy) return;
     busy(true);
+    await waitBF();     // 后台静默回补在跑就先等它收尾，避免两个 warmSignals 抢 Worker
     S.view = 'pick';
     try {
       var latest = await TDXData.fetchLatestDate().catch(function () { return TDXData.todayStr(); });
@@ -1827,6 +1915,25 @@ body.busy #sync,body.busy #ct,body.busy #wipe{opacity:.5;pointer-events:none}
           if (dl2.failed) stage('新股票日线有 ' + dl2.failed + ' 只失败，下次刷新会重试', 82);
           K = S.K = await TDXData.loadAllKlines();
         }
+        // 缺口修复：上次刷新之后如果漏了交易日，本地序列里就缺了中间那几根，
+        // applyTodayBars 只会追加今天这一根，量能均线/放量倍数/连板计数都会跟着算错。
+        // 判定：快照的昨收(s.prev) 与本地最后一根收盘对不上 → 中间有缺口 → 整段重拉。
+        var gapCodes = [];
+        snap.forEach(function (s) {
+          var kg = K.get(s.code); if (!kg || kg.n < 2) return;
+          if (kg.bd === s.barDate) return;                       // 今天这根已在缓存里
+          var lc = kg.c[kg.n - 1] / 1000;
+          if (Math.abs(lc - s.prev) <= 0.011) return;           // 与昨收连续（含停牌复牌：昨收=停牌前收盘）
+          gapCodes.push(s.code);
+        });
+        if (gapCodes.length) {
+          stage('补拉缺口日线 ' + gapCodes.length + ' 只（上次刷新后漏了交易日）', 82);
+          await TDXData.refetchKlines(gapCodes, function (d, t, f) {
+            stage('补拉缺口日线 ' + d + '/' + t + (f ? '（失败 ' + f + '）' : ''), 82 + 3 * d / t);
+          });
+          K = S.K = await TDXData.loadAllKlines();
+        }
+
         // 已有缓存：把当日行情写入缓存（盘中=过程数据，收盘后=最终数据），
         // 已有今日那根则覆盖为最新，缺失则追加；不再因「落后 N 天」而放弃更新。
         stage('更新今日日线', 84);
@@ -1875,7 +1982,13 @@ body.busy #sync,body.busy #ct,body.busy #wipe{opacity:.5;pointer-events:none}
       + (res.short ? ' ｜ ' + res.short + ' 只上市不足' : '')
       + (degraded ? ' ｜ <i class="hintw">降级：本地缓存，未含今日行情</i>' : ''));
     // 降级结果不写历史：免得把「上一交易日口径」冒充成今天的选股记录
-    if (!degraded) saveHist(latest, rows, ts);
+    if (!degraded) {
+      saveHist(latest, rows, ts);
+      // 顺手回补前面几个交易日（没点刷新的那几天），信号已经算好，直接取
+      var nb = 0;
+      try { nb = backfillHist(K, (S.meta && S.meta.stocks) || {}, latest); } catch (e) { console.warn(e); }
+      if (nb) stage('已回补近 ' + nb + ' 个交易日的记录（按日线重算，标「补」）', 96);
+    }
     renderChips();
     updateMeta();
     refreshPanel();
@@ -2004,6 +2117,7 @@ body.busy #sync,body.busy #ct,body.busy #wipe{opacity:.5;pointer-events:none}
   async function runBacktest() {
     if (S.busy) return;
     busy(true);
+    await waitBF();
     S.view = 'bt';
     try {
       var K = await ensureK();
@@ -2129,6 +2243,7 @@ body.busy #sync,body.busy #ct,body.busy #wipe{opacity:.5;pointer-events:none}
   async function runSummary() {
     if (S.busy) return;
     busy(true);
+    await waitBF();
     S.view = 'sum';
     try {
       var K = await ensureK();
@@ -2501,6 +2616,7 @@ body.busy #sync,body.busy #ct,body.busy #wipe{opacity:.5;pointer-events:none}
   async function syncDaily() {
     if (S.busy) return;
     busy(true);
+    await waitBF();
     var okDone = false;
     try {
       var K = await ensureK();
@@ -2700,7 +2816,11 @@ body.busy #sync,body.busy #ct,body.busy #wipe{opacity:.5;pointer-events:none}
     planAuto();
     // 空闲时先把 Worker 池建好：第一次点「刷新选股」就不用等它初始化了
     var idle = window.requestIdleCallback || function (fn) { setTimeout(fn, 1200); };
-    idle(function () { try { wpInit(); } catch (e) { } });
+    idle(function () {
+      try { wpInit(); } catch (e) { }
+      // 本地日线比历史记录新（刚同步过 / 新设备）→ 空闲时静默回补；无事可补会立刻返回
+      setTimeout(function () { autoBackfill(); }, 600);
+    });
   }
 
   document.addEventListener('DOMContentLoaded', function () {
