@@ -1222,12 +1222,47 @@ function inDefense(){ // 当前策略是否进入避险
 const KLINE_TTL=20*60*1000;
 function marketOpen(){ const d=new Date(),w=d.getDay(); if(w===0||w===6)return false; const t=d.getHours()*100+d.getMinutes(); return (t>=930&&t<1130)||(t>=1300&&t<1500); }
 function pruneKline(keep){ try{ Object.keys(localStorage).filter(k=>k.indexOf('fr_k_')===0&&k!==keep).forEach(k=>localStorage.removeItem(k)); }catch(e){} }
+/* ===== 预生成行情快照 data/rotation.json（GitHub Action 每 30 分钟覆盖写入）=====
+   命中条件：盘中 45 分钟内 / 非盘中 84 小时内（覆盖周末与节前最后一个交易日）。
+   过期、404、字段不全 → 静默退回下面的逐只直连；手动刷新（force）也直接走直连。 */
+const STATIC_URL='./data/rotation.json';
+const STATIC_TTL_OPEN=45*60*1000, STATIC_TTL_IDLE=84*3600*1000;
+let STATIC_INFO=null; // 命中快照时记录 {ts,date,n}，供提示文案使用
+let SRC_NOTE=''; // 本次数据来源，run() 结束时拼进底部提示
+async function loadStaticKline(){
+  const ctl=new AbortController(), tm=setTimeout(()=>ctl.abort(),8000);
+  let j;
+  try{
+    const r=await fetch(STATIC_URL+'?t='+Date.now(),{cache:'no-store',signal:ctl.signal});
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    j=await r.json();
+  } finally { clearTimeout(tm); }
+  if(!j||typeof j.ts!=='number'||!j.bars) throw new Error('bad');
+  const keys=Object.keys(j.bars);
+  if(keys.length<POOL.length-2) throw new Error('incomplete '+keys.length);
+  const age=Date.now()-j.ts;
+  if(age>(marketOpen()?STATIC_TTL_OPEN:STATIC_TTL_IDLE)) throw new Error('stale '+Math.round(age/60000)+'min');
+  STATIC_INFO={ts:j.ts,date:j.date||'',n:keys.length};
+  return j.bars;
+}
 async function loadAll(force=false){
   const today=ymd(new Date());
   const ck='fr_k_'+today;
   let rec=LS.get(ck,null), stale=false, cached=null;
   if(rec&&rec.data){ cached=rec.data; } else if(rec){ cached=rec; } // 兼容旧格式（裸 map）
   if(!force){ // 手动刷新时跳过所有缓存，强制重新拉取
+    // 1) 预生成快照：最快路径，1 个请求；若当日已被直连写入更新的缓存，让位给缓存
+    try{
+      let sb=await loadStaticKline();
+      if(sb&&rec&&rec.ts&&rec.ts>STATIC_INFO.ts&&cached&&Object.keys(cached).length>=POOL.length-2) sb=null;
+      if(sb){
+        const t=new Date(STATIC_INFO.ts);
+        const hm=String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0');
+        SRC_NOTE='预生成行情 '+STATIC_INFO.date+' '+hm+'（每30分钟自动更新）';
+        setMsg(SRC_NOTE+' · 点刷新可实时重拉');
+        return sb;
+      }
+    }catch(e){ /* 过期/缺失 → 走缓存或直连 */ }
     if(!cached){
       const keys=Object.keys(localStorage).filter(k=>k.indexOf('fr_k_')===0).sort();
       if(keys.length){ const r=LS.get(keys[keys.length-1],null); cached=r&&r.data?r.data:r; stale=true; }
@@ -1235,6 +1270,7 @@ async function loadAll(force=false){
     if(cached&&Object.keys(cached).length>=POOL.length-2){
       const age=(rec&&rec.ts)?Date.now()-rec.ts:Infinity;
       if(stale||!marketOpen()||age<KLINE_TTL){
+        SRC_NOTE=stale?'离线缓存':'今日缓存';
         setMsg(stale?'离线数据（最近一次缓存）· 点刷新重新拉取'
           :(marketOpen()?'使用 '+(age<60000?'刚刚':Math.round(age/60000)+' 分钟前')+'的盘中缓存（20分钟自动更新）· 点刷新立即重拉'
             :'使用今日收盘缓存 · 点刷新重新拉取'),stale);
@@ -1255,6 +1291,7 @@ async function loadAll(force=false){
   }
   await Promise.all([worker(),worker(),worker(),worker(),worker()]);
   if(Object.keys(out).length<10) throw new Error('行情源不可用，请稍后重试');
+  SRC_NOTE='实时直连';
   LS.set(ck,{ts:Date.now(),data:out});
   pruneKline(ck); // 只留今天这一份，避免每天 800KB 撑爆 5MB 配额
   return out;
@@ -2629,7 +2666,7 @@ async function run(force=false){
     if(CFG.hedgeMode&&CFG.hedgeMode!=='bond') goldTrendOk().then(g=>{if(g) replan();});
     maybeAutoRec();
     loadExt();
-    setMsg('已更新');
+    setMsg(SRC_NOTE?'已更新 · '+SRC_NOTE:'已更新');
   }catch(e){
     setMsg('加载失败：'+e.message,(true));
     if(!STATE) $('actTitle').textContent='数据未就绪';

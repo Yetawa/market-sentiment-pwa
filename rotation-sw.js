@@ -1,8 +1,9 @@
 /* 基金轮动台 Service Worker
    - 页面导航：网络优先，失败回退缓存（离线也能打开上次的页面）
+   - 预生成行情 data/rotation.json：网络优先，成功留一份兜底（缓存键去掉查询串），离线也能看上次快照
    - 同源静态资源：缓存优先
    - 腾讯行情接口（跨域 GET）：网络优先，成功后留一份兜底，断网时用最后一次数据 */
-const SHELL='rot-shell-v1', DATA='rot-data-v1';
+const SHELL='rot-shell-v2', DATA='rot-data-v2';
 const SHELL_FILES=['./rotation.html','./manifest.json','./icon-192.png'];
 
 self.addEventListener('install', e=>{
@@ -24,6 +25,16 @@ self.addEventListener('fetch', e=>{
     e.respondWith(
       fetch(req).then(r=>{ const cp=r.clone(); caches.open(SHELL).then(c=>c.put('./rotation.html',cp)); return r; })
         .catch(()=>caches.match('./rotation.html'))
+    );
+    return;
+  }
+
+  // 预生成行情快照：网络优先 + 兜底缓存（?t= 只是绕过 CDN，缓存键固定为不带查询串的地址）
+  if(url.origin===location.origin && /\/data\//.test(url.pathname)){
+    const key=url.origin+url.pathname;
+    e.respondWith(
+      fetch(req).then(r=>{ if(r&&r.ok){ const cp=r.clone(); caches.open(DATA).then(c=>c.put(key,cp)); } return r; })
+        .catch(()=>caches.match(key).then(r=>r||new Response('{"bars":null}',{status:503,headers:{'Content-Type':'application/json'}})))
     );
     return;
   }
