@@ -1,9 +1,9 @@
 /* 基金轮动台 Service Worker
-   - 页面导航：网络优先，失败回退缓存（离线也能打开上次的页面）
-   - 预生成行情 data/rotation.json：网络优先，成功留一份兜底（缓存键去掉查询串），离线也能看上次快照
-   - 同源静态资源：缓存优先
-   - 腾讯行情接口（跨域 GET）：网络优先，成功后留一份兜底，断网时用最后一次数据 */
-const SHELL='rot-shell-v2', DATA='rot-data-v2';
+   - 全部网络优先 + 缓存兜底：在线永远拿最新页面/数据，断网仍能看上次内容
+   - 页面导航：仅接管 rotation.html，其他页面完全不缓存、不污染
+   - 行情快照 data/rotation.json 与腾讯行情接口：缓存键去掉查询串，离线可复用
+   - 周度快照由 GitHub Action 每周五 14:20（北京时间）生成，非半小时刷新 */
+const SHELL='rot-shell-v3', DATA='rot-data-v3';
 const SHELL_FILES=['./rotation.html','./manifest.json','./icon-192.png'];
 
 self.addEventListener('install', e=>{
@@ -19,9 +19,9 @@ self.addEventListener('fetch', e=>{
   if(req.method!=='GET') return;
   const url=new URL(req.url);
 
-  // 页面导航
+  // 页面导航：只接管 rotation.html，网络优先 + 离线兜底
   if(req.mode==='navigate'){
-    if(!/rotation\.html$/.test(url.pathname)) return; // 其他页面不接管
+    if(!/rotation\.html$/.test(url.pathname)) return;
     e.respondWith(
       fetch(req).then(r=>{ const cp=r.clone(); caches.open(SHELL).then(c=>c.put('./rotation.html',cp)); return r; })
         .catch(()=>caches.match('./rotation.html'))
@@ -29,7 +29,7 @@ self.addEventListener('fetch', e=>{
     return;
   }
 
-  // 预生成行情快照：网络优先 + 兜底缓存（?t= 只是绕过 CDN，缓存键固定为不带查询串的地址）
+  // 周度行情快照：网络优先 + 兜底缓存（?t= 只绕过 CDN，缓存键固定为不带查询串的地址）
   if(url.origin===location.origin && /\/data\//.test(url.pathname)){
     const key=url.origin+url.pathname;
     e.respondWith(
@@ -39,9 +39,12 @@ self.addEventListener('fetch', e=>{
     return;
   }
 
-  // 同源资源：缓存优先
+  // 其余同源资源：网络优先 + 兜底缓存（避免旧缓存影响 backtest.html 等其他页面）
   if(url.origin===location.origin){
-    e.respondWith(caches.match(req).then(c=>c||fetch(req).then(r=>{ if(r&&r.ok) { const cp=r.clone(); caches.open(SHELL).then(cc=>cc.put(req,cp)); } return r; })));
+    e.respondWith(
+      fetch(req).then(r=>{ if(r&&r.ok){ const cp=r.clone(); caches.open(SHELL).then(c=>c.put(req,cp)); } return r; })
+        .catch(()=>caches.match(req))
+    );
     return;
   }
 
