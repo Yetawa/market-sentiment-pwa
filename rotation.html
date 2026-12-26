@@ -758,7 +758,8 @@ function applyTAdvice(data,force,asOf){
   const fresh=recalcTAdvice(data);
   if(!fresh) return;                       // 数据不足：保留当前值
   TADVICE=fresh;
-  const now=new Date().toISOString().slice(0,16).replace('T',' ');
+  const nd=new Date(), p2=n=>String(n).padStart(2,'0');
+  const now=ymd(nd)+' '+p2(nd.getHours())+':'+p2(nd.getMinutes());   // 本地时间（原来 toISOString 是 UTC，比北京时间慢 8 小时）
   TD_META={asOf,calcAt:now,quarter:q,source:'本次重算'};
   LS.set(TD_CACHE_KEY,{q,asOf,calcAt:now,advice:fresh});
 }
@@ -997,27 +998,47 @@ function fixSplits(a){ // a:[[date,o,c,h,l,v],...] 就地修正拆分/合并跳�
   }
   return a;
 }
+/* 派生信号缓存是否仍新鲜。以前这三个缓存按「自然日」写死：10 点打开页面算出的
+   沪深300动量/纳指回撤/黄金MA120 会一直用到收盘，盘中早就变了。
+   现在：20 分钟内有效；收盘后 15:00 之后写入的当日缓存整天有效；周末没有盘中数据，当日缓存也认。 */
+function sigFresh(c){
+  if(!c||typeof c.ts!=='number') return false;
+  if(Date.now()-c.ts<KLINE_TTL) return true;
+  if(marketOpen()) return false;
+  const d=new Date(c.ts), t=d.getHours()*100+d.getMinutes(), wd=new Date().getDay();
+  if(ymd(d)!==ymd(new Date())) return false;
+  return t>=1500||wd===0||wd===6;
+}
+/* 只保留今天的派生信号/池外行情缓存，避免 fr_idx_ / fr_dca_ / fr_gold_ / fr_ext_ 一天天堆积 */
+function pruneSigCache(){
+  try{
+    const today=ymd(new Date());
+    Object.keys(localStorage).forEach(k=>{
+      if(/^(fr_idx_|fr_dca_|fr_gold_|fr_ext_)/.test(k)&&k.indexOf(today)<0) localStorage.removeItem(k);
+    });
+  }catch(e){}
+}
 /* 大盘动量：沪深300 近 CFG.lb 交易日涨跌幅（进取型默认180日），回测口径 bench[i]/bench[i-lb]-1 */
 async function marketMomentum(){
   const today=ymd(new Date()), ck='fr_idx_'+today+'_'+CFG.lb;
   const cache=LS.get(ck,null);
-  if(cache&&typeof cache.m244==='number') return cache;
+  if(sigFresh(cache)&&typeof cache.m244==='number') return cache;
   try{
     const a=await getKline('000300',1);
     const c=a.map(x=>x[2]);
     const lb=CFG.lb||180;
-    if(c.length<lb+1) return null;
+    if(c.length<lb+1) return (cache&&typeof cache.m244==='number')?cache:null;
     const m244=c[c.length-1]/c[c.length-1-lb]-1;
-    const out={m244:+m244.toFixed(4),date:a[a.length-1][0],close:c[c.length-1]};
+    const out={m244:+m244.toFixed(4),date:a[a.length-1][0],close:c[c.length-1],ts:Date.now()};
     LS.set(ck,out); return out;
-  }catch(e){ return null; } // 拉不到就不启用择时，不影响主流程
+  }catch(e){ return (cache&&typeof cache.m244==='number')?cache:null; } // 拉不到就退回旧缓存，再不行不启用择时
 }
 /* ===== 纳指定投信号（独立于轮动）：513100 MA200 择时 ===== */
 async function nasdaqDcaSignal(){
   const today=ymd(new Date()), ck='fr_dca_513100_'+today;
   const cache=LS.get(ck,null);
   let sig=cache;
-  if(!sig||typeof sig.ma200!=='number'||typeof sig.dd250!=='number'){
+  if(!sigFresh(sig)||typeof sig.ma200!=='number'||typeof sig.dd250!=='number'){
     try{
       const a=await getKline('513100',2);
       const c=a.map(x=>x[2]);
@@ -1026,9 +1047,9 @@ async function nasdaqDcaSignal(){
       const hi250=Math.max(...c.slice(-250));
       sig={px:+c[c.length-1].toFixed(3),ma200:+ma200.toFixed(3),
            above:c[c.length-1]>ma200,hi250:+hi250.toFixed(3),
-           dd250:+(c[c.length-1]/hi250-1).toFixed(4),date:a[a.length-1][0]};
+           dd250:+(c[c.length-1]/hi250-1).toFixed(4),date:a[a.length-1][0],ts:Date.now()};
       LS.set(ck,sig);
-    }catch(e){ return null; }
+    }catch(e){ return (cache&&typeof cache.ma200==='number')?cache:null; }
   }
   return sig;
 }
@@ -1036,16 +1057,16 @@ async function nasdaqDcaSignal(){
 async function goldTrendOk(){
   const today=ymd(new Date()), ck='fr_gold_518850_'+today;
   const cache=LS.get(ck,null);
-  if(cache&&typeof cache.ma120==='number'){ GOLD_TREND=cache; return cache; }
+  if(sigFresh(cache)&&typeof cache.ma120==='number'){ GOLD_TREND=cache; return cache; }
   try{
     const a=await getKline('518850',2);
     const c=a.map(x=>x[2]);
     if(c.length<120) return null;
     const ma120=c.slice(-120).reduce((x,y)=>x+y,0)/120;
     const sig={px:+c[c.length-1].toFixed(3),ma120:+ma120.toFixed(3),
-               above:c[c.length-1]>ma120,date:a[a.length-1][0]};
+               above:c[c.length-1]>ma120,date:a[a.length-1][0],ts:Date.now()};
     LS.set(ck,sig); GOLD_TREND=sig; return sig;
-  }catch(e){ return null; }
+  }catch(e){ if(cache&&typeof cache.ma120==='number'){ GOLD_TREND=cache; return cache; } return null; }
 }
 // 当前实际避险组合：根据模式+黄金趋势决定（同步读缓存，异步由goldTrendOk刷新）
 function hedgeHolding(){
@@ -1258,7 +1279,7 @@ async function loadAll(force=false){
       if(sb){
         const t=new Date(STATIC_INFO.ts);
         const hm=String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0');
-        SRC_NOTE='预生成行情 '+STATIC_INFO.date+' '+hm+'（每30分钟自动更新）';
+        SRC_NOTE='预生成行情 '+STATIC_INFO.date+' '+hm+'（静态快照）';   // 定时任务未运行时不会自动刷新，别再写「每30分钟更新」
         setMsg(SRC_NOTE+' · 点刷新可实时重拉');
         return sb;
       }
@@ -1579,15 +1600,22 @@ function nextRebal(cal,freq){
   const d0=new Date(last+'T00:00:00');
   const isOdd=w=>(w%2)===1;
   if(ff===0.5){
+    /* 每月 1 日、16 日调仓，遇非交易日顺延到下一个交易日。
+       旧实现拿未来日期去 nearestTrade（只认 <= 该日的历史交易日），永远返回今天、
+       isRebal 恒为 false → 选「每月」时操作清单永远空白、倒计时显示今天。 */
     const y=d0.getFullYear(), m=d0.getMonth();
-    const cands=[new Date(y,m,1),new Date(y,m,16),new Date(y,m+1,1),new Date(y,m+1,16)];
-    for(const c of cands){
-      if(c>d0){
-        const s2=ymd(c), td=nearestTrade(cal,s2);
-        const idx=cal.indexOf(td);
-        return {isRebal:false,date:td,tdays:idx<0?10:idx-(cal.length-1)};
-      }
+    const cands=[[y,m,1],[y,m,16],[y,m+1,1],[y,m+1,16]];
+    const roll=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());while(x.getDay()===0||x.getDay()===6)x.setDate(x.getDate()+1);return x;};
+    let isRebal=false, nd=null;
+    for(const [yy,mm,dd] of cands){
+      const s2=ymd(new Date(yy,mm,dd));
+      let t=null;
+      for(const d of cal){ if(d>=s2){ t=d; break; } }   // 历史日历里第一个 >= 候选日的交易日
+      if(t){ if(t===last) isRebal=true; if(t>last){ nd=new Date(t+'T00:00:00'); break; } }
+      else{ const r=roll(new Date(yy,mm,dd)); if(ymd(r)>last){ nd=r; break; } }   // 未来月份：按工作日顺延估算
     }
+    const days=nd?Math.max(1,Math.round((nd-d0)/864e5)):10;
+    return {isRebal,date:nd?ymd(nd):last,tdays:Math.max(1,Math.round(days*5/7))};
   }
   const every=ff===1?1:2;
   // 当前周是否调仓周 & 今天是否为该周最后交易日
@@ -2048,9 +2076,11 @@ function renderAll(){
   }else if(plan.role==='before'){
     $('actTitle').textContent='本周待执行';
     $('actTitle').className='big';
-    $('actSub').innerHTML=same
-      ? `<b>本周五 14:50</b> 一次性换仓。今天不动。`
-      : `<b>${plan.sDowTxt} 早盘</b>卖出 → <b>${plan.bDowTxt} 尾盘</b>买入。今天不动。`;
+    $('actSub').innerHTML=STATE.effFreq===0.5
+      ? `<b>${next.date} 14:50</b> 一次性换仓。今天不动（每月 1 日 / 16 日调仓，遇周末顺延）。`
+      : (same
+        ? `<b>本周五 14:50</b> 一次性换仓。今天不动。`
+        : `<b>${plan.sDowTxt} 早盘</b>卖出 → <b>${plan.bDowTxt} 尾盘</b>买入。今天不动。`);
   }else if(broken.length){
     $('actTitle').textContent='持仓破位 · 建议处理';
     $('actTitle').className='big warn';
@@ -2073,9 +2103,10 @@ function renderAll(){
   const prevMap={}; if(HOLD) HOLD.items.forEach(x=>prevMap[x.code]=x);
   const hasRec=HOLD&&HOLD.items&&HOLD.items.length;
   const rows=sel.map(c=>{
-    const ww=w[c]*k, px=met[c].px;
+    const mm=met[c]; if(!mm) return null;      // 缺行情的票（避险券没取到等）跳过，避免整页渲染失败
+    const ww=w[c]*k, px=mm.px;
     return {c,ww,px,sh:lot(money*ww,px),amt:0};
-  });
+  }).filter(Boolean);
   rows.forEach(r=>r.amt=r.sh*r.px);
   // 整手取整后若超额，从最大的一只往下减一手
   let allocated=rows.reduce((a,r)=>a+r.amt,0);
@@ -2132,8 +2163,10 @@ function renderAll(){
 
 function itemRow(c,a,sh,amt){
   const cls=a==='买入'||a==='加仓'?'buy':'sell';
+  const mm=STATE.met[c];
+  const px=mm?mm.px:((quoteOf(c)||{}).px||0);   // 清仓的票可能今天没取到行情（met 里没有）
   return `<div class="item"><div class="l"><div class="nm">${nl(c)}<i class="tag ${cls}">${a}</i> ${tTag(c)}</div>
-    <div class="sub">${c} · 现价 ${STATE.met[c].px.toFixed(3)}</div></div>
+    <div class="sub">${c} · 现价 ${px?px.toFixed(3):'—'}</div></div>
     <div class="r"><div class="wt ${cls==='buy'?'up':'down'}">${sh>0?'+':''}${fmt(sh)}份</div>
     <div class="amt">¥${fmt(amt)}</div></div></div>`;
 }
@@ -2162,9 +2195,13 @@ function renderOrders(sel,w,k,money,prevMap,broken,plan){
     $('actMeta').textContent='相对上次记录';
     const tgt={}; sel.forEach(c=>tgt[c]=w[c]*k);
     Object.keys(prevMap).forEach(c=>{
-      if(!(c in tgt)) rows2.push([c,'清仓',-prevMap[c].shares,prevMap[c].shares*met[c].px]);
+      if(!(c in tgt)){
+        const px=met[c]?met[c].px:((quoteOf(c)||{}).px||prevMap[c].price||0);
+        rows2.push([c,'清仓',-prevMap[c].shares,prevMap[c].shares*px]);
+      }
     });
     sel.forEach(c=>{
+      if(!met[c]) return;                       // 没有行情的票算不出股数，跳过，别让渲染抛错
       const sh=STATE.alloc[c]||0;
       const old=prevMap[c]?prevMap[c].shares:0;
       const d=sh-old;
@@ -2268,7 +2305,8 @@ function warn(){
     .sort((a,b)=>(PREM[b]-premCap(b))-(PREM[a]-premCap(a))).slice(0,3);
   if(hi.length){
     const srcs=[...new Set(hi.map(premSrcOf))];
-    const liveN=hi.filter(c=>premSrcOf(c)!=='${PREM_DATE}快照').length;
+    // 旧写法把 '${PREM_DATE}快照' 写在普通字符串里（不是模板字符串），等于拿字面量去比，永远判成「实时」
+    const liveN=hi.filter(c=>{const s=premSrcOf(c);return s==='IOPV'||s==='最新净值'||s==='手填';}).length;
     const how=liveN?`实时 · ${premAtTxt()} · ${srcs.join('/')}`:`内置 ${PREM_DATE} 快照（实时溢价未取到）`;
     ws.push(`<b>溢价超限</b>（上限：港股${PREM_CAP_HK}% / 海外ETF ${PREM_CAP_OV}% / 海外LOF ${PREM_CAP_LOF}% · ${how}）：${hi.map(c=>`${NAME[c]} ${PREM[c].toFixed(1)}%（${premTag(c)}上限${premCap(c)}%）`).join('、')} —— 已从候选剔除，别因为"动量分高"去接。`);
   }
@@ -2344,7 +2382,7 @@ function renderRegime(){
   $('rgName').textContent=name;
   const ad=$('rgAdv'); ad.textContent='建议 '+adv; ad.className='adv'+(dark?' dn':'');
   const ff=(STATE&&STATE.effFreq)?STATE.effFreq:CFG.freq;
-  $('rgMeta').textContent=(STRAT_NAME[strat()]||'趋势过滤')+' · '+(ff===1?'单周':ff===0.5?'半月':'双周');
+  $('rgMeta').textContent=(STRAT_NAME[strat()]||'趋势过滤')+' · '+(ff===1?'单周':ff===0.5?'每月1日/16日':'双周');
   $('rgWhy').innerHTML=why;
   const bar=(nm,ratio,val,warn)=>`<div class="rgr"><span class="nm">${nm}</span>`+
     `<span class="tr"><i class="${warn?'w':''}" style="width:${Math.round(Math.min(Math.max(ratio,0),1)*100)}%"></i></span>`+
@@ -2413,6 +2451,7 @@ function autoRecDay(){
   const d=new Date(last+'T00:00:00');
   const ff=(STATE&&STATE.effFreq)?STATE.effFreq:CFG.freq;
   if(ff===0.5){
+    if(STATE.next&&STATE.next.isRebal) return true;
     const day=d.getDate();
     if(day===1||day===16) return true;
     const prev=STATE.cal[STATE.cal.length-2];
@@ -2632,6 +2671,7 @@ function renderCmpTab(){
 async function run(force=false){
   try{
     $('btnRefresh').disabled=true;
+    pruneSigCache();
     const [data,,mkt0]=await Promise.all([loadAll(force), fetchLivePrem(), marketMomentum().catch(()=>undefined)]); // 溢价/指数动量与行情并行
     const cal=buildCalendar(data);
     const met={};
@@ -2641,6 +2681,7 @@ async function run(force=false){
       const m=calc(a); if(m) met[c]=m;
     });
     if(Object.keys(met).length<20) throw new Error('有效数据不足');
+    const missN=POOL.filter(([c])=>!data[c]).length;   // 个别标的没取到行情时，别静默按剩下的算
     const mkt=mkt0===undefined?await marketMomentum():mkt0;
     setBullBoost(mkt); // 牛市增强：动量为正→4只+纯动量
     const {sel,rank,passed,passedCount}=pick(met);
@@ -2666,7 +2707,7 @@ async function run(force=false){
     if(CFG.hedgeMode&&CFG.hedgeMode!=='bond') goldTrendOk().then(g=>{if(g) replan();});
     maybeAutoRec();
     loadExt();
-    setMsg(SRC_NOTE?'已更新 · '+SRC_NOTE:'已更新');
+    setMsg((SRC_NOTE?'已更新 · '+SRC_NOTE:'已更新')+(missN?' · ⚠ '+missN+' 只没取到行情，已按其余 '+(POOL.length-missN)+' 只计算':''),!!missN);
   }catch(e){
     setMsg('加载失败：'+e.message,(true));
     if(!STATE) $('actTitle').textContent='数据未就绪';
