@@ -1244,8 +1244,8 @@ function inDefense(){ // 当前策略是否进入避险
 const KLINE_TTL=20*60*1000;
 function marketOpen(){ const d=new Date(),w=d.getDay(); if(w===0||w===6)return false; const t=d.getHours()*100+d.getMinutes(); return (t>=930&&t<1130)||(t>=1300&&t<1500); }
 function pruneKline(keep){ try{ Object.keys(localStorage).filter(k=>k.indexOf('fr_k_')===0&&k!==keep).forEach(k=>localStorage.removeItem(k)); }catch(e){} }
-/* ===== 周度行情快照 data/rotation.json（GitHub Action 每周五 14:20 北京时间生成一次，可手动触发）=====
-   命中条件：盘中 45 分钟内 / 非盘中 84 小时内（覆盖周末与下周一二）；本周快照未生成时自动直连实时行情。
+/* ===== 行情快照 data/rotation.json（按需手动运行 scripts/build_rotation_data.py 生成，无自动定时任务）=====
+   命中条件：盘中 45 分钟内 / 非盘中 84 小时内；快照过期、缺失时自动退回下面的逐只直连实时行情。
    过期、404、字段不全 → 静默退回下面的逐只直连；手动刷新（force）也直接走直连。 */
 const STATIC_URL='./data/rotation.json';
 const STATIC_TTL_OPEN=45*60*1000, STATIC_TTL_IDLE=84*3600*1000;
@@ -1282,7 +1282,7 @@ async function loadAll(force=false){
         const pad2=n=>String(n).padStart(2,'0');
         const genDate=t.getFullYear()+'-'+pad2(t.getMonth()+1)+'-'+pad2(t.getDate());
         const hm=pad2(t.getHours())+':'+pad2(t.getMinutes());
-        SRC_NOTE='周度快照 · 数据 '+STATIC_INFO.date+' · 生成 '+genDate+' '+hm;
+        SRC_NOTE='行情快照 · 数据 '+STATIC_INFO.date+' · 生成 '+genDate+' '+hm;
         setMsg(SRC_NOTE+' · 点刷新可实时重拉');
         return sb;
       }
