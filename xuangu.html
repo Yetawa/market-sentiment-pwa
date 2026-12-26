@@ -178,6 +178,21 @@ font-size:14px;font-weight:500;letter-spacing:.2px}
 font-weight:600;letter-spacing:.3px;box-shadow:0 2px 8px rgba(44,62,80,.22)}
 #go:disabled{background:#A8AFB5;box-shadow:none}
 
+/* 存图预览层：生成的 JPG 直接展示，可保存/长按存相册 */
+.shot{position:fixed;inset:0;z-index:120;background:rgba(20,26,32,.62);display:flex;align-items:center;
+justify-content:center;padding:16px}
+.shotc{background:#fff;border-radius:14px;max-width:560px;width:100%;max-height:92vh;display:flex;
+flex-direction:column;padding:14px 14px 12px;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+.shott{font-size:14px;color:var(--ink);font-weight:600;margin-bottom:8px}
+.shoti{flex:1;min-height:0;overflow:auto;border-radius:8px;background:#F7F4ED;border:1px solid var(--line);
+-webkit-overflow-scrolling:touch}
+.shoti img{display:block;width:100%;height:auto}
+.shoth{font-size:11.5px;color:var(--dim);margin:9px 2px 10px;line-height:1.5}
+.shotb{display:flex;gap:8px}
+.shotb button{flex:1;padding:11px 0;border-radius:10px;font-size:14px;font-weight:600;
+border:1px solid var(--line);background:#fff;color:var(--ink)}
+.shotb #shotDl{background:var(--ink);color:#fff;border-color:var(--ink)}
+
 /* 启动读库期间锁住底栏，避免重复触发 */
 body.booting .dock button{opacity:.45;pointer-events:none}
 .skel{background:#fff;border-radius:9px;padding:15px 13px;margin-bottom:12px;
@@ -276,10 +291,10 @@ body.busy #sync,body.busy #ct,body.busy #wipe{opacity:.5;pointer-events:none}
       <button data-s="em">东方财富</button>
       <button data-s="th">同花顺</button>
     </div>
-    <div class="plabel">「复制」输出格式</div>
+    <div class="plabel">「存图」内容</div>
     <div class="prow qsrc" id="cfmt">
-      <button data-f="2">代码 + 名称</button>
-      <button data-f="3">+ 策略标签</button>
+      <button data-f="2">名称 + 代码</button>
+      <button data-f="3">+ 价格涨跌</button>
     </div>
   </div>
 
@@ -292,7 +307,7 @@ body.busy #sync,body.busy #ct,body.busy #wipe{opacity:.5;pointer-events:none}
 </div>
 
 <div class="dock">
-  <button id="cp">复制</button>
+  <button id="cp" title="把入选结果生成图片（JPG）">存图</button>
   <button id="sm">汇总</button>
   <button id="bt">回测</button>
   <button id="go">刷新选股</button>
@@ -1627,7 +1642,7 @@ body.busy #sync,body.busy #ct,body.busy #wipe{opacity:.5;pointer-events:none}
 
   function busy(on) {
     S.busy = on;
-    // 面板里的「同步日线/清空今日/清空数据」与「复制」一起锁住：
+    // 面板里的「同步日线/清空今日/清空数据」与「存图」一起锁住：
     // 运行中清库会让正在跑的循环读到空数据，旧版只禁用了底部三个按钮。
     document.body.classList.toggle('busy', !!on);
     $('go').disabled = on;
@@ -1703,7 +1718,7 @@ body.busy #sync,body.busy #ct,body.busy #wipe{opacity:.5;pointer-events:none}
         var i = +el.dataset.i;
         Array.prototype.forEach.call(chips.querySelectorAll('.chip'), function (x) { x.classList.remove('on'); });
         el.classList.add('on');
-        // 旧版只换了列表不换 S.rows，点「复制」复制到的还是当前结果
+        // 旧版只换了列表不换 S.rows，点「存图」用到的还是当前结果
         S.rows = S.hist[i].rows;
         S.rowsDate = S.hist[i].date;
         S.view = 'pick';
@@ -2748,7 +2763,7 @@ body.busy #sync,body.busy #ct,body.busy #wipe{opacity:.5;pointer-events:none}
     S.cfmt = v;
     try { localStorage.setItem(LS_FMT, v); } catch (e) { }
     paintFmt();
-    stage('复制格式：' + (v === '3' ? '代码 + 名称 + 策略' : '代码 + 名称'), 100);
+    stage('存图内容：' + (v === '3' ? '详细（名称、代码、现价、涨跌、市值、换手）' : '精简（名称 + 代码）'), 100);
   }
 
   function setSrc(v) {
@@ -2846,33 +2861,248 @@ body.busy #sync,body.busy #ct,body.busy #wipe{opacity:.5;pointer-events:none}
     Array.prototype.forEach.call(document.querySelectorAll('#cfmt button'), function (b) {
       b.onclick = function () { setFmt(b.getAttribute('data-f')); };
     });
-    $('cp').onclick = async function () {
-      var src = cpRows();
-      if (!src.length) return;
-      var seen = {}, arr = [], withTag = S.cfmt === '3';
-      src.forEach(function (r) {
-        if (seen[r.code]) return;
-        seen[r.code] = 1;
-        arr.push(r.code + ',' + r.name + (withTag ? ',' + (r.tags || []).join('/') : ''));
+    /* ---------- 存图：把入选结果画成一张 JPG ----------
+       原来底栏按钮复制「代码,名称」文本；现在改成生成图片：
+       按策略分组，列名称与代码（详细模式再加现价/涨跌/市值/换手）。
+       画在 canvas 上导出 image/jpeg；手机走系统分享（可存相册），桌面走 a[download]。 */
+    var SHOT_W = 600, SHOT_MAXR = 120, SHOT_MAXH = 4000;   // 逻辑像素；再高在手机上导出会超出 canvas 上限
+    var SHOT_FONT = '-apple-system,"PingFang SC","Microsoft YaHei",sans-serif';
+    var SHOT_URL = null;      // 当前预览图的对象 URL，关闭时释放
+
+    function shotRound(c, x, y, w, h, r) {
+      c.beginPath();
+      c.moveTo(x + r, y);
+      c.arcTo(x + w, y, x + w, y + h, r);
+      c.arcTo(x + w, y + h, x, y + h, r);
+      c.arcTo(x, y + h, x, y, r);
+      c.arcTo(x, y, x + w, y, r);
+      c.closePath();
+    }
+    function shotFit(c, txt, maxW) {
+      txt = String(txt || '');
+      if (c.measureText(txt).width <= maxW) return txt;
+      var s = txt;
+      while (s.length > 1 && c.measureText(s + '…').width > maxW) s = s.slice(0, -1);
+      return s + '…';
+    }
+
+    function shotDraw(rows, opt) {
+      opt = opt || {};
+      var detail = !!opt.detail, date = opt.date || '';
+      var uniq = {}, un = 0;
+      rows.forEach(function (r) { if (!uniq[r.code]) { uniq[r.code] = 1; un++; } });
+      // 按首个命中的策略分组（顺序与页面一致）：每只票只出现一次，
+      // 同时命中多个策略的，其余策略名在「详细」模式的第二行里带出，避免同图重复列同一只票
+      var groups = [], shown = 0;
+      STRATS.forEach(function (s) {
+        if (shown >= SHOT_MAXR) return;
+        var sub = rows.filter(function (r) { return (r.tags || [])[0] === s; });
+        if (!sub.length) return;
+        var cut = sub.slice(0, SHOT_MAXR - shown);
+        groups.push({ s: s, rows: cut });
+        shown += cut.length;
       });
-      var txt = arr.join('\n'), ok = false;
-      try { await navigator.clipboard.writeText(txt); ok = true; }
-      catch (e) {
-        // 降级：非 HTTPS / 本地文件打开时 clipboard API 不可用。
-        // 移动端 textarea.select() 不生效，必须 readOnly + setSelectionRange
-        var ta = document.createElement('textarea');
-        ta.value = txt; ta.readOnly = true;
-        ta.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;padding:0;border:0;font-size:16px';
-        document.body.appendChild(ta);
-        ta.focus(); ta.setSelectionRange(0, txt.length);
-        try { ok = document.execCommand('copy'); } catch (e2) { ok = false; }
-        ta.remove();
+      var rest = rows.filter(function (r) { return !(r.tags || []).length; });
+      if (rest.length && shown < SHOT_MAXR) {
+        var cut2 = rest.slice(0, SHOT_MAXR - shown);
+        groups.push({ s: '入选', rows: cut2 });
+        shown += cut2.length;
       }
-      var b = $('cp'); b.textContent = ok ? '已复制' : '复制失败';
-      setTimeout(function () { b.textContent = '复制'; }, 1500);
-      if (ok) stage('已复制 ' + arr.length + ' 只' + (withTag ? '（含策略标签）' : ''), 100);
-      else stage('浏览器不允许自动复制，请长按选股结果手动复制', 100, 'err');
-    };
+      if (!groups.length) {          // 兜底：标签都不认识时也把票列出来
+        var cut3 = rows.slice(0, SHOT_MAXR);
+        groups.push({ s: '入选', rows: cut3 });
+        shown = cut3.length;
+      }
+
+      var P = 26, W = SHOT_W, rowH = detail ? 60 : 44;
+      // 图太长分享出去也看不清，超过 SHOT_MAXH 就从末尾截断（页脚注明共多少条）
+      function layoutH() {
+        var t = 6 + 26 + 24 + 16 + 12 + 14;
+        groups.forEach(function (g) { t += 12 + 32 + g.rows.length * rowH; });
+        return t + 22 + 18 + 16;
+      }
+      var H = layoutH();
+      while (H > SHOT_MAXH && groups.length) {
+        var last = groups[groups.length - 1];
+        last.rows.pop(); shown--;
+        if (!last.rows.length) groups.pop();
+        H = layoutH();
+      }
+      // ---- 版式：每一组的起始 y ----
+      var y = 6 + 26;
+      var yTitle = y + 24;
+      y = yTitle + 16;
+      var ySub = y + 12;
+      y = ySub + 14;
+      var gTop = [];
+      groups.forEach(function (g) {
+        y += 12; gTop.push(y);
+        y += 32 + g.rows.length * rowH;
+      });
+      y += 22;
+      var yFootLine = y, yFoot = y + 18;
+
+      // 清晰度：2 倍最清楚；长图按「输出高度不超过 4096px」等比降倍，避免超出手机 canvas 尺寸上限
+      var sc = Math.max(1, Math.floor(Math.min(2, 4096 / H) * 100) / 100);
+      var cv = document.createElement('canvas');
+      cv.width = Math.round(W * sc); cv.height = Math.round(H * sc);
+      var c = cv.getContext('2d');
+      c.scale(sc, sc);
+      c.textBaseline = 'alphabetic';
+      c.textAlign = 'left';
+      c.fillStyle = '#F7F4ED'; c.fillRect(0, 0, W, H);
+      c.fillStyle = '#5F9E8F'; c.fillRect(0, 0, W, 6);
+
+      c.fillStyle = '#2C3E50'; c.font = '600 24px ' + SHOT_FONT;
+      c.fillText('自编公式选股 · 今日入选', P, yTitle);
+      c.font = '400 13px ' + SHOT_FONT; c.fillStyle = '#6B6658';
+      c.fillText('数据日期 ' + (date || '—') + ' ｜ 命中 ' + rows.length + (opt.unit || '只')
+        + (un !== rows.length ? '（去重 ' + un + ' 只）' : ''), P, ySub);
+
+      groups.forEach(function (g, gi) {
+        var top = gTop[gi];
+        c.fillStyle = '#5F9E8F'; shotRound(c, P, top + 3, 4, 17, 2); c.fill();
+        c.fillStyle = '#2C3E50'; c.font = '600 17px ' + SHOT_FONT;
+        c.fillText(g.s, P + 12, top + 18);
+        var nw = c.measureText(g.s).width;
+        c.font = '400 12.5px ' + SHOT_FONT; c.fillStyle = '#6B6658';
+        c.fillText(g.rows.length + ' 只', P + 12 + nw + 8, top + 18);
+        if (HINT[g.s]) {
+          c.textAlign = 'right'; c.fillStyle = '#726D5B';
+          c.fillText(HINT[g.s], W - P, top + 18); c.textAlign = 'left';
+        }
+        var ctop = top + 32, ch = g.rows.length * rowH;
+        c.fillStyle = '#FFFFFF'; shotRound(c, P, ctop, W - P * 2, ch, 10); c.fill();
+        g.rows.forEach(function (r, i) {
+          var ry = ctop + i * rowH;
+          var x = P + 14;
+          var base1 = detail ? ry + 25 : ry + rowH / 2 + 6;
+          if (i > 0) {
+            c.strokeStyle = '#EFEAE0'; c.lineWidth = 1;
+            c.beginPath(); c.moveTo(P + 14, ry + 0.5); c.lineTo(W - P - 14, ry + 0.5); c.stroke();
+          }
+          // 右侧涨跌幅
+          var chg = +r.chg;
+          var chgTxt = (isFinite(chg) ? ((chg > 0 ? '+' : '') + chg.toFixed(2)) : '—') + '%';
+          c.font = '600 16px ' + SHOT_FONT;
+          var cw = c.measureText(chgTxt).width;
+          c.fillStyle = chg > 0 ? '#C0392B' : (chg < 0 ? '#1E8449' : '#666666');
+          c.textAlign = 'right'; c.fillText(chgTxt, W - P - 14, base1); c.textAlign = 'left';
+          // 名称 + 代码
+          c.font = '400 13px ' + SHOT_FONT;
+          var codeW = c.measureText(r.code).width;
+          var maxName = W - P * 2 - 28 - cw - 12 - codeW - 8;
+          c.font = '600 16px ' + SHOT_FONT;
+          var nm = shotFit(c, r.name, maxName);
+          c.fillStyle = '#2C3E50'; c.fillText(nm, x, base1);
+          var nw2 = c.measureText(nm).width;
+          c.font = '400 13px ' + SHOT_FONT; c.fillStyle = '#6B6658';
+          c.fillText(r.code, x + nw2 + 8, base1);
+          // 详细模式第二行：现价 / 市值 / 换手
+          if (detail) {
+            var bits = [];
+            var px = (r.price != null) ? +r.price : (r.p0 != null ? +r.p0 : NaN);
+            if (isFinite(px) && px > 0) bits.push('现价 ' + px.toFixed(2));
+            if (r.nmc > 0) bits.push('市值 ' + Math.round(r.nmc) + '亿');
+            if (r.turnover > 0) bits.push('换手 ' + (+r.turnover).toFixed(2) + '%');
+            if (r.tags && r.tags.length > 1) bits.push('亦中 ' + r.tags.slice(1).join('/'));
+            c.font = '400 12px ' + SHOT_FONT; c.fillStyle = '#726D5B';
+            c.fillText(shotFit(c, bits.join(' · '), W - P * 2 - 28), x, ry + 45);
+          }
+        });
+      });
+
+      c.strokeStyle = '#E4DDD0'; c.lineWidth = 1;
+      c.beginPath(); c.moveTo(P, yFootLine + 0.5); c.lineTo(W - P, yFootLine + 0.5); c.stroke();
+      c.font = '400 11.5px ' + SHOT_FONT; c.fillStyle = '#726D5B';
+      c.fillText('自编公式选股 · 本地扫描全市场 · 不构成投资建议', P, yFoot);
+      if (shown < rows.length) {
+        c.textAlign = 'right';
+        c.fillText('图中列出前 ' + shown + ' 条，共 ' + rows.length + ' 条', W - P, yFoot);
+        c.textAlign = 'left';
+      }
+      return { canvas: cv, H: H, shown: shown, total: rows.length, uniq: un };
+    }
+
+    function shotClose() {
+      var o = $('shot');
+      if (o && o.parentNode) o.parentNode.removeChild(o);
+      if (SHOT_URL) {
+        try { URL.revokeObjectURL(SHOT_URL); } catch (e) { }
+        SHOT_URL = null;
+      }
+    }
+    function shotDownload(url, name) {
+      var a = document.createElement('a');
+      a.href = url; a.download = name; a.rel = 'noopener';
+      document.body.appendChild(a); a.click(); a.remove();
+    }
+    function shotShow(out, date, blob, url, name) {
+      shotClose();
+      if (url && url.indexOf('blob:') === 0) SHOT_URL = url;
+      var box = document.createElement('div');
+      box.className = 'shot'; box.id = 'shot';
+      box.innerHTML = '<div class="shotc" role="dialog" aria-modal="true" aria-label="选股结果图片">'
+        + '<div class="shott">' + esc((date ? date + ' ' : '') + '入选 ' + out.total + ' 只') + '</div>'
+        + '<div class="shoti"><img id="shotImg" alt="选股结果图片"></div>'
+        + '<div class="shoth">点「保存图片」下载 JPG；手机上也可长按上图存到相册。</div>'
+        + '<div class="shotb"><button id="shotDl">保存图片</button><button id="shotX">关闭</button></div>'
+        + '</div>';
+      document.body.appendChild(box);
+      $('shotImg').src = url;
+      $('shotX').onclick = shotClose;
+      box.onclick = function (e) { if (e.target === box) shotClose(); };
+      $('shotDl').onclick = function () {
+        var file = null;
+        try { if (blob) file = new File([blob], name, { type: 'image/jpeg' }); } catch (e) { }
+        var mobile = /Android|iPhone|iPad|iPod|Mobile|HarmonyOS/i.test(navigator.userAgent || '');
+        if (mobile && file && navigator.canShare && navigator.canShare({ files: [file] })) {
+          // 手机：调系统分享面板，可直接「存储图像」到相册
+          navigator.share({ files: [file], title: name }).catch(function (err) {
+            // 用户自己取消分享不算失败，不弹下载；其他错误退回直接下载
+            if (!err || err.name !== 'AbortError') shotDownload(url, name);
+          });
+        } else shotDownload(url, name);
+      };
+    }
+    function shotExport(out, date) {
+      var cv = out.canvas, name = '选股_' + (date || '今日') + '.jpg';
+      function done(blob, url) {
+        shotShow(out, date, blob, url, name);
+        stage('已生成图片：' + out.total + ' ' + (S.view === 'sum' ? '条' : '只') + (out.shown < out.total ? '（图中列出前 ' + out.shown + ' 条）' : '')
+          + '，点「保存图片」存为 ' + name, 100);
+      }
+      function fallback() { done(null, cv.toDataURL('image/jpeg', 0.92)); }
+      try {
+        if (!cv.toBlob) return fallback();
+        cv.toBlob(function (blob) {
+          if (!blob) return fallback();
+          var url = null;
+          try { url = URL.createObjectURL(blob); } catch (e) { }
+          done(blob, url || cv.toDataURL('image/jpeg', 0.92));
+        }, 'image/jpeg', 0.92);
+      } catch (e) { fallback(); }
+    }
+    function shotOpen() {
+      var rows = cpRows();
+      if (!rows.length) return;
+      var b = $('cp');
+      var detail = S.cfmt === '3';
+      var date = (S.view === 'sum' && S.sum)
+        ? (S.sum.date || (S.meta && S.meta.lastDate) || '')
+        : (S.rowsDate || (S.meta && S.meta.lastDate) || '');
+      b.disabled = true; b.textContent = '生成中';
+      // 让按钮文案先渲染出来，再画图（大列表绘制会占几十毫秒）
+      setTimeout(function () {
+        var out = null;
+        try { out = shotDraw(rows, { detail: detail, date: date, unit: S.view === 'sum' ? '条' : '只' }); }
+        catch (e) { console.error(e); }
+        b.disabled = false; b.textContent = '存图';
+        if (!out) { stage('生成图片失败，请重试', 100, 'err'); return; }
+        shotExport(out, date);
+      }, 20);
+    }
+    $('cp').onclick = shotOpen;
     // 离线可用：首次打开后由 Service Worker 缓存本页，断网也能进来看本地数据
     if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
       navigator.serviceWorker.register('./xuangu-sw.js').catch(function () { });
