@@ -336,7 +336,7 @@ padding:0 6px;font-size:12px;color:var(--ink);font-family:inherit;font-variant-n
         <div class="sigrow" id="smartSig"></div>
         <div class="hedge" id="hedgeAdvice"><span id="hedgeTxt">避险模式：计算中…</span><span class="hsave" id="hedgeSave">采纳 ›</span></div>
         <div class="hedge" id="bullAdvice"><span id="bullTxt">牛市增强：计算中…</span><span class="hsave" id="bullSave">采纳 ›</span></div>
-        <div class="snote">回测（2016-01~2026-11，初始10万+月投3000；收益为资金加权IRR，回撤按账户净值；轮动端为真实月度净值，口径：60/40、每周五调仓、3只、不含避险与目标波动控仓）：纯轮动 IRR 14.9%/回撤-17.9%/夏普0.78；固定40%+月度再平衡 IRR 17.6%/回撤-14.2%/夏普1.02；纳指回撤&gt;10%时减半至20% IRR 17.6%/回撤-12.7%/夏普1.04；进取档(全额定投) IRR 19.5% 但回撤-27.8%。提升来自分散化（纳指夏普0.84 vs 轮动0.78、月度相关0.27），不靠择时。月度再平衡未另计交易费用。</div>
+        <div class="snote">回测（2016-01~2026-11，初始1万+月投3000；收益为资金加权IRR，回撤按账户净值；轮动端为真实月度净值，口径：60/40、每周五调仓、3只、不含避险与目标波动控仓）：纯轮动 IRR 14.9%/回撤-17.9%/夏普0.78；固定40%+月度再平衡 IRR 17.6%/回撤-14.2%/夏普1.02；纳指回撤&gt;10%时减半至20% IRR 17.6%/回撤-12.7%/夏普1.04；进取档(全额定投) IRR 19.5% 但回撤-27.8%。提升来自分散化（纳指夏普0.84 vs 轮动0.78、月度相关0.27），不靠择时。月度再平衡未另计交易费用。</div>
       </details>
     </div>
     <div class="rg-wrap">
@@ -555,10 +555,10 @@ padding:0 6px;font-size:12px;color:var(--ink);font-family:inherit;font-variant-n
     <option value="three">三档择时（境外切换 · 保留对照）</option></select>
     <div class="hint" id="stratHint">趋势过滤：价&gt;MA120、MA20&gt;MA60、溢价≤上限（港股3%/海外ETF6%/LOF4%）后按综合分轮动</div></div>
   <div class="fld" id="fldHedge"><label>避险持仓模式</label><select id="cfgHedge">
-    <option value="bond">纯债511130（最稳，回撤-1%~-3%）</option>
+    <option value="bond">纯债511130（30年国债，2024-03起最大回撤-9.0%）</option>
     <option selected value="auto">智能切换（默认·黄金MA120上方→债+黄金，下方→纯债）</option>
-    <option value="goldfilt">固定债+黄金各半（收益高但回撤-10%）</option></select>
-    <div class="hint">回测：避险期纯债+9.9%（回撤-1%）、债+黄金带过滤+38.6%（回撤-3%）；油气不是避险品，不提供。智能模式按518850的MA120自动切换</div></div>
+    <option value="goldfilt">固定债+黄金各半（旧口径收益高、回撤-10%）</option></select>
+    <div class="hint">旧口径回测（避险用511260十年国债，2017起最大回撤-4.95%）：避险期纯债+9.9%（回撤-1%）、债+黄金带过滤+38.6%（回撤-3%）；实盘默认511130为30年国债（2024-03起最大回撤-9.0%），上述数字未按511130重算。油气不是避险品，不提供。智能模式按518850的MA120自动切换</div></div>
   <div class="fld" id="fldTiming"><label>大盘动量择时</label>
     <div class="sw"><span>沪深300 近 <b id="lbLabel">180</b> 日动量为负 → 触发避险</span><span class="mini" id="btnTiming">开</span></div>
     <div class="hint">仅双动量/三档模式生效；趋势过滤模式不使用择时</div>
@@ -764,7 +764,7 @@ function applyTAdvice(data,force,asOf){
   LS.set(TD_CACHE_KEY,{q,asOf,calcAt:now,advice:fresh});
 }
 
-/* 内置溢价快照（2026-11-26 收盘 价格/净值-1，%）
+/* 内置溢价兜底快照（交易日以 PREM_DATE='2026-12-25' 为准，单位 %）
    —— 仅作离线兜底：在线时由 fetchLivePrem() 用腾讯实时行情覆盖（ETF=IOPV，LOF=最新净值）*/
 const PREM_SNAP={'159509':40.0,'159501':18.6,'161128':8.9,'513310':8.6,'513290':13.3,'513520':3.2,
 '159100':0.0,'164824':-1.6,'160644':-1.3,'159518':0.0,'513050':-0.7,'501096':0.9,'159545':-0.4,
@@ -807,6 +807,7 @@ function rebuildPrem(){
 }
 async function fetchLivePrem(){
   const codes=POOL.map(x=>x[0]).filter(CROSS);
+  PREM_LIVE={}; PREM_AT=null; // 每轮重算，保证覆盖率准确
   const q=codes.slice(); let ok=0, lastT='';
   async function worker(){
     while(q.length){
@@ -1200,7 +1201,7 @@ async function renderAutoPlan(){
     ma20Chip+
     `<span class="chip">固定40% 回撤 <b>-12.7%</b> · 夏普 <b>1.04</b></span>`;
   const btn=$('smartApply');
-  btn.textContent='✓ 智能运行中';
+  btn.textContent='✓ 智能运行中（点此暂停）';
   btn.className='sbtn done';
   // 避险模式建议：黄金518850在MA120上方→债+黄金，下方→纯债
   const g=await goldTrendOk();
@@ -1243,8 +1244,8 @@ function inDefense(){ // 当前策略是否进入避险
 const KLINE_TTL=20*60*1000;
 function marketOpen(){ const d=new Date(),w=d.getDay(); if(w===0||w===6)return false; const t=d.getHours()*100+d.getMinutes(); return (t>=930&&t<1130)||(t>=1300&&t<1500); }
 function pruneKline(keep){ try{ Object.keys(localStorage).filter(k=>k.indexOf('fr_k_')===0&&k!==keep).forEach(k=>localStorage.removeItem(k)); }catch(e){} }
-/* ===== 预生成行情快照 data/rotation.json（GitHub Action 每 30 分钟覆盖写入）=====
-   命中条件：盘中 45 分钟内 / 非盘中 84 小时内（覆盖周末与节前最后一个交易日）。
+/* ===== 周度行情快照 data/rotation.json（GitHub Action 每周五 14:20 北京时间生成一次，可手动触发）=====
+   命中条件：盘中 45 分钟内 / 非盘中 84 小时内（覆盖周末与下周一二）；本周快照未生成时自动直连实时行情。
    过期、404、字段不全 → 静默退回下面的逐只直连；手动刷新（force）也直接走直连。 */
 const STATIC_URL='./data/rotation.json';
 const STATIC_TTL_OPEN=45*60*1000, STATIC_TTL_IDLE=84*3600*1000;
@@ -1278,8 +1279,10 @@ async function loadAll(force=false){
       if(sb&&rec&&rec.ts&&rec.ts>STATIC_INFO.ts&&cached&&Object.keys(cached).length>=POOL.length-2) sb=null;
       if(sb){
         const t=new Date(STATIC_INFO.ts);
-        const hm=String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0');
-        SRC_NOTE='预生成行情 '+STATIC_INFO.date+' '+hm+'（静态快照）';   // 定时任务未运行时不会自动刷新，别再写「每30分钟更新」
+        const pad2=n=>String(n).padStart(2,'0');
+        const genDate=t.getFullYear()+'-'+pad2(t.getMonth()+1)+'-'+pad2(t.getDate());
+        const hm=pad2(t.getHours())+':'+pad2(t.getMinutes());
+        SRC_NOTE='周度快照 · 数据 '+STATIC_INFO.date+' · 生成 '+genDate+' '+hm;
         setMsg(SRC_NOTE+' · 点刷新可实时重拉');
         return sb;
       }
@@ -1766,7 +1769,8 @@ function pfSnapshotFromEdit(E){
   const px={};
   (E.items||[]).forEach(it=>{
     const q=quoteOf(it.code);
-    px[it.code]=(q&&q.px>0)?+q.px.toFixed(3):(it.cost>0?+it.cost.toFixed(3):0);
+    // 以表单填写的成本价为准；留空才取当前现价，避免编辑历史记录时被今天行情覆盖
+    px[it.code]=it.cost>0?+it.cost.toFixed(3):((q&&q.px>0)?+q.px.toFixed(3):0);
   });
   return {
     date:E.date||ymd(new Date()), note:E.note||'',
@@ -2268,7 +2272,9 @@ function renderPassed(passed,met,sel){
   if(same) return true;
   const allRank={}; all.forEach((c,i)=>allRank[c]=i+1);
   const arr=passed.slice().sort((a,b)=>met[b].comp-met[a].comp);
-  const premTxt=PREM_AT?` · 溢价实时 ${premAtTxt()}（IOPV/净值）`:` · 溢价为 ${PREM_DATE} 快照`;
+  const crossAll=POOL.map(x=>x[0]).filter(CROSS);
+  const premLiveN=crossAll.filter(c=>PREM_LIVE[c]&&PREM_LIVE[c].pct!=null).length;
+  const premTxt=premLiveN?` · 溢价实时 ${premLiveN}/${crossAll.length} ${premAtTxt()}（其余 ${PREM_DATE} 快照）`:` · 溢价为 ${PREM_DATE} 快照`;
   let h=`<div class="fold-tip">通过趋势＋溢价过滤 · ${arr.length}只${premTxt} · 点名称看行情</div>`;
   arr.forEach((c,i)=>{
     const m=met[c], p=PREM[c];
@@ -2307,7 +2313,9 @@ function warn(){
     const srcs=[...new Set(hi.map(premSrcOf))];
     // 旧写法把 '${PREM_DATE}快照' 写在普通字符串里（不是模板字符串），等于拿字面量去比，永远判成「实时」
     const liveN=hi.filter(c=>{const s=premSrcOf(c);return s==='IOPV'||s==='最新净值'||s==='手填';}).length;
-    const how=liveN?`实时 · ${premAtTxt()} · ${srcs.join('/')}`:`内置 ${PREM_DATE} 快照（实时溢价未取到）`;
+    const covAll=POOL.map(x=>x[0]).filter(CROSS).length;
+    const covLive=POOL.map(x=>x[0]).filter(c=>CROSS(c)&&PREM_LIVE[c]&&PREM_LIVE[c].pct!=null).length;
+    const how=liveN?`实时 ${covLive}/${covAll} · ${premAtTxt()} · ${srcs.join('/')}（其余 ${PREM_DATE} 快照）`:`内置 ${PREM_DATE} 快照（实时溢价未取到）`;
     ws.push(`<b>溢价超限</b>（上限：港股${PREM_CAP_HK}% / 海外ETF ${PREM_CAP_OV}% / 海外LOF ${PREM_CAP_LOF}% · ${how}）：${hi.map(c=>`${NAME[c]} ${PREM[c].toFixed(1)}%（${premTag(c)}上限${premCap(c)}%）`).join('、')} —— 已从候选剔除，别因为"动量分高"去接。`);
   }
   if(sel.length&&sel.some(c=>CROSS(c)&&PREM[c]!=null&&PREM[c]>premCap(c)-1))
@@ -2826,6 +2834,7 @@ $('smartApply').onclick=()=>{
   if($('cfgAutoPlan')) $('cfgAutoPlan').value='0';
   if($('cfgDcaPlan')) $('cfgDcaPlan').value='con';
   renderDca(); renderAutoPlan();
+  setMsg('已暂停智能定投并切回「稳健·全轮动」手动档；可在设置里重新开启');
 };
 $('cfgPrem').addEventListener('change',()=>{
   const o={};
