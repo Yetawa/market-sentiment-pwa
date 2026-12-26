@@ -1305,6 +1305,23 @@ body.busy #sync,body.busy #ct,body.busy #wipe{opacity:.5;pointer-events:none}
     });
   }
 
+  /* 交易日历：沪深300 的日线日期序列。指数不会停牌，最近 60 根足够覆盖任何节假日，
+     用来判断「上次刷新后漏掉了哪几个交易日」——光比昨收价会被平盘/一字板骗过去。 */
+  function fetchCalDates() {
+    var url = 'https://web.ifzq.gtimg.cn/appstock/app/kline/kline?param=sh000300,day,,,60';
+    return retry(function () {
+      return fetchT(url, { cache: 'no-store' }).then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      });
+    }).then(function (j) {
+      var node = j.data && j.data.sh000300;
+      var arr = node && (node.day || node.qfqday);
+      if (!arr || !arr.length) throw new Error('empty');
+      return arr.map(function (x) { return x[0]; });
+    });
+  }
+
   function fetchLatestDate() {    var url = 'https://web.ifzq.gtimg.cn/appstock/app/kline/kline?param=sh600000,day,,,3';
     return retry(function () {
       return fetchT(url, { cache: 'no-store' }).then(function (r) { return r.json(); });
@@ -1355,6 +1372,7 @@ body.busy #sync,body.busy #ct,body.busy #wipe{opacity:.5;pointer-events:none}
     fetchSnapshot: fetchSnapshot,
     fetchKline: fetchKline,
     fetchDates: fetchDates,
+    fetchCalDates: fetchCalDates,
     fetchLatestDate: fetchLatestDate,
     downloadAll: downloadAll,
     loadAllKlines: loadAllKlines,
@@ -1932,21 +1950,40 @@ body.busy #sync,body.busy #ct,body.busy #wipe{opacity:.5;pointer-events:none}
         }
         // 缺口修复：上次刷新之后如果漏了交易日，本地序列里就缺了中间那几根，
         // applyTodayBars 只会追加今天这一根，量能均线/放量倍数/连板计数都会跟着算错。
-        // 判定：快照的昨收(s.prev) 与本地最后一根收盘对不上 → 中间有缺口 → 整段重拉。
+        // 两道判定，任一命中就整段重拉该票日线：
+        //   ① 价格：快照昨收(s.prev) 与本地最后一根收盘对不上 → 中间必然漏了；
+        //   ② 日历：本地最后一根早于「上一交易日」→ 漏了（补①的盲区：漏掉的那天平盘或一字板，
+        //      昨收恰好等于本地最后一根收盘，光比价格会误判成连续）。
+        var calPrev = '';
+        try {
+          var cal = await TDXData.fetchCalDates();
+          for (var ci = cal.length - 1; ci >= 0; ci--) { if (cal[ci] < latest) { calPrev = cal[ci]; break; } }
+        } catch (e) { calPrev = ''; }                            // 日历取不到就退回只比价格
         var gapCodes = [];
         snap.forEach(function (s) {
           var kg = K.get(s.code); if (!kg || kg.n < 2) return;
           if (kg.bd === s.barDate) return;                       // 今天这根已在缓存里
+          if (SUSP_OK[s.code]) return;                           // 本次已重拉过、确认就是停牌没数据
           var lc = kg.c[kg.n - 1] / 1000;
-          if (Math.abs(lc - s.prev) <= 0.011) return;           // 与昨收连续（含停牌复牌：昨收=停牌前收盘）
+          var priceOk = Math.abs(lc - s.prev) <= 0.011;          // 与昨收连续（停牌复牌：昨收=停牌前收盘）
+          var dateBehind = false;
+          if (calPrev && kg.bd < calPrev) {
+            // 长期停牌（最后一根已超 30 天）不必重拉，拉回来还是这些数据
+            dateBehind = (TDXData.dayNum(s.barDate) - TDXData.dayNum(kg.bd)) <= 30;
+          }
+          if (priceOk && !dateBehind) return;
           gapCodes.push(s.code);
         });
         if (gapCodes.length) {
+          var bdBefore = {};
+          gapCodes.forEach(function (c) { var k0 = K.get(c); bdBefore[c] = k0 ? k0.bd : ''; });
           stage('补拉缺口日线 ' + gapCodes.length + ' 只（上次刷新后漏了交易日）', 82);
           await TDXData.refetchKlines(gapCodes, function (d, t, f) {
             stage('补拉缺口日线 ' + d + '/' + t + (f ? '（失败 ' + f + '）' : ''), 82 + 3 * d / t);
           });
           K = S.K = await TDXData.loadAllKlines();
+          // 重拉后最后一根还是原来的日期 → 这段时间确实没交易（停牌），本次会话不再重复拉
+          gapCodes.forEach(function (c) { var k1 = K.get(c); if (k1 && k1.bd === bdBefore[c]) SUSP_OK[c] = 1; });
         }
 
         // 已有缓存：把当日行情写入缓存（盘中=过程数据，收盘后=最终数据），
@@ -1984,6 +2021,9 @@ body.busy #sync,body.busy #ct,body.busy #wipe{opacity:.5;pointer-events:none}
       busy(false);
     }
   }
+
+  /* 本次打开期间已确认「停牌、重拉也没有新K线」的票：缺口检测跳过它们，免得每次刷新都白拉一遍 */
+  var SUSP_OK = {};
 
   /* 选股结果渲染（选股页与「同步日线」的降级重算共用） */
   async function showPick(K, snap, latest, degraded) {
