@@ -1246,7 +1246,9 @@ body.busy #sync,body.busy #ct,body.busy #wipe{opacity:.5;pointer-events:none}
         // 失败的分片降并发再补一轮，避免个别分片被限流就整片丢掉
         return sleep(500).then(function () { return run(again, 3, null); });
       }).then(function () {
-        if (out.length >= 500) saveUniverse(out.map(function (s) { return s.code; }));
+        out.incomplete = fail.length;   // 补一轮后仍没取到的分片数（每片约 80 只）
+        // 有分片没取到时不要拿残缺名单覆盖本地增量代码池
+        if (out.length >= 500 && !out.incomplete) saveUniverse(out.map(function (s) { return s.code; }));
         return out;
       });
     });
@@ -1548,7 +1550,8 @@ body.busy #sync,body.busy #ct,body.busy #wipe{opacity:.5;pointer-events:none}
               var d = e.data;
               if (d.type === 'prog') { got += d.n; if (onTick) onTick(Math.min(got, total), total); return; }
               for (var q = 0; q < d.out.length; q++) ECACHE.set(d.out[q].code, d.out[q]);
-              got += d.out.length; done += d.out.length;
+              // 进度只按 prog 消息累加；done 里再累一次会把进度算成两倍，进度条提前到 100%
+              done += d.out.length;
               if (onTick) onTick(Math.min(got, total), total);
               res();
             };
@@ -1868,6 +1871,51 @@ body.busy #sync,body.busy #ct,body.busy #wipe{opacity:.5;pointer-events:none}
     paintFresh();
   }
 
+  /* ---------- 缺口修复（「刷新选股」与「同步日线」共用） ----------
+     上次刷新之后如果漏了交易日，本地序列里就缺了中间那几根，applyTodayBars 只会追加今天这一根，
+     量能均线/放量倍数/连板计数都会跟着算错。两道判定，任一命中就整段重拉该票日线：
+       ① 价格：快照昨收(s.prev) 与本地最后一根收盘对不上 → 中间必然漏了；
+       ② 日历：本地最后一根早于「上一交易日」→ 漏了（补①的盲区：漏掉的那天平盘或一字板，
+          昨收恰好等于本地最后一根收盘，光比价格会误判成连续）。
+     返回 { K: 最新日线, n: 重拉只数, failed: 失败只数 }。 */
+  var SUSP_OK = {};   // 本次打开期间已确认「停牌、重拉也没有新K线」的票，免得每次刷新都白拉一遍
+  async function repairGaps(K, snap, latest, p0, p1) {
+    var calPrev = '';
+    try {
+      var cal = await TDXData.fetchCalDates();
+      for (var ci = cal.length - 1; ci >= 0; ci--) { if (cal[ci] < latest) { calPrev = cal[ci]; break; } }
+    } catch (e) { calPrev = ''; }                            // 日历取不到就退回只比价格
+    var gapCodes = [];
+    snap.forEach(function (s) {
+      var kg = K.get(s.code); if (!kg || kg.n < 2) return;
+      if (kg.bd === s.barDate) return;                       // 今天这根已在缓存里
+      if (SUSP_OK[s.code]) return;
+      var lc = kg.c[kg.n - 1] / 1000;
+      var priceOk = Math.abs(lc - s.prev) <= 0.011;          // 与昨收连续（停牌复牌：昨收=停牌前收盘）
+      var dateBehind = false;
+      if (calPrev && kg.bd < calPrev) {
+        // 长期停牌（最后一根已超 30 天）不必重拉，拉回来还是这些数据
+        dateBehind = (TDXData.dayNum(s.barDate) - TDXData.dayNum(kg.bd)) <= 30;
+      }
+      if (priceOk && !dateBehind) return;
+      gapCodes.push(s.code);
+    });
+    if (!gapCodes.length) return { K: K, n: 0, failed: 0 };
+    var bdBefore = {};
+    gapCodes.forEach(function (c) { var k0 = K.get(c); bdBefore[c] = k0 ? k0.bd : ''; });
+    stage('补拉缺口日线 ' + gapCodes.length + ' 只（上次刷新后漏了交易日）', p0);
+    var rf = await TDXData.refetchKlines(gapCodes, function (d, t, f) {
+      stage('补拉缺口日线 ' + d + '/' + t + (f ? '（失败 ' + f + '）' : ''), p0 + (p1 - p0) * d / t);
+    });
+    var K2 = await TDXData.loadAllKlines();
+    // 重拉后最后一根还是原来的日期 → 这段时间确实没交易（停牌），本次会话不再重复拉；
+    // 有失败时不打这个标记，留给下次刷新重试
+    if (!(rf && rf.failed)) {
+      gapCodes.forEach(function (c) { var k1 = K2.get(c); if (k1 && k1.bd === bdBefore[c]) SUSP_OK[c] = 1; });
+    }
+    return { K: K2, n: gapCodes.length, failed: rf ? rf.failed : 0 };
+  }
+
   /* ---------- 选股 ---------- */
   async function ensureK() {
     if (S.K) return S.K;
@@ -1948,43 +1996,9 @@ body.busy #sync,body.busy #ct,body.busy #wipe{opacity:.5;pointer-events:none}
           if (dl2.failed) stage('新股票日线有 ' + dl2.failed + ' 只失败，下次刷新会重试', 82);
           K = S.K = await TDXData.loadAllKlines();
         }
-        // 缺口修复：上次刷新之后如果漏了交易日，本地序列里就缺了中间那几根，
-        // applyTodayBars 只会追加今天这一根，量能均线/放量倍数/连板计数都会跟着算错。
-        // 两道判定，任一命中就整段重拉该票日线：
-        //   ① 价格：快照昨收(s.prev) 与本地最后一根收盘对不上 → 中间必然漏了；
-        //   ② 日历：本地最后一根早于「上一交易日」→ 漏了（补①的盲区：漏掉的那天平盘或一字板，
-        //      昨收恰好等于本地最后一根收盘，光比价格会误判成连续）。
-        var calPrev = '';
-        try {
-          var cal = await TDXData.fetchCalDates();
-          for (var ci = cal.length - 1; ci >= 0; ci--) { if (cal[ci] < latest) { calPrev = cal[ci]; break; } }
-        } catch (e) { calPrev = ''; }                            // 日历取不到就退回只比价格
-        var gapCodes = [];
-        snap.forEach(function (s) {
-          var kg = K.get(s.code); if (!kg || kg.n < 2) return;
-          if (kg.bd === s.barDate) return;                       // 今天这根已在缓存里
-          if (SUSP_OK[s.code]) return;                           // 本次已重拉过、确认就是停牌没数据
-          var lc = kg.c[kg.n - 1] / 1000;
-          var priceOk = Math.abs(lc - s.prev) <= 0.011;          // 与昨收连续（停牌复牌：昨收=停牌前收盘）
-          var dateBehind = false;
-          if (calPrev && kg.bd < calPrev) {
-            // 长期停牌（最后一根已超 30 天）不必重拉，拉回来还是这些数据
-            dateBehind = (TDXData.dayNum(s.barDate) - TDXData.dayNum(kg.bd)) <= 30;
-          }
-          if (priceOk && !dateBehind) return;
-          gapCodes.push(s.code);
-        });
-        if (gapCodes.length) {
-          var bdBefore = {};
-          gapCodes.forEach(function (c) { var k0 = K.get(c); bdBefore[c] = k0 ? k0.bd : ''; });
-          stage('补拉缺口日线 ' + gapCodes.length + ' 只（上次刷新后漏了交易日）', 82);
-          await TDXData.refetchKlines(gapCodes, function (d, t, f) {
-            stage('补拉缺口日线 ' + d + '/' + t + (f ? '（失败 ' + f + '）' : ''), 82 + 3 * d / t);
-          });
-          K = S.K = await TDXData.loadAllKlines();
-          // 重拉后最后一根还是原来的日期 → 这段时间确实没交易（停牌），本次会话不再重复拉
-          gapCodes.forEach(function (c) { var k1 = K.get(c); if (k1 && k1.bd === bdBefore[c]) SUSP_OK[c] = 1; });
-        }
+        // 缺口修复见 repairGaps()：漏了交易日就整段重拉，不能只追加今天这一根
+        var gp = await repairGaps(K, snap, latest, 82, 84);
+        if (gp.n) K = S.K = gp.K;
 
         // 已有缓存：把当日行情写入缓存（盘中=过程数据，收盘后=最终数据），
         // 已有今日那根则覆盖为最新，缺失则追加；不再因「落后 N 天」而放弃更新。
@@ -2001,7 +2015,9 @@ body.busy #sync,body.busy #ct,body.busy #wipe{opacity:.5;pointer-events:none}
       // 降级模式没有当日行情：不覆盖「上次同步」时间与股票静态数据，
       // S.meta 保持 getMeta() 读到的旧值，面板上「上次同步」不会被认成刚同步过
       if (!degraded) {
-        var stk = {};
+        // 合并而不是覆盖：快照被限流少了几片时，别把没取到行情的票的名称/市值从库里抹掉
+        var stk = {}, oldStk = (S.meta && S.meta.stocks) || {};
+        for (var oc in oldStk) stk[oc] = oldStk[oc];
         snap.forEach(function (s) { stk[s.code] = [s.name, s.nmc, s.pe]; });
         var tstat = todayStat(K);
         S.meta = { lastDate: tstat.hit ? tstat.today : (tstat.any || latest), updatedAt: Date.now(), stocks: stk, count: snap.length };
@@ -2022,20 +2038,19 @@ body.busy #sync,body.busy #ct,body.busy #wipe{opacity:.5;pointer-events:none}
     }
   }
 
-  /* 本次打开期间已确认「停牌、重拉也没有新K线」的票：缺口检测跳过它们，免得每次刷新都白拉一遍 */
-  var SUSP_OK = {};
-
   /* 选股结果渲染（选股页与「同步日线」的降级重算共用） */
   async function showPick(K, snap, latest, degraded) {
     stage('计算六大策略', 86);
     var res = await compute(K, snap);
     var rows = res.rows, ts = fmtTs();
+    var inc = (snap && snap.incomplete) || 0;    // 行情分片没取全的片数（限流）
     S.rows = rows;
     S.rowsDate = latest;
     renderRows(rows, '数据 <b>' + esc(latest) + '</b> ｜ 命中 <b>' + rows.length + '</b> 只 ｜ ' + ts
       + (res.miss ? ' ｜ <i class="hintw">' + res.miss + ' 只无行情</i>' : '')
       + (res.short ? ' ｜ ' + res.short + ' 只上市不足' : '')
-      + (degraded ? ' ｜ <i class="hintw">降级：本地缓存，未含今日行情</i>' : ''));
+      + (degraded ? ' ｜ <i class="hintw">降级：本地缓存，未含今日行情</i>' : '')
+      + (inc ? ' ｜ <i class="hintw">有 ' + inc + ' 个行情分片没取到，可能漏算部分股票</i>' : ''));
     // 降级结果不写历史：免得把「上一交易日口径」冒充成今天的选股记录
     if (!degraded) {
       saveHist(latest, rows, ts);
@@ -2052,8 +2067,9 @@ body.busy #sync,body.busy #ct,body.busy #wipe{opacity:.5;pointer-events:none}
       : (res.miss
         ? '完成，命中 ' + rows.length + ' 只；另有 ' + res.miss + ' 只没取到行情（停牌或限流），未参与计算，点「同步日线」可补齐'
         : '完成，命中 ' + rows.length + ' 只')
-      + (res.short ? '；' + res.short + ' 只上市不满 130 根K线，不纳入计算' : ''),
-      100, (degraded || res.miss) ? 'err' : '');
+      + (res.short ? '；' + res.short + ' 只上市不满 130 根K线，不纳入计算' : '')
+      + (inc ? '；注意：有 ' + inc + ' 个行情分片没取到，可能漏算股票，稍后再刷新一次' : ''),
+      100, (degraded || res.miss || inc) ? 'err' : '');
     cpState();
   }
 
@@ -2095,8 +2111,8 @@ body.busy #sync,body.busy #ct,body.busy #wipe{opacity:.5;pointer-events:none}
   /* 盘中点「刷新选股」会把今日未收盘的K线写进缓存。回测把它当成持有期末价，
      最近几笔就会被半天数据带偏，所以盘中最后一根直接剔除，只用已收盘的K线。 */
   function partialLastBar(K) {
-    var t = TDXData.todayStr(), hit = 0, cnt = 0;
-    K.forEach(function (k) { if (cnt++ < 400 && k.bd === t) hit++; });
+    var t = TDXData.todayStr(), hit = 0;
+    K.forEach(function (k) { if (k.bd === t) hit++; });   // 扫全库：只抽前 400 只时，恰好都停牌会误判成已收盘
     if (!hit) return false;                       // 最后一根不是今天 → 那天已经收盘
     var d = new Date(), wd = d.getDay();
     if (wd === 0 || wd === 6) return false;       // 周末看到的只能是补写的历史数据
@@ -2511,6 +2527,8 @@ body.busy #sync,body.busy #ct,body.busy #wipe{opacity:.5;pointer-events:none}
     rows.sort(function (a, b) {
       var x = a[sk], y = b[sk];
       if (sk === 'name') return sd * String(x).localeCompare(String(y), 'zh');
+      // 日期是 'YYYY-MM-DD' 字符串，Number('2026-12-25') 是 NaN，比较器返回 NaN 等于没排序
+      if (sk === 'date') return sd * String(x || '').localeCompare(String(y || ''));
       var nx = (x === null || x === undefined || x === '') ? -1e9 : Number(x);
       var ny = (y === null || y === undefined || y === '') ? -1e9 : Number(y);
       if (nx === ny) return 0;
@@ -2672,7 +2690,7 @@ body.busy #sync,body.busy #ct,body.busy #wipe{opacity:.5;pointer-events:none}
     if (S.busy) return;
     busy(true);
     await waitBF();
-    var okDone = false;
+    var okDone = false, pickArgs = null;
     try {
       var K = await ensureK();
       stage('拉取全市场行情', 4);
@@ -2702,14 +2720,18 @@ body.busy #sync,body.busy #ct,body.busy #wipe{opacity:.5;pointer-events:none}
         stage('同步日线 ' + d + '/' + t + (f ? '（失败 ' + f + '）' : ''), 22 + 50 * d / t);
       });
       S.K = await TDXData.loadAllKlines();
-      stage('写入今日日线', 74);
+      var latest = TDXData.snapLatestDate(snap)
+        || await TDXData.fetchLatestDate().catch(function () { return TDXData.todayStr(); });
+      // 缺口修复：和「刷新选股」同一套判定。以前只有刷新选股会补缺口，
+      // 漏了交易日却点「同步日线」的话只会追加今天这一根，中间缺的日子永远留在库里。
+      stage('写入今日日线', 72);
+      var gp = await repairGaps(S.K, snap, latest, 72, 74);
+      if (gp.n) S.K = gp.K;
       var rr = await TDXData.applyTodayBars(snap, S.K);
 
       // 兜底校正：快照可能被限流漏掉一批股票（失败会被静默吞掉），凡最后一根
       // 既不是今日、也不是最近交易日的，逐只重拉日线接口补齐最后一根。
       // 收盘后日线接口自带当日最终K线，所以清空今日后点「同步日线」一定能补回。
-      var latest = TDXData.snapLatestDate(snap)
-        || await TDXData.fetchLatestDate().catch(function () { return TDXData.todayStr(); });
       var today = TDXData.todayStr(), lag = [];
       S.K.forEach(function (k, code) { if (k.bd !== today && k.bd !== latest) lag.push(code); });
       if (lag.length) {
@@ -2729,15 +2751,26 @@ body.busy #sync,body.busy #ct,body.busy #wipe{opacity:.5;pointer-events:none}
         + ' ｜ 今日K线 覆盖 ' + rr.updated + ' / 追加 ' + rr.added
         + (rr.fixed ? ' ｜ 修复重复 ' + rr.fixed : '')
         + ((rr.added || rr.updated || rr.fixed) ? '' : '（其余 ' + rr.noop + ' 只未变，已跳过写入）')
+        + (gp.n ? ' ｜ 补缺口 ' + gp.n + ' 只' + (gp.failed ? '（失败 ' + gp.failed + '）' : '') : '')
         + (lag.length ? ' ｜ 补拉 ' + lag.length + ' 只' + (rf && rf.failed ? '（失败 ' + rf.failed + '）' : '') : ''), 100);
       updateMeta();
       refreshPanel();
       okDone = true;
+      pickArgs = { K: S.K, snap: snap, latest: latest, msg: $('msg').textContent };
     } catch (e) {
       stage('同步失败：' + e.message, 100, 'err');
     } finally { busy(false); }
     // 数据变了，停在汇总页就直接重算，避免用户看到的是同步前的旧结果
     if (okDone && S.view === 'sum') { stage('数据已更新，重算汇总…', 50); await runSummary(); }
+    else if (okDone && pickArgs && S.view === 'pick') {
+      // 停在选股页：列表还是同步前算的（比如刚清空今日再同步）→ 用刚补好的日线重算一遍
+      busy(true);
+      try {
+        await showPick(pickArgs.K, pickArgs.snap, pickArgs.latest, false);
+        stage(pickArgs.msg + ' ｜ 已按最新日线重算选股', 100);
+      } catch (e) { console.warn('同步后重算选股失败', e); }
+      finally { busy(false); }
+    }
   }
 
   async function wipe() {
@@ -2822,7 +2855,7 @@ body.busy #sync,body.busy #ct,body.busy #wipe{opacity:.5;pointer-events:none}
     var now = new Date(), wd = now.getDay();
     if (wd === 0 || wd === 6) return;
     var wait = (14 * 60 + 50 - (now.getHours() * 60 + now.getMinutes())) * 60000 - now.getSeconds() * 1000;
-    if (wait < 0 || wait > 6 * 3600000) return;
+    if (wait < 0 || wait > 16 * 3600000) return;   // 以前限 6 小时，8:50 之前打开页面就排不上 14:50 这一次
     setTimeout(function () {
       if (!S.busy && S.view === 'pick' && document.visibilityState === 'visible') runPicker();
     }, wait);
@@ -3125,6 +3158,8 @@ body.busy #sync,body.busy #ct,body.busy #wipe{opacity:.5;pointer-events:none}
     }
     function shotOpen() {
       var rows = cpRows();
+      // 选股页开着策略筛选时按筛出来的那部分出图，和图里看到的对得上（汇总页不受影响）
+      if (S.view === 'pick' && S.filt) rows = rows.filter(function (r) { return (r.tags || []).indexOf(S.filt) >= 0; });
       if (!rows.length) return;
       var b = $('cp');
       var detail = S.cfmt === '3';
