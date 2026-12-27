@@ -328,11 +328,11 @@ padding:0 6px;font-size:12px;color:var(--ink);font-family:inherit;font-variant-n
   <section id="smartSec">
     <div class="smart" id="smartCard">
       <div class="sh"><span>智能决策 · 定投档</span><b id="smartTag">基于当前行情</b></div>
-      <div class="sg"><span class="spill" id="smartPlan">—</span><span class="srole" id="smartRole">计算中…</span><span class="sbtn" id="smartApply">采纳建议 ›</span></div>
+      <div class="sg"><span class="spill" id="smartPlan">—</span><span class="srole" id="smartRole">计算中…</span><span class="sbtn" id="smartApply">加载中…</span></div>
       <div class="dcahint" id="dcaHint">—</div>
       <details class="sfold" id="smartFold">
         <summary>研判理由<span class="sarw">▾</span></summary>
-        <div class="sdesc" id="smartDesc">综合 A股择时信号 与 纳指MA200 位置，自动建议当前该走哪一档。</div>
+        <div class="sdesc" id="smartDesc">按纳指回撤刹车自动执行「固定40% · 月度再平衡」定投档，已与沪深300轮动择时解耦。</div>
         <div class="sigrow" id="smartSig"></div>
         <div class="hedge" id="hedgeAdvice"><span id="hedgeTxt">避险模式：计算中…</span><span class="hsave" id="hedgeSave">采纳 ›</span></div>
         <div class="hedge" id="bullAdvice"><span id="bullTxt">牛市增强：计算中…</span><span class="hsave" id="bullSave">采纳 ›</span></div>
@@ -450,7 +450,7 @@ padding:0 6px;font-size:12px;color:var(--ink);font-family:inherit;font-variant-n
         <table class="cktb">
           <thead><tr><th class="l">波动档</th><th>冲高门槛</th><th>卖出比例</th><th>买回点</th><th>次数上限</th><th>有效期</th><th class="l">适用 / 回避</th></tr></thead>
           <tbody>
-            <tr><td class="l"><b>高波动</b><br><span style="color:var(--dim)">振幅≥2%</span></td><td>+3%</td><td>25% 底仓</td><td>卖价×0.97</td><td><b>1 轮</b></td><td>至下周四</td><td class="l">科创50/AI/通信/半导体</td></tr>
+            <tr><td class="l"><b>高波动</b><br><span style="color:var(--dim)">振幅≥2%</span></td><td>+3%</td><td>25% 底仓</td><td>卖价×0.97</td><td><b>1 轮</b></td><td>至下周四</td><td class="l">中韩半导体/科创50/AI/通信（回避半导体设备、卫星ETF）</td></tr>
             <tr><td class="l"><b>中波动</b><br><span style="color:var(--dim)">1.2–2%</span></td><td>+2%</td><td>15% 底仓</td><td>卖价×0.98</td><td><b>1 轮</b></td><td>至下周四</td><td class="l">仅回落率&gt;55%的品种</td></tr>
             <tr class="na"><td class="l"><b>低波动</b><br><span style="color:var(--dim)">&lt;1.2%</span></td><td colspan="5">不做T（振幅不够覆盖成本）</td><td class="l">国债/黄金/纳指/红利低波</td></tr>
           </tbody>
@@ -480,20 +480,20 @@ padding:0 6px;font-size:12px;color:var(--ink);font-family:inherit;font-variant-n
   <section>
     <h2>规则速查<small class="foldbtn" id="ruleTog">展开</small></h2>
     <div class="note">
-      <div>动量+指标双打分（默认60%/40%），1/波动加权，单只 15–30%（3 只时放到 40%）</div>
+      <div>动量+指标双打分（默认60%/40%），1/波动加权，单只 15–30%（只数≤3 时上限放到 40%）</div>
       <div class="hidden" id="ruleFull" style="margin-top:9px; padding-top:9px; border-top:1px dashed var(--line)">
       <b>综合分</b>：动量权重×动量排名 + 指标权重×指标排名（池内百分位，默认60%/40%，可在设置里调整）<br>
       <b>动量</b>：(0.3×近3月 + 0.2×近6月 + 0.5×近1月) ÷ 63日年化波动<br>
       <b>指标</b>：通达信主图分（趋势30+资金25+形态20+动量15+风险10，含上涨概率修正）<br>
       <b>否决</b>：价&lt;MA120 或 MA20&lt;MA60 剔除；跨境溢价超上限剔除（港股3%/海外ETF6%/海外LOF4%；涨停ETF不因涨幅被排除）<br>
       <b>选几只</b>：基础3只（可改4/5）；牛市增强 v3 在沪深300近180日≥10%时切纯动量，持股数维持基础只数；同层≤2只，两两126日相关&lt;0.9，跌出前8才卖<br>
-      <b>权重</b>：1/波动，单只15%–30%；只数≤3 时上限放到40%（否则1/3=33%会顶破30%，逆波动失效）；不满5只的钱进511130<br>
+      <b>权重</b>：1/波动，单只15%–30%；只数≤3 时上限放到40%（否则1/3=33%会顶破30%，逆波动失效）；未分配与降波减仓部分放国债或现金<br>
       <b>仓位</b>：目标波动20%（默认），仓位=20%÷近60日组合波动<br>
       <b>行情判断</b>：宽度(价&gt;MA120占比)&lt;15%→普跌，双周且重点是仓位；15–30%→结构性行情，单周；&gt;30%且等权在MA120上方、ER&gt;10%→趋势上行，双周；其余双周<br>
-      <b>策略模式</b>：设置里可切换。①趋势过滤（原策略，旧口径）：年化9.9%、回撤-37.4%、夏普0.53；②双动量持债+动态单双周(进取默认)：沪深300近180日为负→持债避险（避险持仓默认「智能切换」：518850黄金站上MA120→债+黄金各半，否则全仓511130；可在设置里改为纯债511130或固定债+黄金），为正→正常轮动，宽度15–30%单周、其余双周，2016-01~2026-12 年化 15.37%、回撤 -12.41%、夏普 1.23（v3 口径：腾讯前复权、60/40+20%波动、含避险与MA20风控、牛市≥10%切纯动量且维持3只，见收益回测页；v2 旧默认 13.88%/-11.30%/1.13、92/8+25% 旧口径 14.8%/-12.4%/1.17 仅作对照）；③三档择时：负且境外强→境外（近6月正、进前3），否则持债，保留作对照。择时窗口可在设置里调（180日），是风控不是预测<br>
+      <b>策略模式</b>：设置里可切换。①趋势过滤（原策略，旧口径）：年化9.9%、回撤-37.4%、夏普0.53；②双动量持债+动态单双周（v3 默认，三档）：沪深300近180日 <0 → 持债避险（默认「智能切换」：518850黄金站上MA120→债+黄金各半，否则全仓511130），0~10% → 60/40打分+基础只数，≥10% → 100%纯动量、维持基础只数；调仓频率按宽度15–30%单周、其余双周；2016-01~2026-12 年化 15.37%、回撤 -12.41%、夏普 1.23（腾讯前复权、20%目标波动、含MA20风控，见收益回测页；v2 旧默认 13.88%/-11.30%/1.13 仅作对照）；③三档择时：负且境外强→境外（近6月正、进前3），否则持债，保留作对照。择时窗口默认180日可在设置里调，是风控不是预测<br>
       <b>纳指定投</b>：默认开启「固定40% · 月度再平衡」档（已与沪深300解耦，不再用A股动量开关）：每月3000元基数，40%投纳指513100、60%走轮动，每月再平衡一次；行情走弱（纳指距250日高点回撤&gt;10%）时自动减半至20%（¥600），修复到10%以内回到40%。账户口径回测（初始10万+月投3000，2016-01~2026-12，v3）：IRR 18.20%、回撤-14.1%。另有进取档全定投 IRR 19.87%（回撤-28.0%）、稳健档全轮动 IRR 16.27%（回撤-11.9%）；平衡档各半只有旧口径数据（17.7%／-18.4%）。回撤按账户净值（含每月入金），与 TWR 口径不可直接比。仅给信号提示、不改动轮动买卖<br>
       <b>智能决策</b>：页首总控卡自动执行「固定40% · 月度再平衡」定投档：常态每月40%投纳指（¥1200）、60%走轮动；纳指距250日高点回撤&gt;10%时自动减半至20%（¥600）。已去掉沪深300前置开关（它对纳指无预测力：t=-0.57、置换检验p=0.15，属运气）；提升来自分散化而非择时。<br>
-      <b>例外</b>：6只主动ETF（158901/158907/158908/581000/581060/581090）上市不足，不参与打分，单列≤20%仓位持有<br>
+      <b>例外</b>：6只主动ETF（158901/158907/158908/581000/581060/581090）上市不足，不参与打分，也不在建议组合里分配仓位；仅保留名称映射，供实盘手工录入时显示<br>
       <b>实盘</b>：右上「编辑」可从建议组合一键重建/追加，也能手填份额与成本价；这里是实盘数据唯一入口，保存后自动同步到调仓档案「实际」和收益回测页，不用重复录入；区间收益优先用账户每日快照，快照不足时按当前份额回溯历史价<br>
       <b>调仓档案</b>：底部「档案」看最近半年推荐/实际/对照；调仓日自动留档推荐，「实际」页由实盘账户保存时自动写入，点编辑会回到实盘账户修改，按日期自动配对<br>
       <b>排行榜</b>：按综合分排序，右侧百分比是当日涨跌；点「达标标的」可看通过趋势/溢价过滤的具体品种，点名称跳行情<br>
@@ -518,28 +518,29 @@ padding:0 6px;font-size:12px;color:var(--ink);font-family:inherit;font-variant-n
 <div class="mask" id="mask"></div>
 <div class="drawer" id="drawer"><div class="dw">
   <div class="dh"><b>设置</b><span id="dwClose">×</span></div>
+  <div class="note" style="margin-bottom:12px;font-size:11px">除特别标注「旧口径」外，下列回测数字均按 <b>v3 同口径</b>（2016-01~2026-12，腾讯前复权，初始10万+月投3000，见 <a class="lk" href="backtest.html">收益回测</a> / <a class="lk" href="analysis.html">稳健性诊断</a>）计算；参数均为样本内对照，不代表未来。</div>
   <div class="fld"><label>总资金（元）</label><input id="cfgMoney" inputmode="numeric" step="1000" type="number">
     <div class="hint">只影响金额和份数展示</div></div>
   <div class="fldgrp">
     <div class="grp-t">持仓只数 / 牛市增强</div>
     <div class="fld"><label>基础持仓只数（熊市 / 增强关闭时生效）</label><select id="cfgTop">
-      <option selected value="3">3只（最集中，回撤最浅）</option>
-      <option value="4">4只（夏普最高）</option>
-      <option value="5">5只（更分散，换手更低）</option></select>
-      <div class="hint">旧口径回测（92/8+25%波动）2020年来：3只20.6%（回撤-15%）／4只20.2%（-22%）／5只16.7%</div></div>
-    <div class="fld" id="fldBullBoost"><label>牛市增强（沪深300近180日≥10%时切纯动量，不扩持股数）</label><select id="cfgBullBoost">
+      <option selected value="3">3只 · 15.37%／-12.41%／1.23</option>
+      <option value="4">4只 · 14.58%／-11.33%／1.19</option>
+      <option value="5">5只 · 14.16%／-12.20%／1.17</option></select>
+      <div class="hint">v3 同口径（年化／最大回撤／夏普）：3只最集中、收益与夏普最高；4只回撤略浅；5只更分散但换手更低的说法来自旧口径。数据见稳健性诊断页</div></div>
+    <div class="fld" id="fldBullBoost"><label>牛市增强（沪深300近 <b id="bullLbLabel">180</b> 日≥10%时切纯动量，维持基础只数）</label><select id="cfgBullBoost">
       <option selected value="1">开启（推荐）· ≥10%切100%纯动量、维持基础只数；0~10%用60/40</option>
       <option value="0">关闭 · 始终按上方基础只数与打分权重执行</option></select>
-      <div class="hint">v3 同口径回测（腾讯前复权，2016-01~2026-12，见稳健性诊断页）：v3 年化15.37%/回撤-12.41%/夏普1.23；旧 v2（≥0切4只）13.88%/-11.30%/1.13。v3 靠收窄触发阈值与维持3只集中度提升牛市弹性，代价是回撤略增约1.1pp；参数为样本内候选，尚未做样本外确认。</div></div>
+      <div class="hint">v3 同口径：开启 15.37%／-12.41%／1.23；关闭 14.40%／-15.54%／1.16；旧 v2（≥0切4只）13.88%／-11.30%／1.13。窗口跟随下方「大盘动量择时」设置；参数为样本内候选，未做动态可用池与样本外确认。</div></div>
     <div class="fld" id="fldMa20Risk"><label>大盘MA20风控（沪深300跌破MA20时仓位减半，站回恢复）</label><select id="cfgMa20Risk">
       <option selected value="1">开启（推荐）· 180日择时偏慢，MA20提前3~4周逃顶</option>
       <option value="0">关闭 · 完全按180日择时与目标波动定仓</option></select>
-      <div class="hint">旧口径回测（92/8+25%波动，未按新默认重算）：2026收益 1.6%→9.0%；长期回撤2016起 -11.9%→-8.6%、2020起 -13.0%→-6.2%、2023起 -10.5%→-5.1%，夏普/Calmar全面改善。代价：年化略降（2016起16.94%→16.12%），反弹初期可能踏空一小段；避险期不重复降仓。</div></div>
+      <div class="hint">v3 同口径：开启 15.37%／-12.41%／1.23；关闭 14.70%／-21.60%／1.02（跌破 MA20 减半显著压低回撤）。代价：反弹初期可能踏空一小段；避险期不重复降仓。</div></div>
   </div>
   <div class="fld"><label>智能决策 · 定投档</label><select id="cfgAutoPlan">
     <option value="1">开启（推荐）· 按行情自动建议档位</option>
     <option value="0">关闭 · 不显示决策卡</option></select>
-    <div class="hint">自动执行「固定40%+月度再平衡」定投档，纳指回撤&gt;10%时自动降到20%。账户口径回测（初始10万+月投3000，2016-01~2026-12）：IRR 18.20%、回撤-14.1%；旧口径（东财前复权、初始1万）为 17.6%/-12.7%，已停用。</div></div>
+    <div class="hint">自动执行「固定40%+月度再平衡」定投档，纳指回撤&gt;10%时自动降到20%（金额按回测口径月投3000基数显示：¥1200／¥600）。账户口径回测（初始10万+月投3000，2016-01~2026-12）：IRR 18.20%、回撤-14.1%；旧口径（东财前复权、初始1万）为 17.6%/-12.7%，已停用。</div></div>
   <div class="fld"><label>纳指定投方案</label><select id="cfgDcaPlan">
     <option value="smart40">固定40% · 月度再平衡（推荐｜IRR 18.20%／回撤-14.1%）</option>
     <option value="off">不启用（只看轮动）</option>
@@ -548,10 +549,10 @@ padding:0 6px;font-size:12px;color:var(--ink);font-family:inherit;font-variant-n
     <option value="con">稳健档 · 全轮动（IRR 16.27%／回撤-11.9%）</option></select>
     <div class="hint">固定40%（推荐）：每月40%(¥1200)投纳指、60%走轮动，月度再平衡；纳指距250日高点回撤&gt;10% → 自动减半至20%(¥600)，修复后回40%。已与沪深300开关解耦。月投3000基数：进取档上3000/下6000；平衡各半；稳健不定投。账户口径回测：初始10万+月投3000，2016-01~2026-12，v3（腾讯前复权）。</div></div>
   <div class="fld"><label>打分权重</label><select id="cfgMomW">
-    <option value="0.9">动量90% + 指标10%（高动量档）</option>
-    <option selected value="0.6">动量60% + 指标40%（默认：年化11.8%、回撤-27.2%、夏普0.89）</option>
-    <option value="0.92">动量92% + 指标8%（高动量档，回撤更深-34.4%）</option></select>
-    <div class="hint">综合分=动量权重×动量排名+(1-权重)×指标排名；默认60/40（2011-2026回测，口径：固定3只、每周调仓、不含避险与目标波动控仓：年化11.8%、最大回撤-27.2%、夏普0.89，优于92/8的9.1%/-34.4%/0.67）</div></div>
+    <option value="0.9">动量90% + 指标10% · 15.61%／-11.19%／1.23</option>
+    <option selected value="0.6">动量60% + 指标40%（默认）· 15.37%／-12.41%／1.23</option>
+    <option value="0.92">动量92% + 指标8% · 15.61%／-11.19%／1.23</option></select>
+    <div class="hint">综合分=动量权重×动量排名+(1-权重)×指标排名。v3 下强牛市(≥10%)统一切纯动量，故 90/10 与 92/8 结果一致；与默认 60/40 的差异只来自 0~10% 区间，属样本内噪声，不建议精细搜索。旧口径（2011-2026、固定3只周调、无避险控仓）60/40 为 11.8%／-27.2%／0.89、92/8 为 9.1%／-34.4%／0.67，仅作对照</div></div>
   <div class="fld"><label>策略模式</label><select id="cfgStrat">
     <option value="trend">趋势过滤（原策略 · 无择时）</option>
     <option selected value="dual_dyn">双动量持债 + 动态单/双周（默认）</option>
@@ -560,32 +561,32 @@ padding:0 6px;font-size:12px;color:var(--ink);font-family:inherit;font-variant-n
   <div class="fld" id="fldHedge"><label>避险持仓模式</label><select id="cfgHedge">
     <option value="bond">纯债511130（30年国债，2024-03起最大回撤-9.0%）</option>
     <option selected value="auto">智能切换（默认·黄金MA120上方→债+黄金，下方→纯债）</option>
-    <option value="goldfilt">固定债+黄金各半（旧口径收益高、回撤-10%）</option></select>
+    <option value="goldfilt">固定债+黄金各半（旧口径对照）</option></select>
     <div class="hint">旧口径回测（避险用511260十年国债，2017起最大回撤-4.95%）：避险期纯债+9.9%（回撤-1%）、债+黄金带过滤+38.6%（回撤-3%）；实盘默认511130为30年国债（2024-03起最大回撤-9.0%），上述数字未按511130重算。油气不是避险品，不提供。智能模式按518850的MA120自动切换</div></div>
   <div class="fld" id="fldTiming"><label>大盘动量择时</label>
-    <div class="sw"><span>沪深300 近 <b id="lbLabel">180</b> 日动量为负 → 触发避险</span><span class="mini" id="btnTiming">开</span></div>
-    <div class="hint">仅双动量/三档模式生效；趋势过滤模式不使用择时</div>
+    <div class="sw"><span>沪深300 近 <b id="lbLabel">180</b> 日动量为负 → 触发避险；≥10% → 牛市增强</span><span class="mini" id="btnTiming">开</span></div>
+    <div class="hint">仅双动量/三档模式生效；趋势过滤模式不使用择时与牛市增强</div>
     <select id="cfgLb" style="margin-top:8px; width:100%; border:1px solid var(--line); border-radius:8px; padding:7px 10px; font-size:12px; color:var(--ink); background:#fff">
-      <option value="244">244日（原口径·滞后但稳）</option>
-      <option selected value="180">180日（进取默认·2024转正）</option>
-      <option value="120">120日（更灵敏·波动大）</option></select>
-    <div class="hint">窗口越短反应越快、但假信号更多。180日：2024由-2.1%→+3.4%、全期年化11.4%→14.8%（旧口径：25%波动+92%动量）</div></div>
+      <option value="244">244日 · 16.33%／-12.41%／1.33</option>
+      <option selected value="180">180日（默认）· 15.37%／-12.41%／1.23</option>
+      <option value="120">120日 · 14.09%／-12.41%／1.11</option></select>
+    <div class="hint">v3 同口径；窗口同时决定避险与牛市增强的触发窗口，越短越灵敏、假信号越多</div></div>
   <div class="fld" id="fldFreq"><label>调仓节奏</label><select id="cfgFreq">
     <option value="2">双周五（默认，摩擦最小）</option>
     <option value="1">每周五（换手翻倍，成本敏感）</option>
     <option value="0.5">每月1日/16日（信号钝化）</option></select>
-    <div class="hint">旧口径回测（92/8+25%波动）2020年来：单周14.2%／双周12.9%；动态频率14.7%</div></div>
+    <div class="hint">旧口径回测（92/8+25%波动，2020年来，仅作对照）：单周14.2%／双周12.9%；动态频率14.7%。双动量模式以行情宽度自动决定频率，此处设置不生效</div></div>
   <div class="fld"><label>执行时点</label><select id="cfgExec">
     <option value="same">周五尾盘一次完成（旧口径回测 21.4%，无空仓）</option>
-    <option value="thu_fri">周四早盘卖 + 周五尾盘买（20.9%）</option>
-    <option value="wed_fri">周三早盘卖 + 周五尾盘买（18.0%）</option></select>
+    <option value="thu_fri">周四早盘卖 + 周五尾盘买（旧口径 20.9%）</option>
+    <option value="wed_fri">周三早盘卖 + 周五尾盘买（旧口径 18.0%）</option></select>
     <div class="hint">买卖隔得越远，空仓越久；A股收益主要在日内</div></div>
   <div class="fld"><label>目标波动</label><select id="cfgVol">
-    <option value="0.15">15%（保守，回撤更小）</option>
-    <option selected value="0.20">20%（默认：稳健，2011-2026年化12.2%、夏普0.96）</option>
-    <option value="0.25">25%（进取，原默认）</option>
-    <option value="0">不控制（满仓）</option></select>
-    <div class="hint">波动高于目标就按比例减仓，钱进国债</div></div>
+    <option value="0.15">15%（保守）· 14.34%／-10.24%／1.33</option>
+    <option selected value="0.20">20%（默认）· 15.37%／-12.41%／1.23</option>
+    <option value="0.25">25%（进取）· 16.15%／-13.00%／1.19</option>
+    <option value="0">不控制（满仓）· 16.65%／-14.00%／1.14</option></select>
+    <div class="hint">v3 同口径，年化／最大回撤／夏普；波动高于目标就按比例减仓，钱进国债</div></div>
   <div class="fld"><label>点基金名称跳到哪个行情</label><select id="cfgSite">
     <option value="qq">腾讯行情 gu.qq.com</option>
     <option value="em">东方财富 quote.eastmoney.com</option>
@@ -893,7 +894,7 @@ function defenseActive(mkt){if(!mkt||mkt.m244>=0||!timingOn())return false;retur
    同口径回测 2016-01~2026-12：v3 年化15.37%/回撤-12.41%/夏普1.23；v2(旧：≥0切4只) 13.88%/-11.30%/1.13。
    v3 参数为样本内候选，尚未做动态可用池与样本外确认。 */
 let BULL_BOOST_ACTIVE=false;
-function setBullBoost(mkt){ BULL_BOOST_ACTIVE=!!(CFG.bullBoost===true && mkt && typeof mkt.m244==='number' && mkt.m244>=0.10); }
+function setBullBoost(mkt){ BULL_BOOST_ACTIVE=!!(CFG.bullBoost===true && timingOn() && mkt && typeof mkt.m244==='number' && mkt.m244>=0.10); }
 // 大盘MA20风控：沪深300(510300)收盘价<=近20日均线时目标仓位减半，站回恢复。
 // 与回测C方案一致：数据不足或避险期不降仓；直接复用met里已算好的px/ma20。
 function hsBelowMa20(met){
@@ -1186,11 +1187,27 @@ let AUTO_PLAN=null; // 缓存当前推荐档位
 async function renderAutoPlan(){
   const box=$('smartCard');
   if(!box){return;}
-  if(CFG.autoPlan===false){box.style.display='none';return;}
   box.style.display='';
+  if(CFG.autoPlan===false){
+    const P=DCA_PLAN[CFG.dcaPlan||'off']||DCA_PLAN.off;
+    $('smartTag').textContent='手动档 · 智能已暂停';
+    $('smartPlan').textContent=P.name.replace(/（.*?）/g,'').split('·').pop().trim()||'手动';
+    $('smartRole').textContent='手动执行 · 智能接管已暂停';
+    $('dcaHint').innerHTML=`当前手动档：<b>${P.name}</b>${P.irr!=='—'?`（历史IRR ${P.irr}／回撤 ${P.dd}）`:''} · 不自动改定投金额`;
+    $('smartDesc').innerHTML='智能定投已暂停，页面仍展示实时行情与轮动建议；可在设置里重新开启，或点右侧一键恢复「固定40%」档。';
+    $('smartSig').innerHTML='';
+    $('smartApply').textContent='恢复智能 ›';
+    $('smartApply').className='sbtn';
+    const ha=$('hedgeAdvice'); if(ha) ha.style.display='none';
+    const bb=$('bullAdvice'); if(bb) bb.style.display='none';
+    return;
+  }
+  $('smartTag').textContent='基于当前行情';
+  const ha0=$('hedgeAdvice'); if(ha0) ha0.style.display='';
+  const bb0=$('bullAdvice'); if(bb0) bb0.style.display='';
   // 沪深300仅用于下方信号 chip 展示（轮动账户自己的股/债择时），不再参与纳指定投
   const hs=STATE&&STATE.mkt&&typeof STATE.mkt.m244==='number'?STATE.mkt.m244:null;
-  const hsNeg=hs!==null&&hs<0;
+  const hsTier=hs===null?'—':(hs<0?'避险':(hs>=0.10?'纯动量':'60/40'));
   const sig=await nasdaqDcaSignal();
   // 固定40%档：常态 40%；纳指距250日高点回撤>10% → 减半 20%（行情不好降仓）
   const rec='smart40';
@@ -1221,12 +1238,12 @@ async function renderAutoPlan(){
   const hsTxt=hs!=null?((hs*100).toFixed(1)+'%'):'—';
   const bbChip=BULL_BOOST_ACTIVE
     ? `<span class="chip">牛市增强 <b>生效 · ${CFG.topn||3}只/纯动量</b></span>`
-    : `<span class="chip">牛市增强 <b>${CFG.bullBoost?'待命(熊市)':'关闭'}</b></span>`;
+    : `<span class="chip">牛市增强 <b>${CFG.bullBoost===false?'已关闭':(!timingOn()?'择时已关':(hs!==null&&hs<0?'休眠·熊市避险':'待命·需涨≥10%'))}</b></span>`;
   const ma20Chip=CFG.ma20Risk===true
     ? `<span class="chip">MA20风控 <b>${hsBelowMa20(STATE&&STATE.met)?'生效·半仓':'待命'}</b></span>`
     : `<span class="chip">MA20风控 <b>关闭</b></span>`;
   $('smartSig').innerHTML=
-    `<span class="chip">沪深300近${CFG.lb||180}日 <b>${hsTxt}</b> · ${hsNeg?'避险':'正常'}</span>`+
+    `<span class="chip">沪深300近${CFG.lb||180}日 <b>${hsTxt}</b> · ${hsTier}</span>`+
     `<span class="chip">纳指距250日高 <b>${sig&&typeof sig.dd250==='number'?(sig.dd250*100).toFixed(1)+'%':'—'}</b></span>`+
     bbChip+
     ma20Chip+
@@ -1255,13 +1272,13 @@ async function renderAutoPlan(){
   const bb=$('bullAdvice');
   if(bb){
     const hsTxtB=hs!=null?((hs*100).toFixed(1)+'%'):'—';
-    const stateTxt=BULL_BOOST_ACTIVE?'生效中 · 纯动量+基础只数':(hs!==null&&hs<0?'休眠中 · 熊市持债避险':'待命 · 涨≥10%才切纯动量');
+    const stateTxt=BULL_BOOST_ACTIVE?'生效中 · 纯动量+基础只数':(CFG.bullBoost===false?'已关闭 · 开启后涨≥10%才切纯动量':(!timingOn()?'择时已关闭 · 增强不生效':(hs!==null&&hs<0?'休眠中 · 熊市持债避险':'待命 · 涨≥10%才切纯动量')));
     $('bullTxt').innerHTML=`牛市增强 ${hs!==null?`（沪深300近${CFG.lb||180}日 <b>${hsTxtB}</b>`:''}：<b>${stateTxt}</b> · 建议常开，系统自动适配牛熊`;
     const bsave=$('bullSave');
-    const applied=CFG.bullBoost===true;
-    bsave.textContent=applied?'✓ 已开启':('开启增强 ›');
+    const applied=CFG.bullBoost===true&&timingOn();
+    bsave.textContent=applied?'✓ 已开启':(!timingOn()?'开启择时+增强 ›':'开启增强 ›');
     bsave.className='hsave'+(applied?' done':'');
-    bsave.onclick=()=>{ if(!applied){ CFG.bullBoost=true; LS.set('fr_cfg',CFG); if($('cfgBullBoost'))$('cfgBullBoost').value='1'; replan(); renderAutoPlan(); } };
+    bsave.onclick=()=>{ if(!applied){ CFG.bullBoost=true; CFG.timing=true; LS.set('fr_cfg',CFG); if($('cfgBullBoost'))$('cfgBullBoost').value='1'; if($('btnTiming'))$('btnTiming').textContent='开'; replan(); renderAutoPlan(); } };
   }
 }
 const HEDGE_NAME={bond:'纯债',goldfilt:'债+黄金',auto:'智能'};
@@ -2070,7 +2087,7 @@ function renderTAdvice(){
   names.forEach(c=>{
     const a=TADVICE[c]; if(g!=='all'&&a[0]!==g) return;
     const [gr,N,pos,amp,fade,vb,sc]=a;
-    h+=`<tr><td class="l">${nl(c)}</td><td><span class="tag td-${ gr}">${gr}</span></td>`+
+    h+=`<tr><td class="l">${nl(c)}</td><td><span class="tag td-${gr}">${gr}</span></td>`+
        `<td>${sc!=null?sc.toFixed(1):'—'}</td>`+
        `<td>${vb}</td><td class="${amp>=2?'up':''}">${amp.toFixed(1)}</td><td>${fade.toFixed(0)}</td>`+
        `<td>${N!=null?N:'—'}</td><td>${pos||'—'}</td></tr>`;
@@ -2084,7 +2101,7 @@ function renderAll(){
   const money=CFG.money||100000;
   // 头部
   const last=cal[cal.length-1];
-  $('poolMeta').textContent='动量+指标双打分';
+  $('poolMeta').textContent=BULL_BOOST_ACTIVE?'纯动量（牛市增强）':'动量+指标双打分';
   $('rankMeta').textContent=POOL.length+'只 · 按综合分';
   $('meta').innerHTML=`数据 <b>${last}</b> · ${Object.keys(met).filter(c=>met[c]).length}/${POOL.length} 只 · `+
     marketPhase()+' · 回测口径 <a class="lk" href="backtest.html">v3 · 截至 2026-12-24 · 腾讯前复权</a> · <a class="lk" href="analysis.html">稳健性诊断</a>';
@@ -2168,7 +2185,7 @@ function renderAll(){
     return {c,ww,px,sh:lot(money*ww,px),amt:0};
   }).filter(Boolean);
   rows.forEach(r=>r.amt=r.sh*r.px);
-  $('comboMeta').textContent=`${rows.length}只 · 仓位${Math.round(k*100)}%`+(rows.length<sel.length?` · ⚠ ${sel.length-rows.length}只缺行情未列入`:'');
+  $('comboMeta').textContent=`${rows.length}只 · 仓位${Math.round(k*100)}%`+(BULL_BOOST_ACTIVE?' · 纯动量档':(def?' · 避险':' · 60/40打分'))+(rows.length<sel.length?` · ⚠ ${sel.length-rows.length}只缺行情未列入`:'');
   // 整手取整后若超额，从最大的一只往下减一手
   let allocated=rows.reduce((a,r)=>a+r.amt,0);
   let guard=0;
@@ -2310,7 +2327,7 @@ function renderHealth(sel,w,met,prevMap){
   const rank=STATE.rank;
   let h='';
   list.forEach(c=>{
-    const m=met[c]; if(!m){h+=row(c,NAME[c]?'池外品种 · 不参与打分，只看实盘盈亏':'数据缺失','',"flat");return;}
+    const m=met[c]; if(!m){h+=row(c,NAME[c]?'池外品种 · 不参与打分，只看实盘盈亏':'数据缺失');return;}
     const r=rank[c]||99;
     let st='正常',tag='';
     if(!m.trend){st='跌破均线';tag='warn';}
@@ -2323,7 +2340,7 @@ function renderHealth(sel,w,met,prevMap){
       <div class="r"><div class="wt ${cls(m.day)}">${m.day>0?'+':''}${(m.day*100).toFixed(2)}%</div><div class="amt">今日</div></div></div>`;
   });
   $('health').innerHTML=h;
-  function row(c,t,_,k){return `<div class="item"><div class="l"><div class="nm">${NAME[c]||c}</div><div class="sub">${t}</div></div></div>`}
+  function row(c,t){return `<div class="item"><div class="l"><div class="nm">${NAME[c]||c}</div><div class="sub">${t}</div></div></div>`}
 }
 
 /* 「达标标的」展开：与全池排名一致就直接跳排名，否则单独列出可点行情 */
@@ -2440,7 +2457,7 @@ function renderRegime(){
   let name,adv,why,dark=false;
   if(R.above<0.15){
     name='普跌 · 池内筛空'; adv='双周'; dark=true;
-    why=`只 <b>${pb}%</b> 站上 MA120，池子基本筛空，先等宽度回到 20% 以上`;
+    why=`只 <b>${pb}%</b> 站上 MA120，池子基本筛空，先等宽度回到 15% 以上`;
   }else if(R.above<0.30){
     name='结构性行情'; adv='单周';
     why=`宽度 <b>${pb}%</b>，少数品种在走趋势。这种环境单周月均多赚 <b>0.82pp</b>`;
@@ -2466,7 +2483,7 @@ function renderRegime(){
     bar('均线偏离',Math.abs(R.slope)/0.20,(R.slope>=0?'+':'')+ps+'%',R.slope<0)+
     bar('池内分化',R.disp/0.30,pd+'%',false)+
     bar('等权波动',R.vol/0.30,pw+'%',R.vol>0.24);
-  $('rgNote').innerHTML='历史：宽度 15–30% 时单周月均超额 +0.82pp（胜率 67%，24 个月）；>40% 时 -0.56pp（20 个月）。'+
+  $('rgNote').innerHTML='历史：宽度 15–30% 时单周月均超额 +0.82pp（胜率 67%，24 个月）；无干净趋势时 -0.56pp（20 个月）。'+
     '60 次安慰剂检验里该判别的年化只排 85 分位——它是环境描述，不是择时信号。阈值附近别来回改设置。';
   $('rgApply').style.display=(strat()==='dual_dyn'||ff===(adv==='单周'?1:2))?'none':'inline';
   // 策略 / 大盘动量择时状态
@@ -2484,9 +2501,10 @@ function renderRegime(){
       `沪深300 近${CFG.lb||180}日 <b>${(STATE.mkt.m244*100).toFixed(1)}%</b>（${STATE.mkt.date}${srcTag}）`;
     if(s==='dual_dyn'){
       const hedgeTxt=fmode==='bond_gold'?'<b> · 为负 → 50%债+50%黄金避险、暂停轮动</b>':'<b> · 为负 → 全仓 511130 持债、暂停轮动</b>';
+      const bullTxt=BULL_BOOST_ACTIVE?'<b> · ≥10% → 100%纯动量、维持基础只数</b>':' · 0~10% → 60/40打分（牛市增强未生效）';
       tm.innerHTML=head+(neg
         ?(on?hedgeTxt:'<b> · 为负，但择时已关闭，仍按轮动</b>')
-        :' · 为正 → 正常轮动')+` · 频率自动：${STATE.adv||adv}`;
+        :bullTxt)+` · 频率自动：${STATE.adv||adv}`;
     }else{
       tm.innerHTML=head+(!neg?' · 为正 → 正常轮动'
           :(!on?'<b> · 为负，但择时已关闭，仍按轮动</b>'
@@ -2817,7 +2835,7 @@ function updateStratUI(){
   $('btnTiming').textContent=timingOn()?'开':'关';
   const H={
     trend:'价>MA120、MA20>MA60、跨境溢价≤上限（港股3%/海外ETF6%/LOF4%）后按综合分轮动；不做大盘择时，频率手动。2020年来年化9.9%（旧口径，仅作对照）。',
-    dual_dyn:'沪深300近180日为负→持债避险（默认「智能切换」：518850黄金站上MA120→50%511130+50%518850，否则全仓511130）；为正→正常轮动。频率按宽度自动：15–30%单周、其余双周。2016-01~2026-12 年化 15.37%、回撤-12.41%、夏普 1.23（v3 口径，见收益回测页；v2 旧默认 13.88%/-11.30%、92/8+25% 旧口径 14.8%/-12.4%）。',
+    dual_dyn:'v3 三档：沪深300近180日 <0 → 持债避险（默认「智能切换」：518850黄金站上MA120→50%511130+50%518850，否则全仓511130）；0~10% → 60/40打分+基础只数；≥10% → 100%纯动量、维持基础只数。频率按宽度自动：15–30%单周、其余双周。2016-01~2026-12 年化 15.37%、回撤-12.41%、夏普 1.23（见收益回测页；v2 旧默认 13.88%/-11.30% 仅作对照）。',
     three:'沪深300为负时境外强则切境外、否则持债。2020年来年化11.2%（旧口径），保留作对照。'
   };
   $('stratHint').textContent=H[s]||H.trend;
@@ -2834,7 +2852,7 @@ function openDrawer(on){
     if($('cfgMa20Risk')) $('cfgMa20Risk').value=CFG.ma20Risk===false?'0':'1';
     $('cfgTop').value=String(CFG.topn||3);
     if($('cfgMomW')) $('cfgMomW').value=String(CFG.momW!=null?CFG.momW:0.6);
-    if($('cfgLb')){$('cfgLb').value=String(CFG.lb||180); $('lbLabel').textContent=String(CFG.lb||180);}
+    if($('cfgLb')){$('cfgLb').value=String(CFG.lb||180); $('lbLabel').textContent=String(CFG.lb||180); $('bullLbLabel').textContent=String(CFG.lb||180);}
     $('cfgExec').value=CFG.exec||'same';
     $('cfgVol').value=CFG.vol===0?'0':CFG.vol.toFixed(2);
     $('cfgSite').value=CFG.site||'qq';
@@ -2887,7 +2905,7 @@ $('rgMeta').onclick=()=>openDrawer(true);
     if(id==='cfgTop') CFG.topn=+$('cfgTop').value;
     if(id==='cfgMomW') CFG.momW=+$('cfgMomW').value;
     if(id==='cfgExec') CFG.exec=$('cfgExec').value;
-    if(id==='cfgLb'){CFG.lb=+$('cfgLb').value; $('lbLabel').textContent=String(CFG.lb);}
+    if(id==='cfgLb'){CFG.lb=+$('cfgLb').value; $('lbLabel').textContent=String(CFG.lb); $('bullLbLabel').textContent=String(CFG.lb);}
     if(id==='cfgDcaPlan'){CFG.dcaPlan=$('cfgDcaPlan').value; if(CFG.dcaPlan!=='smart40'&&CFG.autoPlan){CFG.autoPlan=false; if($('cfgAutoPlan'))$('cfgAutoPlan').value='0';} setMsg(CFG.dcaPlan==='smart40'?'已启用固定40%+月度再平衡档':'已切到手动档，智能接管暂停');}
     if(id==='cfgAutoPlan'){CFG.autoPlan=$('cfgAutoPlan').value==='1';}
     if(id==='cfgHedge'){CFG.hedgeMode=$('cfgHedge').value; goldTrendOk().then(()=>replan()); replan();}
@@ -2896,15 +2914,23 @@ $('rgMeta').onclick=()=>openDrawer(true);
     LS.set('fr_cfg',CFG); replan();
   });
 });
-// 固定40%档自动生效中；点击暂停智能、切回稳健手动档
+// 智能运行中→暂停并切稳健手动档；已暂停→一键恢复固定40%自动执行
 $('smartApply').onclick=()=>{
-  CFG.autoPlan=false;              // 暂停智能接管
-  CFG.dcaPlan='con';               // 切回稳健手动档
-  LS.set('fr_cfg',CFG);
-  if($('cfgAutoPlan')) $('cfgAutoPlan').value='0';
-  if($('cfgDcaPlan')) $('cfgDcaPlan').value='con';
-  renderDca(); renderAutoPlan();
-  setMsg('已暂停智能定投并切回「稳健·全轮动」手动档；可在设置里重新开启');
+  if(CFG.autoPlan===false){
+    CFG.autoPlan=true; CFG.dcaPlan='smart40';
+    if($('cfgAutoPlan')) $('cfgAutoPlan').value='1';
+    if($('cfgDcaPlan')) $('cfgDcaPlan').value='smart40';
+    LS.set('fr_cfg',CFG);
+    renderAutoPlan();
+    setMsg('已恢复「固定40% · 月度再平衡」智能定投');
+  }else{
+    CFG.autoPlan=false; CFG.dcaPlan='con';   // 切回稳健手动档
+    LS.set('fr_cfg',CFG);
+    if($('cfgAutoPlan')) $('cfgAutoPlan').value='0';
+    if($('cfgDcaPlan')) $('cfgDcaPlan').value='con';
+    renderDca(); renderAutoPlan();
+    setMsg('已暂停智能定投并切回「稳健·全轮动」手动档；点「恢复智能 ›」或设置里重新开启');
+  }
 };
 $('cfgPrem').addEventListener('change',()=>{
   const o={};
