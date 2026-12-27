@@ -76,7 +76,7 @@ ul{margin:6px 0 0 18px;font-size:12.5px;color:var(--dim);line-height:1.8}
 
 <section class="card" id="annual">
   <h2>一、分年度收益表 <span class="tag">TWR 日历年度</span></h2>
-  <div class="sub">轮动策略 v2 与三个对照的逐年收益（%）；「超额」= 轮动 − 沪深300，「年内回撤」为当年净值最大回撤。</div>
+  <div class="sub">轮动策略 v4 与三个对照的逐年收益（%）；「超额」= 轮动 − 沪深300，「年内回撤」为当年净值最大回撤。</div>
   <div class="lazy" data-key="annual"><div class="sk"></div></div>
   <div class="lazy" data-key="annualChart"></div>
 </section>
@@ -91,7 +91,7 @@ ul{margin:6px 0 0 18px;font-size:12.5px;color:var(--dim);line-height:1.8}
 
 <section class="card" id="sens">
   <h2>三、参数敏感性 <span class="tag">27 组网格 + 打分权重检验</span></h2>
-  <div class="sub">固定其余 v3 参数，只改「打分权重 momW × 目标波动 × 持股数」。高亮行为当前默认 v3（60/40 × 20% × 3只）。</div>
+  <div class="sub">固定其余 v4 参数，只改「打分权重 momW × 目标波动 × 持股数」。高亮行为当前默认 v4（60/40 × 20% × 3只 + 多头排列）。</div>
   <div class="lazy" data-key="sens"><div class="sk"></div></div>
   <div class="warn" id="sensWarn"></div>
   <div class="lazy" data-key="sensBull"></div>
@@ -107,7 +107,7 @@ ul{margin:6px 0 0 18px;font-size:12.5px;color:var(--dim);line-height:1.8}
 
 <section class="card" id="wf">
   <h2>五、Walk-forward 样本外检验 <span class="tag">训练2年 / 样本外2年</span></h2>
-  <div class="sub">每段只用此前 2 年数据在 36 组 v3 参数中按夏普择优，再在随后 2 年样本外运行；不接触未来数据。检验的是参数过拟合，不能消除标的池的幸存者偏差。</div>
+  <div class="sub">每段只用此前 2 年数据在 36 组 v4 参数中按夏普择优，再在随后 2 年样本外运行；不接触未来数据。检验的是参数过拟合，不能消除标的池的幸存者偏差。</div>
   <div class="lazy" data-key="wf"><div class="sk"></div></div>
 </section>
 
@@ -172,7 +172,7 @@ function drawCurve(){
   Object.keys(series).forEach(k=>{const d=c[k].map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1)).join(' ');
     g+='<path d="'+d+'" fill="none" stroke="'+series[k]+'" stroke-width="'+(k==='strat'?2.6:1.6)+'" stroke-linejoin="round"/>'});
   return svg(W,H,g,'轮动策略与三个基准的累计净值曲线（对数坐标）')+
-    '<div class="lg"><span><i style="background:#3C7A6A"></i>轮动 v2</span><span><i style="background:#A8A092"></i>沪深300</span>'+
+    '<div class="lg"><span><i style="background:#3C7A6A"></i>轮动 v4</span><span><i style="background:#A8A092"></i>沪深300</span>'+
     '<span><i style="background:#B0846A"></i>纳指ETF</span><span><i style="background:#5F9E8F"></i>经典60/40</span><span>对数坐标</span></div>';
 }
 function drawAnnual(){
@@ -189,7 +189,7 @@ function drawAnnual(){
       g+='<rect x="'+(cx+dx).toFixed(1)+'" y="'+yy.toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+hh.toFixed(1)+'" fill="'+col+'" rx="2"/>'});
     g+='<text x="'+cx.toFixed(1)+'" y="'+(H-12)+'" text-anchor="middle" font-size="11" fill="#88827A">'+o.year+'</text>'});
   return svg(W,H,g,'各年度轮动策略与沪深300收益对比柱状图')+
-    '<div class="lg"><span><i style="background:#3C7A6A"></i>轮动 v2</span><span><i style="background:#A8A092"></i>沪深300</span></div>';
+    '<div class="lg"><span><i style="background:#3C7A6A"></i>轮动 v4</span><span><i style="background:#A8A092"></i>沪深300</span></div>';
 }
 function drawRolling(){
   const rows=DATA.rolling.rows,W=1000,H=250,L=48,R=16,T=18,B=36,pw=W-L-R,ph=H-T-B;
@@ -206,13 +206,13 @@ function drawRolling(){
   rows.forEach((o,i)=>{if(i%Math.ceil(rows.length/8))return;
     g+='<text x="'+x(i).toFixed(1)+'" y="'+(H-12)+'" text-anchor="middle" font-size="11" fill="#88827A">'+o.start.slice(0,7)+'</text>'});
   return svg(W,H,g,'滚动3年累计收益走势（轮动、沪深300、经典60/40）')+
-    '<div class="lg"><span><i style="background:#3C7A6A"></i>轮动 v2</span><span><i style="background:#A8A092"></i>沪深300</span><span><i style="background:#5F9E8F"></i>经典60/40</span></div>';
+    '<div class="lg"><span><i style="background:#3C7A6A"></i>轮动 v4</span><span><i style="background:#A8A092"></i>沪深300</span><span><i style="background:#5F9E8F"></i>经典60/40</span></div>';
 }
 const RENDER={
   annual(el){
     const rows=DATA.annual.map(a=>[a.year,a.days,pct(a.strat.total),pct(a.hs300.total),pct(a.nasdaq.total),
       pct(a.b6040.total),pct(a.excess),'<span class="neg">'+(a.strat.mdd*100).toFixed(1)+'%</span>']);
-    lazyTable(el,['年份','交易日','轮动 v2','沪深300','纳指ETF','经典60/40','超额(vs300)','年内回撤'],rows,
+    lazyTable(el,['年份','交易日','轮动 v4','沪深300','纳指ETF','经典60/40','超额(vs300)','年内回撤'],rows,
       {aria:'分年度收益表',note:'2026 年截至 '+DATA.meta.end+'（非完整自然年）。年内回撤按当年日净值计算，与全期最大回撤口径不同。'});
   },
   annualChart(el){el.innerHTML=drawAnnual()},
@@ -241,7 +241,7 @@ const RENDER={
   sensBull(el){
     const rows=DATA.sensBull.map(x=>[x.bullTrigger==='m244>=0'?'沪深300近180日≥0':'沪深300近180日≥10%',
       x.bullTopn+'只',num(x.ann*100,2)+'%',num(x.mdd*100,1)+'%',num(x.sharpe),num(x.total*100,0)+'%']);
-    const h='<div class="note"><b>牛市增强触发阈值 × 持股数（其余 v3 参数不变，高亮为当前默认）</b></div>';
+    const h='<div class="note"><b>牛市增强触发阈值 × 持股数（其余 v4 参数不变，高亮为当前默认）</b></div>';
     const wrap=document.createElement('div');wrap.innerHTML=h;const t=document.createElement('div');wrap.appendChild(t);el.appendChild(wrap);
     lazyTable(t,['触发阈值','牛市持股数','年化','最大回撤','夏普','累计'],rows,
       {aria:'牛市增强阈值对照',hlIndexes:[DATA.sensBull.findIndex(x=>x.isBase)]});
@@ -257,8 +257,8 @@ const RENDER={
       num(f.trainAnn*100,1)+'%',num(f.trainSharpe),num(f.wfAnn*100,1)+'%',num(f.wfMdd*100,1)+'%',
       num(f.v2Ann*100,1)+'%',num(f.hs300Ann*100,1)+'%']);
     rows.push(['样本外合并','—','—','—','—',num(w.wf.ann*100,2)+'%',num(w.wf.mdd*100,1)+'%',num(w.v2.ann*100,2)+'%',num(w.hs300.ann*100,2)+'%']);
-    lazyTable(el,['训练段','样本外段','选出的参数','训练年化','训练夏普','WF年化','WF回撤','固定v3年化','沪深300年化'],rows,
-      {aria:'Walk-forward逐段结果',hlIndexes:[rows.length-1],note:'样本外合并：WF 夏普 '+num(w.wf.sharpe)+'，固定 v3 夏普 '+num(w.v2.sharpe)+'，沪深300 夏普 '+num(w.hs300.sharpe)+'。在 v3 参数族里再搜参反而低于固定 v3，提示不宜继续精细调参；同一标的池的幸存者偏差仍存在。'});
+    lazyTable(el,['训练段','样本外段','选出的参数','训练年化','训练夏普','WF年化','WF回撤','固定v4年化','沪深300年化'],rows,
+      {aria:'Walk-forward逐段结果',hlIndexes:[rows.length-1],note:'样本外合并：WF 夏普 '+num(w.wf.sharpe)+'，固定 v4 夏普 '+num(w.v2.sharpe)+'，沪深300 夏普 '+num(w.hs300.sharpe)+'。在 v4 参数族里再搜参反而低于固定 v4，提示不宜继续精细调参；同一标的池的幸存者偏差仍存在。'});
   },
   cost(el){
     const rows=DATA.costs.map(c=>[ '万'+(c.feeBp/10),c.spreadBp+' bp',num(c.ann*100,2)+'%',num(c.mdd*100,1)+'%',num(c.sharpe),
@@ -269,7 +269,7 @@ const RENDER={
 };
 function rollDist(el,o,title,aria,note){
   const cols=['口径 / 指标','均值','中位数','P10','P25','P75','P90','最小值','最大值','胜率'];
-  const names={strat:'轮动 v2',hs300:'沪深300',nasdaq:'纳指ETF',b6040:'经典60/40',excess:'超额(vs300)'};
+  const names={strat:'轮动 v4',hs300:'沪深300',nasdaq:'纳指ETF',b6040:'经典60/40',excess:'超额(vs300)'};
   const rows=['strat','hs300','nasdaq','b6040','excess'].map(k=>{const d=o[k];
     return [names[k],num(d.mean*100,1)+'%',num(d.median*100,1)+'%',num(d.p10*100,1)+'%',num(d.p25*100,1)+'%',
       num(d.p75*100,1)+'%',num(d.p90*100,1)+'%',num(d.min*100,1)+'%',num(d.max*100,1)+'%',num(d.winRate*100,0)+'%']});
@@ -280,16 +280,16 @@ function rollDist(el,o,title,aria,note){
 function renderStatic(){
   const A=DATA,b=A.bench.reduce((o,x)=>(o[x.key]=x,o),{}),costMax=A.costs[A.costs.length-1],wf=A.walkforward,v2=A.v2Compare;
   $('hero').innerHTML='<h2>关键结论 <span class="tag">基于 '+A.meta.start+' ~ '+A.meta.end+'</span></h2><ul>'+
-    '<li>全期：轮动 v3 年化 <b>'+num(b.strat.ann*100)+'%</b> / 回撤 <b>'+num(b.strat.mdd*100)+'%</b> / 夏普 <b>'+num(b.strat.sharpe)+'</b>；沪深300 '+num(b.hs300.ann*100)+'%，纳指ETF '+num(b.nasdaq.ann*100)+'%，经典60/40 '+num(b.b6040.ann*100)+'%。与纳指相关性仅 '+num(b.nasdaq.corrStrat,2)+'。</li>'+
-    '<li><b>v3 三档</b>：沪深300近180日 &lt;0 → 持债避险；0~10% → 60/40 打分 + 3只；≥10% → 纯动量 + 3只（不再扩到4只）。相对 v2（'+num(v2.ann*100)+'% / '+num(v2.mdd*100)+'% / 夏普 '+num(v2.sharpe)+'），年化 +'+num((b.strat.ann-v2.ann)*100)+'pp，回撤多 '+num((b.strat.mdd-v2.mdd)*100)+'pp。</li>'+
+    '<li>全期：轮动 v4 年化 <b>'+num(b.strat.ann*100)+'%</b> / 回撤 <b>'+num(b.strat.mdd*100)+'%</b> / 夏普 <b>'+num(b.strat.sharpe)+'</b>；沪深300 '+num(b.hs300.ann*100)+'%，纳指ETF '+num(b.nasdaq.ann*100)+'%，经典60/40 '+num(b.b6040.ann*100)+'%。与纳指相关性仅 '+num(b.nasdaq.corrStrat,2)+'。</li>'+
+    '<li><b>v4 三档 + 多头排列趋势过滤</b>：沪深300近180日 &lt;0 → 持债避险；0~10% → 60/40 打分 + 3只；≥10% → 纯动量 + 3只（不再扩到4只）；买入前置趋势过滤升级为 价&gt;MA120 且 MA20&gt;MA60&gt;MA120。相对 v3（'+num(v2.ann*100)+'% / '+num(v2.mdd*100)+'% / 夏普 '+num(v2.sharpe)+'），年化 +'+num((b.strat.ann-v2.ann)*100)+'pp，回撤多 '+num((b.strat.mdd-v2.mdd)*100)+'pp。</li>'+
     '<li>滚动 3 年账户 IRR 中位数 <b>'+num(A.rolling.irr.strat.median*100)+'%</b>，'+A.rolling.irr.count+' 个窗口全部为正且跑赢沪深300，但纳指中位数 '+num(A.rolling.irr.nasdaq.median*100)+'%。</li>'+
-    '<li>Walk-forward 样本外年化 <b>'+num(wf.wf.ann*100)+'%</b>（固定 v3 同段 '+num(wf.v2.ann*100)+'%，沪深300 '+num(wf.hs300.ann*100)+'%）；最差成本组合年化 '+num(costMax.ann*100)+'%，拖累 '+num(costMax.dragAnn*100,2)+'pp/年。</li>'+
+    '<li>Walk-forward 样本外年化 <b>'+num(wf.wf.ann*100)+'%</b>（固定 v4 同段 '+num(wf.v2.ann*100)+'%，沪深300 '+num(wf.hs300.ann*100)+'%）；最差成本组合年化 '+num(costMax.ann*100)+'%，拖累 '+num(costMax.dragAnn*100,2)+'pp/年。</li>'+
     '</ul><div style="margin-top:8px"><span class="badge">'+A.meta.v3Config+'</span>'+
     '<span class="badge">'+A.meta.v2Config+'</span>'+
-    '<span class="badge">单一来源：data/backtest.json v3</span><span class="badge">生成 '+A.meta.generated+'</span></div>';
-  $('sensWarn').innerHTML='<b>值得注意：</b>v3 下 momW 只在「沪深300近180日 0~10%」区间生效，≥10% 时仍强制切纯动量；而 27 组年化在 '+num(Math.min(...DATA.sens.map(x=>x.ann))*100)+'%–'+num(Math.max(...DATA.sens.map(x=>x.ann))*100)+'% 之间非单调波动，精细调这个权重更像拟合持仓路径噪声，不宜继续搜索。下方给出牛市触发阈值 0% vs 10% × 持股数 3 vs 4 的对照，高亮为 v3 默认。';
+    '<span class="badge">单一来源：data/backtest.json v4</span><span class="badge">生成 '+A.meta.generated+'</span></div>';
+  $('sensWarn').innerHTML='<b>值得注意：</b>v4 下 momW 只在「沪深300近180日 0~10%」区间生效，≥10% 时仍强制切纯动量；而 27 组年化在 '+num(Math.min(...DATA.sens.map(x=>x.ann))*100)+'%–'+num(Math.max(...DATA.sens.map(x=>x.ann))*100)+'% 之间非单调波动，精细调这个权重更像拟合持仓路径噪声，不宜继续搜索。下方给出牛市触发阈值 0% vs 10% × 持股数 3 vs 4 的对照，高亮为 v4 默认。';
   $('notesBody').innerHTML='<div class="note"><b>口径</b>：'+A.meta.annBasis+'<br><b>数据源</b>：'+A.meta.source+
-    '<br><b>策略 v3</b>：'+A.meta.v3Config+'<br><b>旧 v2 对照</b>：'+A.meta.v2Config+'</div><ul>'+A.meta.caveats.map(c=>'<li>'+c+'</li>').join('')+
+    '<br><b>策略 v4</b>：'+A.meta.v3Config+'<br><b>旧 v3 对照</b>：'+A.meta.v2Config+'</div><ul>'+A.meta.caveats.map(c=>'<li>'+c+'</li>').join('')+
     '</ul><div class="note" style="margin-top:10px">以上为规则化回测的稳健性检验，不是投资建议；历史表现不代表未来，按此操作盈亏自负。</div>';
 }
 function setupLazy(){
