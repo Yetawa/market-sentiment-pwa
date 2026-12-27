@@ -91,7 +91,7 @@ ul{margin:6px 0 0 18px;font-size:12.5px;color:var(--dim);line-height:1.8}
 
 <section class="card" id="sens">
   <h2>三、参数敏感性 <span class="tag">27 组网格 + 打分权重检验</span></h2>
-  <div class="sub">固定其余 v2 参数，只改「打分权重 momW × 目标波动 × 持股数」。高亮行为当前默认 v2（60/40 × 20% × 3只）。</div>
+  <div class="sub">固定其余 v3 参数，只改「打分权重 momW × 目标波动 × 持股数」。高亮行为当前默认 v3（60/40 × 20% × 3只）。</div>
   <div class="lazy" data-key="sens"><div class="sk"></div></div>
   <div class="warn" id="sensWarn"></div>
   <div class="lazy" data-key="sensBull"></div>
@@ -107,7 +107,7 @@ ul{margin:6px 0 0 18px;font-size:12.5px;color:var(--dim);line-height:1.8}
 
 <section class="card" id="wf">
   <h2>五、Walk-forward 样本外检验 <span class="tag">训练2年 / 样本外2年</span></h2>
-  <div class="sub">每段只用此前 2 年数据在 18 组参数中按夏普择优，再在随后 2 年样本外运行；不接触未来数据。检验的是参数过拟合，不能消除标的池的幸存者偏差。</div>
+  <div class="sub">每段只用此前 2 年数据在 36 组 v3 参数中按夏普择优，再在随后 2 年样本外运行；不接触未来数据。检验的是参数过拟合，不能消除标的池的幸存者偏差。</div>
   <div class="lazy" data-key="wf"><div class="sk"></div></div>
 </section>
 
@@ -239,12 +239,12 @@ const RENDER={
       {aria:'参数敏感性网格',hlIndexes:[DATA.sens.findIndex(x=>x.isBase)]});
   },
   sensBull(el){
-    const rows=DATA.sensBull.map(x=>[x.bullBoost?'开启（默认）':'关闭',x.momW.toFixed(2),
-      num(x.ann*100,2)+'%',num(x.mdd*100,1)+'%',num(x.sharpe),num(x.total*100,0)+'%']);
-    const h='<div class="note"><b>打分权重有效性（targetVol=20%，3只）</b></div>';
+    const rows=DATA.sensBull.map(x=>[x.bullTrigger==='m244>=0'?'沪深300近180日≥0':'沪深300近180日≥10%',
+      x.bullTopn+'只',num(x.ann*100,2)+'%',num(x.mdd*100,1)+'%',num(x.sharpe),num(x.total*100,0)+'%']);
+    const h='<div class="note"><b>牛市增强触发阈值 × 持股数（其余 v3 参数不变，高亮为当前默认）</b></div>';
     const wrap=document.createElement('div');wrap.innerHTML=h;const t=document.createElement('div');wrap.appendChild(t);el.appendChild(wrap);
-    lazyTable(t,['牛市增强','momW','年化','最大回撤','夏普','累计'],rows,
-      {aria:'打分权重有效性对照',hlIndexes:[DATA.sensBull.findIndex(x=>x.bullBoost&&x.momW===0.6)]});
+    lazyTable(t,['触发阈值','牛市持股数','年化','最大回撤','夏普','累计'],rows,
+      {aria:'牛市增强阈值对照',hlIndexes:[DATA.sensBull.findIndex(x=>x.isBase)]});
   },
   rollingTwr(el){rollDist(el,DATA.rolling.twr,'A. 滚动 3 年累计收益分布（'+DATA.rolling.twr.count+' 个窗口，TWR）','滚动3年收益分布')},
   rollingIrr(el){rollDist(el,DATA.rolling.irr,'B. 滚动 36 个月账户 IRR 分布（'+DATA.rolling.irr.count+' 个窗口，初始10万+月投3000）','滚动3年账户IRR分布',
@@ -257,8 +257,8 @@ const RENDER={
       num(f.trainAnn*100,1)+'%',num(f.trainSharpe),num(f.wfAnn*100,1)+'%',num(f.wfMdd*100,1)+'%',
       num(f.v2Ann*100,1)+'%',num(f.hs300Ann*100,1)+'%']);
     rows.push(['样本外合并','—','—','—','—',num(w.wf.ann*100,2)+'%',num(w.wf.mdd*100,1)+'%',num(w.v2.ann*100,2)+'%',num(w.hs300.ann*100,2)+'%']);
-    lazyTable(el,['训练段','样本外段','选出的参数','训练年化','训练夏普','WF年化','WF回撤','固定v2年化','沪深300年化'],rows,
-      {aria:'Walk-forward逐段结果',hlIndexes:[rows.length-1],note:'样本外合并：WF 夏普 '+num(w.wf.sharpe)+'，固定 v2 夏普 '+num(w.v2.sharpe)+'，沪深300 夏普 '+num(w.hs300.sharpe)+'。样本外略优于固定 v2 不代表未来可复现，且同一标的池的幸存者偏差仍存在。'});
+    lazyTable(el,['训练段','样本外段','选出的参数','训练年化','训练夏普','WF年化','WF回撤','固定v3年化','沪深300年化'],rows,
+      {aria:'Walk-forward逐段结果',hlIndexes:[rows.length-1],note:'样本外合并：WF 夏普 '+num(w.wf.sharpe)+'，固定 v3 夏普 '+num(w.v2.sharpe)+'，沪深300 夏普 '+num(w.hs300.sharpe)+'。在 v3 参数族里再搜参反而低于固定 v3，提示不宜继续精细调参；同一标的池的幸存者偏差仍存在。'});
   },
   cost(el){
     const rows=DATA.costs.map(c=>[ '万'+(c.feeBp/10),c.spreadBp+' bp',num(c.ann*100,2)+'%',num(c.mdd*100,1)+'%',num(c.sharpe),
@@ -278,17 +278,18 @@ function rollDist(el,o,title,aria,note){
   lazyTable(t,cols,rows,{aria,note,hlIndexes:[0]});
 }
 function renderStatic(){
-  const A=DATA,b=A.bench.reduce((o,x)=>(o[x.key]=x,o),{}),costMax=A.costs[A.costs.length-1],wf=A.walkforward;
+  const A=DATA,b=A.bench.reduce((o,x)=>(o[x.key]=x,o),{}),costMax=A.costs[A.costs.length-1],wf=A.walkforward,v2=A.v2Compare;
   $('hero').innerHTML='<h2>关键结论 <span class="tag">基于 '+A.meta.start+' ~ '+A.meta.end+'</span></h2><ul>'+
-    '<li>全期：轮动 v2 年化 <b>'+num(b.strat.ann*100)+'%</b> / 回撤 <b>'+num(b.strat.mdd*100)+'%</b> / 夏普 <b>'+num(b.strat.sharpe)+'</b>；沪深300 '+num(b.hs300.ann*100)+'%，纳指ETF '+num(b.nasdaq.ann*100)+'%，经典60/40 '+num(b.b6040.ann*100)+'%。与纳指相关性仅 '+num(b.nasdaq.corrStrat,2)+'。</li>'+
-    '<li><b>打分权重 60/40 在默认设置下实际不生效</b>：牛市增强打开时，牛市用纯动量、非牛市直接持债避险，momW 取 0.50/0.60/0.70 的结果完全相同。详见参数敏感性。</li>'+
+    '<li>全期：轮动 v3 年化 <b>'+num(b.strat.ann*100)+'%</b> / 回撤 <b>'+num(b.strat.mdd*100)+'%</b> / 夏普 <b>'+num(b.strat.sharpe)+'</b>；沪深300 '+num(b.hs300.ann*100)+'%，纳指ETF '+num(b.nasdaq.ann*100)+'%，经典60/40 '+num(b.b6040.ann*100)+'%。与纳指相关性仅 '+num(b.nasdaq.corrStrat,2)+'。</li>'+
+    '<li><b>v3 三档</b>：沪深300近180日 &lt;0 → 持债避险；0~10% → 60/40 打分 + 3只；≥10% → 纯动量 + 3只（不再扩到4只）。相对 v2（'+num(v2.ann*100)+'% / '+num(v2.mdd*100)+'% / 夏普 '+num(v2.sharpe)+'），年化 +'+num((b.strat.ann-v2.ann)*100)+'pp，回撤多 '+num((b.strat.mdd-v2.mdd)*100)+'pp。</li>'+
     '<li>滚动 3 年账户 IRR 中位数 <b>'+num(A.rolling.irr.strat.median*100)+'%</b>，'+A.rolling.irr.count+' 个窗口全部为正且跑赢沪深300，但纳指中位数 '+num(A.rolling.irr.nasdaq.median*100)+'%。</li>'+
-    '<li>Walk-forward 样本外年化 <b>'+num(wf.wf.ann*100)+'%</b>（固定 v2 同段 '+num(wf.v2.ann*100)+'%，沪深300 '+num(wf.hs300.ann*100)+'%）；最差成本组合年化 '+num(costMax.ann*100)+'%，拖累 '+num(costMax.dragAnn*100,2)+'pp/年。</li>'+
-    '</ul><div style="margin-top:8px"><span class="badge">'+A.meta.v2Config+'</span>'+
-    '<span class="badge">单一来源：backtest.html v2</span><span class="badge">生成 '+A.meta.generated+'</span></div>';
-  $('sensWarn').innerHTML='<b>值得注意：</b>在默认 <code>bullBoost=true</code> 下，momW（即「60/40 打分」）对结果<b>零影响</b>——因为 m244≥0 时 effMomW 被强制设为 1（纯动量），m244&lt;0 时直接进入持债避险，不再打分选基。因此上表 27 组里 momW 三档完全等价，真正起作用的是目标波动与持股数。下方给出关闭牛市增强后的对照，才能看出 50/50–70/30 的实际影响。';
+    '<li>Walk-forward 样本外年化 <b>'+num(wf.wf.ann*100)+'%</b>（固定 v3 同段 '+num(wf.v2.ann*100)+'%，沪深300 '+num(wf.hs300.ann*100)+'%）；最差成本组合年化 '+num(costMax.ann*100)+'%，拖累 '+num(costMax.dragAnn*100,2)+'pp/年。</li>'+
+    '</ul><div style="margin-top:8px"><span class="badge">'+A.meta.v3Config+'</span>'+
+    '<span class="badge">'+A.meta.v2Config+'</span>'+
+    '<span class="badge">单一来源：data/backtest.json v3</span><span class="badge">生成 '+A.meta.generated+'</span></div>';
+  $('sensWarn').innerHTML='<b>值得注意：</b>v3 下 momW 只在「沪深300近180日 0~10%」区间生效，≥10% 时仍强制切纯动量；而 27 组年化在 '+num(Math.min(...DATA.sens.map(x=>x.ann))*100)+'%–'+num(Math.max(...DATA.sens.map(x=>x.ann))*100)+'% 之间非单调波动，精细调这个权重更像拟合持仓路径噪声，不宜继续搜索。下方给出牛市触发阈值 0% vs 10% × 持股数 3 vs 4 的对照，高亮为 v3 默认。';
   $('notesBody').innerHTML='<div class="note"><b>口径</b>：'+A.meta.annBasis+'<br><b>数据源</b>：'+A.meta.source+
-    '<br><b>策略</b>：'+A.meta.v2Config+'</div><ul>'+A.meta.caveats.map(c=>'<li>'+c+'</li>').join('')+
+    '<br><b>策略 v3</b>：'+A.meta.v3Config+'<br><b>旧 v2 对照</b>：'+A.meta.v2Config+'</div><ul>'+A.meta.caveats.map(c=>'<li>'+c+'</li>').join('')+
     '</ul><div class="note" style="margin-top:10px">以上为规则化回测的稳健性检验，不是投资建议；历史表现不代表未来，按此操作盈亏自负。</div>';
 }
 function setupLazy(){
