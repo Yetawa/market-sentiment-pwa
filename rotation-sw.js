@@ -3,7 +3,7 @@
    - 页面导航：接管 rotation.html / backtest.html / analysis.html，网络优先 + 缓存兜底
    - 行情快照 data/rotation.json 与腾讯行情接口：缓存键去掉查询串，离线可复用
    - 行情快照由 Action 定时生成（交易日 15:10 收盘后 / 周五 14:40 盘中）；未启用或过期时页面自动退回直连实时行情 */
-const SHELL='rot-shell-v5', DATA='rot-data-v4';
+const SHELL='rot-shell-v5', DATA='rot-data-v5';
 const SHELL_FILES=['./rotation.html','./backtest.html','./analysis.html','./manifest.json','./icon-192.png'];
 
 self.addEventListener('install', e=>{
