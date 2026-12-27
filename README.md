@@ -1,2 +1,8 @@
 # market-sentiment-pwa
 A股市场情绪日报 工作台 (静态单页, 数据内联)
+
+## 基金轮动台 rotation.html
+
+- 行情快照 `data/rotation.json`：47 只标的 + `extras`（000300 沪深300指数、513100 纳指ETF）。手动生成：`python scripts/build_rotation_data.py`
+- 自动刷新：把 `scripts/rotation-data.workflow.yml` 安装为 `.github/workflows/rotation-data.yml`（交易日 15:10 收盘后 + 周五 14:40 盘中各跑一次，有变化才提交）
+- 页面优先用快照；快照缺失/过期时自动逐只直连实时行情。指数与纳指信号直连失败时，用快照 extras 兜底（最长 14 天），再不行用池内 510300 近似沪深300 动量

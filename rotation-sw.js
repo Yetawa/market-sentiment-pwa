@@ -2,7 +2,7 @@
    - 全部网络优先 + 缓存兜底：在线永远拿最新页面/数据，断网仍能看上次内容
    - 页面导航：仅接管 rotation.html，其他页面完全不缓存、不污染
    - 行情快照 data/rotation.json 与腾讯行情接口：缓存键去掉查询串，离线可复用
-   - 行情快照按需手动生成；没有半小时定时刷新，平时页面直连实时行情 */
+   - 行情快照由 Action 定时生成（交易日 15:10 收盘后 / 周五 14:40 盘中）；未启用或过期时页面自动退回直连实时行情 */
 const SHELL='rot-shell-v3', DATA='rot-data-v3';
 const SHELL_FILES=['./rotation.html','./manifest.json','./icon-192.png'];
 

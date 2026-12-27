@@ -1024,15 +1024,24 @@ async function marketMomentum(){
   const today=ymd(new Date()), ck='fr_idx_'+today+'_'+CFG.lb;
   const cache=LS.get(ck,null);
   if(sigFresh(cache)&&typeof cache.m244==='number') return cache;
-  try{
-    const a=await getKline('000300',1);
+  const lb=CFG.lb||180;
+  const fromBars=a=>{
     const c=a.map(x=>x[2]);
-    const lb=CFG.lb||180;
-    if(c.length<lb+1) return (cache&&typeof cache.m244==='number')?cache:null;
-    const m244=c[c.length-1]/c[c.length-1-lb]-1;
-    const out={m244:+m244.toFixed(4),date:a[a.length-1][0],close:c[c.length-1],ts:Date.now()};
-    LS.set(ck,out); return out;
-  }catch(e){ return (cache&&typeof cache.m244==='number')?cache:null; } // 拉不到就退回旧缓存，再不行不启用择时
+    if(c.length<lb+1) return null;
+    return {m244:+(c[c.length-1]/c[c.length-1-lb]-1).toFixed(4),date:a[a.length-1][0],close:c[c.length-1],ts:Date.now()};
+  };
+  try{
+    const out=fromBars(await getKline('000300',1));
+    if(out){ LS.set(ck,out); return out; }
+  }catch(e){}
+  // 直连失败（断网 / 接口限流）：用快照附带的沪深300指数兜底，口径与上面完全一致，
+  // 不能再静默「不启用择时」——那等于熊市里把双动量避险直接关掉。
+  const ex=STATIC_EXTRA&&STATIC_EXTRA['000300'];
+  if(ex&&ex.length){
+    const out=fromBars(ex);
+    if(out){ out.src='snapshot'; return out; }
+  }
+  return (cache&&typeof cache.m244==='number')?cache:null; // 再不行退回旧缓存
 }
 /* ===== 纳指定投信号（独立于轮动）：513100 MA200 择时 ===== */
 async function nasdaqDcaSignal(){
@@ -1040,17 +1049,26 @@ async function nasdaqDcaSignal(){
   const cache=LS.get(ck,null);
   let sig=cache;
   if(!sigFresh(sig)||typeof sig.ma200!=='number'||typeof sig.dd250!=='number'){
-    try{
-      const a=await getKline('513100',2);
+    const fromBars=a=>{
       const c=a.map(x=>x[2]);
       if(c.length<200) return null;
       const ma200=c.slice(-200).reduce((x,y)=>x+y,0)/200;
       const hi250=Math.max(...c.slice(-250));
-      sig={px:+c[c.length-1].toFixed(3),ma200:+ma200.toFixed(3),
-           above:c[c.length-1]>ma200,hi250:+hi250.toFixed(3),
-           dd250:+(c[c.length-1]/hi250-1).toFixed(4),date:a[a.length-1][0],ts:Date.now()};
-      LS.set(ck,sig);
-    }catch(e){ return (cache&&typeof cache.ma200==='number')?cache:null; }
+      return {px:+c[c.length-1].toFixed(3),ma200:+ma200.toFixed(3),
+              above:c[c.length-1]>ma200,hi250:+hi250.toFixed(3),
+              dd250:+(c[c.length-1]/hi250-1).toFixed(4),date:a[a.length-1][0],ts:Date.now()};
+    };
+    try{
+      const fresh=fromBars(await getKline('513100',2));
+      if(fresh){ LS.set(ck,fresh); return fresh; }
+    }catch(e){}
+    // 直连失败：用快照附带的 513100 兜底（同一口径：MA200 + 距250日高点回撤）
+    const ex=STATIC_EXTRA&&STATIC_EXTRA['513100'];
+    if(ex&&ex.length){
+      const s2=fromBars(ex);
+      if(s2){ s2.src='snapshot'; return s2; }
+    }
+    return (cache&&typeof cache.ma200==='number')?cache:null;
   }
   return sig;
 }
@@ -1059,15 +1077,23 @@ async function goldTrendOk(){
   const today=ymd(new Date()), ck='fr_gold_518850_'+today;
   const cache=LS.get(ck,null);
   if(sigFresh(cache)&&typeof cache.ma120==='number'){ GOLD_TREND=cache; return cache; }
-  try{
-    const a=await getKline('518850',2);
+  const fromBars=a=>{
+    if(!a||!a.length) return null;
     const c=a.map(x=>x[2]);
     if(c.length<120) return null;
     const ma120=c.slice(-120).reduce((x,y)=>x+y,0)/120;
-    const sig={px:+c[c.length-1].toFixed(3),ma120:+ma120.toFixed(3),
-               above:c[c.length-1]>ma120,date:a[a.length-1][0],ts:Date.now()};
-    LS.set(ck,sig); GOLD_TREND=sig; return sig;
-  }catch(e){ if(cache&&typeof cache.ma120==='number'){ GOLD_TREND=cache; return cache; } return null; }
+    return {px:+c[c.length-1].toFixed(3),ma120:+ma120.toFixed(3),
+            above:c[c.length-1]>ma120,date:a[a.length-1][0],ts:Date.now()};
+  };
+  try{
+    const sig=fromBars(await getKline('518850',2));
+    if(sig){ LS.set(ck,sig); GOLD_TREND=sig; return sig; }
+  }catch(e){}
+  // 直连失败：518850 本身就在标的池里，直接用已加载的日线算，不必再发请求
+  const sig=fromBars(barsOf('518850'));
+  if(sig){ sig.src='pool'; GOLD_TREND=sig; return sig; }
+  if(cache&&typeof cache.ma120==='number'){ GOLD_TREND=cache; return cache; }
+  return null;
 }
 // 当前实际避险组合：根据模式+黄金趋势决定（同步读缓存，异步由goldTrendOk刷新）
 function hedgeHolding(){
@@ -1244,12 +1270,16 @@ function inDefense(){ // 当前策略是否进入避险
 const KLINE_TTL=20*60*1000;
 function marketOpen(){ const d=new Date(),w=d.getDay(); if(w===0||w===6)return false; const t=d.getHours()*100+d.getMinutes(); return (t>=930&&t<1130)||(t>=1300&&t<1500); }
 function pruneKline(keep){ try{ Object.keys(localStorage).filter(k=>k.indexOf('fr_k_')===0&&k!==keep).forEach(k=>localStorage.removeItem(k)); }catch(e){} }
-/* ===== 行情快照 data/rotation.json（按需手动运行 scripts/build_rotation_data.py 生成，无自动定时任务）=====
+/* ===== 行情快照 data/rotation.json（GitHub Action 定时生成，工作流见 scripts/rotation-data.workflow.yml：交易日 15:10 收盘后 + 周五 14:40 盘中；
+   没装或没跑成时下面会自动退回逐只直连，extras 仍可兑底 14 天）=====
    命中条件：盘中 45 分钟内 / 非盘中 84 小时内；快照过期、缺失时自动退回下面的逐只直连实时行情。
    过期、404、字段不全 → 静默退回下面的逐只直连；手动刷新（force）也直接走直连。 */
 const STATIC_URL='./data/rotation.json';
 const STATIC_TTL_OPEN=45*60*1000, STATIC_TTL_IDLE=84*3600*1000;
 let STATIC_INFO=null; // 命中快照时记录 {ts,date,n}，供提示文案使用
+let STATIC_EXTRA={};  // 快照附带的池外日线：000300 沪深300指数、513100 纳指ETF（断网/限流时的兜底）
+const STATIC_EXTRA_MAX=14*24*3600*1000; // extras 过期后仍可兜底的最长时长（再旧就作废，免用过时数据算择时）
+let STATIC_OLD=null;  // 过期但仍可用的旧快照 {bars,ts,date}：快照过期 + 直连也失败时兑底，页面标明「已过期 N 天」
 let SRC_NOTE=''; // 本次数据来源，run() 结束时拼进底部提示
 async function loadStaticKline(){
   const ctl=new AbortController(), tm=setTimeout(()=>ctl.abort(),8000);
@@ -1263,7 +1293,12 @@ async function loadStaticKline(){
   const keys=Object.keys(j.bars);
   if(keys.length<POOL.length-2) throw new Error('incomplete '+keys.length);
   const age=Date.now()-j.ts;
-  if(age>(marketOpen()?STATIC_TTL_OPEN:STATIC_TTL_IDLE)) throw new Error('stale '+Math.round(age/60000)+'min');
+  // extras 先存下：即使主快照已过期（Action 没在跑），直连又失败时，几天前的指数/纳指日线也比「没有」强
+  if(age<=STATIC_EXTRA_MAX) STATIC_EXTRA=(j.extras&&typeof j.extras==='object')?j.extras:{};   // 旧快照没有 extras：留空对象，页面退回直连
+  if(age>(marketOpen()?STATIC_TTL_OPEN:STATIC_TTL_IDLE)){
+    if(age<=STATIC_EXTRA_MAX) STATIC_OLD={bars:j.bars,ts:j.ts,date:j.date||''};
+    throw new Error('stale '+Math.round(age/60000)+'min');
+  }
   STATIC_INFO={ts:j.ts,date:j.date||'',n:keys.length};
   return j.bars;
 }
@@ -1314,7 +1349,15 @@ async function loadAll(force=false){
     }
   }
   await Promise.all([worker(),worker(),worker(),worker(),worker()]);
-  if(Object.keys(out).length<10) throw new Error('行情源不可用，请稍后重试');
+  if(Object.keys(out).length<10){
+    // 快照过期、逐只直连也失败：宁可用几天前的旧快照（页面会标明过期天数），也别整页打不开
+    if(STATIC_OLD){
+      const d=Math.max(1,Math.round((Date.now()-STATIC_OLD.ts)/864e5));
+      SRC_NOTE='行情快照已过期 '+d+' 天（实时行情没取到，暂用旧快照）';
+      return STATIC_OLD.bars;
+    }
+    throw new Error('行情源不可用，请稍后重试');
+  }
   SRC_NOTE='实时直连';
   LS.set(ck,{ts:Date.now(),data:out});
   pruneKline(ck); // 只留今天这一份，避免每天 800KB 撑爆 5MB 配额
@@ -1721,7 +1764,9 @@ function renderPortfolio(){
   // 每日净值快照（有缺价时跳过，避免污染）
   if(!missing&&total>0){
     PF.hist=PF.hist||[];
-    const td=ymd(new Date()), lastH=PF.hist[PF.hist.length-1];
+    // 按「最后一个交易日」记点：原来用自然日，周末/节假日打开一次就多记一天同价，区间收益的分母会被带偏
+    const td=(STATE&&STATE.cal&&STATE.cal.length)?STATE.cal[STATE.cal.length-1]:ymd(new Date());
+    const lastH=PF.hist[PF.hist.length-1];
     if(lastH&&lastH.d===td) lastH.v=Math.round(total*100)/100;
     else PF.hist.push({d:td,v:Math.round(total*100)/100});
     if(PF.hist.length>600) PF.hist=PF.hist.slice(-600);
@@ -2045,6 +2090,7 @@ function renderAll(){
   const broken=holdingCodes().filter(c=>met[c]&&!met[c].trend);
   const same=(EXEC[CFG.exec||'same']||EXEC.same).s===(EXEC[CFG.exec||'same']||EXEC.same).b;
   const def=inDefense(), fmode=STATE.defMode;
+  const noHold=!(HOLD&&HOLD.items&&HOLD.items.length);   // 还没建过仓：文案不能再用「持有不动 / 本周换仓已完成」
   if(def&&strat()==='dual_dyn'){
     const hh=hedgeHolding();
     $('actTitle').textContent=fmode==='bond_gold'?'大盘转弱 · 债金避险':'大盘转弱 · 持债避险';
@@ -2061,6 +2107,13 @@ function renderAll(){
     $('actTitle').textContent='大盘转弱 · 持债避险';
     $('actTitle').className='big warn';
     $('actSub').innerHTML=`沪深300 近${CFG.lb||180}日 <b>${(STATE.mkt.m244*100).toFixed(1)}%</b> 为负，境外候选也不强，全仓 <b>511130</b>。<br>动量为正后自动恢复；下次评估 ${next.date}`;
+  }else if(noHold){
+    // 空仓新手：调仓日当天直接建仓；非调仓日告知下一个建仓日，也允许先按建议组合开始
+    $('actTitle').textContent=isRebal?'今日建仓':'还没建仓';
+    $('actTitle').className='big';
+    $('actSub').innerHTML=isRebal
+      ? `<b>14:50–14:55</b> 按「建议组合」的份数一次性买入（先看溢价、挂限价单）。下次调仓 ${next.date}`
+      : `下次调仓日 <b>${next.date}</b>（${next.tdays} 个交易日后）一次性建仓最省事；想现在开始，可按「建议组合」的份数，14:50–14:55 限价买入。`;
   }else if(plan.role==='sell'){
     $('actTitle').textContent='今日早盘：只卖不买';
     $('actTitle').className='big warn';
@@ -2100,7 +2153,6 @@ function renderAll(){
   STATE.passedSame=renderPassed(passed||[],met,sel);
   $('mVol').textContent=pct(pv,0);
   $('mPos').textContent=Math.round(k*100)+'%';
-  $('comboMeta').textContent=`${sel.length}只 · 仓位${Math.round(k*100)}%`;
   renderRegime();
 
   // 组合
@@ -2112,6 +2164,7 @@ function renderAll(){
     return {c,ww,px,sh:lot(money*ww,px),amt:0};
   }).filter(Boolean);
   rows.forEach(r=>r.amt=r.sh*r.px);
+  $('comboMeta').textContent=`${rows.length}只 · 仓位${Math.round(k*100)}%`+(rows.length<sel.length?` · ⚠ ${sel.length-rows.length}只缺行情未列入`:'');
   // 整手取整后若超额，从最大的一只往下减一手
   let allocated=rows.reduce((a,r)=>a+r.amt,0);
   let guard=0;
@@ -2136,7 +2189,7 @@ function renderAll(){
       <div class="r"><div class="wt">${(rest*100).toFixed(1)}%</div><div class="amt">¥${fmt(money*rest)}</div></div></div>`;
   }
   const gap=money-allocated-(k<0.999?money*(1-sel.reduce((a,c)=>a+w[c]*k,0)):0);
-  if(gap>money*0.01) h+=`<div class="item"><div class="l"><div class="nm">未分配<span class="dim"> 整手凑整</span></div>
+  if(rows.length&&gap>money*0.01) h+=`<div class="item"><div class="l"><div class="nm">未分配<span class="dim"> 整手凑整</span></div>
     <div class="sub">100份整数倍的余钱，可放场内货基</div></div>
     <div class="r"><div class="wt dim">—</div><div class="amt">¥${fmt(gap)}</div></div></div>`;
 
@@ -2146,7 +2199,9 @@ function renderAll(){
       <div class="sub">${ref} · 大盘动量转正后恢复</div></div>
       <div class="r"><div class="wt dim">0%</div><div class="amt">不执行</div></div></div>`;
   }
-  $('combo').innerHTML=h||'<div class="fold-tip">今日无标的同时满足趋势与溢价条件，建议全部转入511130</div>';
+  $('combo').innerHTML=h||(sel.length
+    ?`<div class="fold-tip">目标标的（${sel.map(c=>NAME[c]||c).join('、')}）今天没取到行情，算不出份数；点底部「刷新」重试。</div>`
+    :'<div class="fold-tip">今日无标的同时满足趋势与溢价条件，建议全部转入511130</div>');
 
   // 操作清单
   renderOrders(sel,w,k,money,prevMap,broken,plan);
@@ -2180,7 +2235,12 @@ function renderOrders(sel,w,k,money,prevMap,broken,plan){
   let rows2=[];
   if(!HOLD||!HOLD.items.length){
     $('actMeta').textContent='首次建仓';
-    sel.forEach(c=>{const sh=STATE.alloc[c]||0; rows2.push([c,'买入',sh,sh*met[c].px]);});
+    sel.forEach(c=>{ if(!met[c]) return; const sh=STATE.alloc[c]||0; rows2.push([c,'买入',sh,sh*met[c].px]); });
+    if(!rows2.length){
+      const nm=sel.map(c=>NAME[c]||c).join('、');
+      $('orders').innerHTML=`<div class="fold-tip">目标标的（${nm}）今天没取到行情，算不出要买多少份，先不下单；点底部「刷新」重试。</div>`;
+      return;
+    }
   }else if(!active){
     if(broken&&broken.length){
       $('actMeta').textContent='破位处理';
@@ -2242,7 +2302,7 @@ function renderOrders(sel,w,k,money,prevMap,broken,plan){
 
 function renderHealth(sel,w,met,prevMap){
   const list=holdingCodes();
-  if(!list.length){$('health').innerHTML='<div class="fold-tip">还没有持仓记录。点「记录调仓」或录入实盘后，这里跟踪每只的排名与趋势变化。</div>';return;}
+  if(!list.length){$('health').innerHTML='<div class="fold-tip">还没有持仓记录。点底部「实盘」从建议组合一键建仓，这里跟踪每只的排名与趋势变化。</div>';return;}
   const rank=STATE.rank;
   let h='';
   list.forEach(c=>{
@@ -2307,6 +2367,7 @@ function renderRank(met){
 
 function warn(){
   const {met,sel,w,k}=STATE; const ws=[];
+  const sm=sel.filter(c=>met[c]);   // 缺行情的票（避险券没取到等）不参与相关性/背离判断，避免抛错
   const hi=Object.keys(met).filter(c=>premOver(c))
     .sort((a,b)=>(PREM[b]-premCap(b))-(PREM[a]-premCap(a))).slice(0,3);
   if(hi.length){
@@ -2318,15 +2379,15 @@ function warn(){
     const how=liveN?`实时 ${covLive}/${covAll} · ${premAtTxt()} · ${srcs.join('/')}（其余 ${PREM_DATE} 快照）`:`内置 ${PREM_DATE} 快照（实时溢价未取到）`;
     ws.push(`<b>溢价超限</b>（上限：港股${PREM_CAP_HK}% / 海外ETF ${PREM_CAP_OV}% / 海外LOF ${PREM_CAP_LOF}% · ${how}）：${hi.map(c=>`${NAME[c]} ${PREM[c].toFixed(1)}%（${premTag(c)}上限${premCap(c)}%）`).join('、')} —— 已从候选剔除，别因为"动量分高"去接。`);
   }
-  if(sel.length&&sel.some(c=>CROSS(c)&&PREM[c]!=null&&PREM[c]>premCap(c)-1))
+  if(sm.length&&sm.some(c=>CROSS(c)&&PREM[c]!=null&&PREM[c]>premCap(c)-1))
     ws.push(`持仓中的跨境品种溢价接近上限（港股${PREM_CAP_HK}% / 海外ETF ${PREM_CAP_OV}% / 海外LOF ${PREM_CAP_LOF}%），加仓前务必核对实时溢价。`);
   const pairs=[];
-  for(let i=0;i<sel.length;i++)for(let j=i+1;j<sel.length;j++){
-    const cv=corr(met[sel[i]].rets,met[sel[j]].rets);
-    if(cv>0.75) pairs.push(`${NAME[sel[i]]}/${NAME[sel[j]]} ${cv.toFixed(2)}`);
+  for(let i=0;i<sm.length;i++)for(let j=i+1;j<sm.length;j++){
+    const cv=corr(met[sm[i]].rets,met[sm[j]].rets);
+    if(cv>0.75) pairs.push(`${NAME[sm[i]]}/${NAME[sm[j]]} ${cv.toFixed(2)}`);
   }
   if(pairs.length) ws.push(`<b>相关性偏高</b>：${pairs.join('、')} —— 名义上分散，实际是同一份风险，回撤会叠加。`);
-  const div=sel.filter(c=>met[c].momR&&met[c].tdxR&&met[c].momR<=8&&met[c].tdxR>20);
+  const div=sm.filter(c=>met[c].momR&&met[c].tdxR&&met[c].momR<=8&&met[c].tdxR>20);
   if(div.length) ws.push(`<b>两套打分背离</b>：${div.map(c=>NAME[c]).join('、')} 动量排名靠前、指标分靠后 —— 趋势还在但当日转弱，先持有别加仓。`);
   const box=$('warnBox');
   if(ws.length){box.style.display='block';box.innerHTML=ws.join('<br><br>');}
@@ -2414,8 +2475,9 @@ function renderRegime(){
   }else{
     const neg=STATE.mkt.m244<0, on=timingOn(), fmode=STATE.defMode;
     tm.className='tmline'+(neg?' dn':'');
+    const srcTag=STATE.mkt.proxy?' · 用510300ETF近似':(STATE.mkt.src==='snapshot'?' · 取自行情快照':'');
     const head=`<span class="tmsw">择时 ${on?'开':'关'}</span>`+
-      `沪深300 近${CFG.lb||180}日 <b>${(STATE.mkt.m244*100).toFixed(1)}%</b>（${STATE.mkt.date}）`;
+      `沪深300 近${CFG.lb||180}日 <b>${(STATE.mkt.m244*100).toFixed(1)}%</b>（${STATE.mkt.date}${srcTag}）`;
     if(s==='dual_dyn'){
       const hedgeTxt=fmode==='bond_gold'?'<b> · 为负 → 50%债+50%黄金避险、暂停轮动</b>':'<b> · 为负 → 全仓 511130 持债、暂停轮动</b>';
       tm.innerHTML=head+(neg
@@ -2434,7 +2496,7 @@ const descRec=(a,b)=>a.date===b.date?(b.ts||0)-(a.ts||0):(a.date<b.date?1:-1);
 function buildRec(date,src,baseItems){
   const {sel,w,k,met}=STATE;
   const prev=Array.isArray(baseItems)?baseItems:((HOLD&&HOLD.items)?HOLD.items:[]);
-  const items=sel.map(c=>({code:c,weight:+(w[c]*k).toFixed(4),
+  const items=sel.filter(c=>met[c]).map(c=>({code:c,weight:+(w[c]*k).toFixed(4),
     price:+met[c].px.toFixed(3),shares:lot(CFG.money*w[c]*k,met[c].px)}));
   const px={}; items.forEach(x=>px[x.code]=x.price);
   prev.forEach(x=>{if(x.price&&px[x.code]==null) px[x.code]=x.price;});
@@ -2690,7 +2752,11 @@ async function run(force=false){
     });
     if(Object.keys(met).length<20) throw new Error('有效数据不足');
     const missN=POOL.filter(([c])=>!data[c]).length;   // 个别标的没取到行情时，别静默按剩下的算
-    const mkt=mkt0===undefined?await marketMomentum():mkt0;
+    let mkt=mkt0===undefined?await marketMomentum():mkt0;
+    if(!mkt&&data['510300']){   // 指数接口和快照 extras 都没有：用池内沪深300ETF 日线近似，别把择时直接关掉
+      const b=data['510300'], lb=CFG.lb||180;
+      if(b.length>=lb+1){ const m=b[b.length-1][2]/b[b.length-1-lb][2]-1; mkt={m244:+m.toFixed(4),date:b[b.length-1][0],close:b[b.length-1][2],ts:Date.now(),proxy:true}; }
+    }
     setBullBoost(mkt); // 牛市增强：动量为正→4只+纯动量
     const {sel,rank,passed,passedCount}=pick(met);
     const rawSel=sel.slice(), rawW=weights(sel,met);

@@ -1,0 +1,51 @@
+# ⚠ 这个文件是「待安装」的工作流模板，放在 scripts/ 下只是为了让提交能推上去：
+#   当前用于推送的 GitHub token 只有 repo 权限、没有 workflow 权限，改不了 .github/workflows/ 下的文件。
+# 安装方法（二选一，约 1 分钟）：
+#   A. 网页端：GitHub 仓库 → Add file → Create new file → 文件名填 .github/workflows/rotation-data.yml → 把本文件全文粘贴进去 → Commit changes
+#      （仓库里现在那份是 2 字节的空文件，直接覆盖即可）
+#   B. 换一个有 workflow 权限的 token（Settings → Developer settings → Tokens，勾选 workflow），之后可以自动维护。
+# 装好后：Actions 页能看到 rotation-data，点 Run workflow 可立即验证一次；成功后 data/rotation.json 会带上
+#   47 只标的 + extras（000300 沪深300指数、513100 纳指ETF），页面断网也能算择时与定投信号。
+name: rotation-data
+
+# 把 47 只标的 + 2 个池外辅助代码（000300 沪深300指数、513100 纳指ETF）的 320 根前复权日线
+# 打包进 data/rotation.json，前端 1 个请求即可渲染，离线时也能算择时与定投信号。
+# cron 为 UTC：06:40=北京 14:40（周五收盘前，供 14:50 决策）；07:10=北京 15:10（周一至周五收盘后，锁定收盘价）。
+on:
+  schedule:
+    - cron: '40 6 * * 5'
+    - cron: '10 7 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rotation-data
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 抓取行情并生成快照
+        run: python scripts/build_rotation_data.py
+
+      - name: 有变化才提交
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/rotation.json
+          if git diff --cached --quiet; then
+            echo "快照无变化，跳过提交"
+          else
+            git commit -m "data: rotation snapshot $(date -u +%Y-%m-%dT%H:%MZ)"
+            git push
+          fi
