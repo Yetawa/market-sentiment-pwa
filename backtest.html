@@ -73,7 +73,9 @@ textarea{width:100%;min-height:88px;border:1px solid var(--line);border-radius:7
 .tr-tag.bull{background:#FBF2E0;color:#9A6B20}
 .tr-meta{font-size:10.5px;color:var(--dim);margin-left:auto;font-variant-numeric:tabular-nums}
 .tr-scroll{overflow-x:auto}
-table.trtb{width:100%;border-collapse:collapse;font-size:11px;min-width:580px}
+table.trtb{width:100%;border-collapse:collapse;font-size:11px;min-width:780px}
+.fsstats{grid-template-columns:repeat(6,1fr)}
+@media(max-width:700px){.fsstats{grid-template-columns:repeat(2,1fr)}}
 table.trtb th,table.trtb td{border-top:1px solid var(--line);padding:6px 8px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 table.trtb th{color:var(--dim);font-weight:500;background:#fff}
 table.trtb td.l,table.trtb th.l{text-align:left}
@@ -144,8 +146,23 @@ table.trtb .sell{color:var(--green);font-weight:600}
     <button class="btn" id="trExpand">展开全部</button>
     <button class="btn" id="trCsv">导出 CSV</button>
   </div>
+  <div id="fundSum" style="border-top:1px dashed var(--line);margin:4px 0 14px;padding-top:12px">
+    <div class="trhd"><h2 style="font-size:14px">按基金汇总交易收益率 <span class="hint" style="font-weight:400">· 选标的与区间，统计各笔卖出的价格收益</span></h2>
+      <span class="hint" id="fsMeta"></span></div>
+    <div class="trctrl">
+      <select id="fsCode" style="min-width:210px"></select>
+      <button class="btn on" data-fw="200">近200交易日</button>
+      <button class="btn" data-fw="488">近2年</button>
+      <button class="btn" data-fw="all">全部</button>
+      <select id="fsFrom"><option value="all">起始：全部</option></select>
+      <select id="fsTo"><option value="all">截止：至今</option></select>
+      <button class="btn" id="fsCsv">导出汇总 CSV</button>
+    </div>
+    <div class="stats fsstats" id="fsStats"></div>
+    <div id="fsList" style="margin-top:10px"></div>
+  </div>
   <div id="tradesBox"><div class="tr-empty">正在读取理论交易明细…</div></div>
-  <p class="note" style="margin-top:10px;line-height:1.75"><b>口径</b>：按 v3 规则在周五收盘算信号、按当日收盘成交，初始10万、连续权重、双边万1每笔最低0.2元；「理论份额」按前复权收盘价折算并取整到100份，仅供核对，<b>不是实盘下单清单</b>。未计买卖价差、冲击成本、QDII 溢价与限购；账户净值为不含定投现金流的 TWR 口径。与下方「实盘账户自动同步」无关。</p>
+  <p class="note" style="margin-top:10px;line-height:1.75"><b>口径</b>：按 v3 规则在周五收盘算信号、按当日收盘成交，初始10万、连续权重、双边万1每笔最低0.2元；「理论份额」按前复权收盘价折算并取整到100份，仅供核对，<b>不是实盘下单清单</b>。未计买卖价差、冲击成本、QDII 溢价与限购；账户净值为不含定投现金流的 TWR 口径。<b>「该笔收益率」</b>＝卖出前复权价 ÷ 移动加权平均买入价 − 1（每次买入按金额加权更新平均买入价，未扣费用，个别上市前/退市过渡期无有效价格记「—」），是价格口径的买卖配对统计，不等同于账户 TWR 收益率。「建仓日 / 均价」中的建仓日为该标的本轮首次买入日，清仓后重新建仓会重置。下方「按基金汇总交易收益率」即按同一批卖出配对统计，估算盈亏未扣佣金、价差与 QDII 溢价。与「实盘账户自动同步」无关。</p>
 </div>
 
 <div class="card">
@@ -590,14 +607,17 @@ function _selChange(){QSTART=null;draw()}
 $('sy').onchange=_selChange;$('sm').onchange=_selChange;$('ey').onchange=_selChange;
 
 /* ---------- 理论交易明细 ---------- */
-let TRADES=null, TR_WIN=200, TR_YEAR='all', TR_ONLY=true;
+let TRADES=null, TR_PAIRS=[], TR_WIN=200, TR_YEAR='all', TR_ONLY=true;
+let FS_CODE='', FS_WIN=200, FS_FROM='all', FS_TO='all', FS_LIST=[];
+function trPct(v){return v==null?'—':((v>0?'+':'')+(v*100).toFixed(2)+'%')}
 function trEsc(s){return String(s==null?'':s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
 function trNum(v,d=2){return (+v).toLocaleString('zh-CN',{minimumFractionDigits:d,maximumFractionDigits:d})}
 async function initTrades(){
   try{
     const r=await fetch('./data/trades.json',{cache:'no-cache'});
     if(!r.ok) throw new Error('HTTP '+r.status);
-    TRADES=(await r.json()).trades;
+    const j=await r.json(); TRADES=j.trades; TR_PAIRS=j.pairs||[];
+    initFundSum();
     const ys=[...new Set(TRADES.map(t=>t.d.slice(0,4)))];
     $('trYear').innerHTML='<option value="all">全部年份</option>'+ys.map(y=>'<option value="'+y+'">'+y+'年</option>').join('');
     document.querySelectorAll('[data-tw]').forEach(b=>b.onclick=()=>{
@@ -639,11 +659,16 @@ function renderTrades(){
     if(!t.legs.length){
       h+='<div class="tr-empty" style="padding:10px">维持原持仓，无买卖（'+trEsc(t.reason)+'）</div>';
     }else{
-      h+='<div class="tr-swipe">← 左右滑动查看完整列 →</div><div class="tr-scroll"><table class="trtb"><thead><tr><th class="l">方向</th><th class="l">标的</th><th>权重变化</th><th>成交金额</th><th>前复权价</th><th>理论份额</th></tr></thead><tbody>';
+      h+='<div class="tr-swipe">← 左右滑动查看完整列 →</div><div class="tr-scroll"><table class="trtb"><thead><tr><th class="l">方向</th><th class="l">标的</th><th>权重变化</th><th>成交金额</th><th>前复权价</th><th>建仓日 / 均价</th><th>该笔收益率</th><th>持有日</th><th>理论份额</th></tr></thead><tbody>';
       t.legs.forEach(l=>{
+        const isSell=l.side==='卖出', rc=l.ret==null?'':(l.ret>0.0001?'pos':(l.ret<-0.0001?'neg':''));
         h+='<tr><td class="l '+l.side+'">'+l.side+'</td><td class="l">'+(PX_NAME[l.c]||'')+' <span style="color:var(--dim)">'+l.c+'</span></td>'+
           '<td>'+(l.w0*100).toFixed(1)+'% → '+(l.w1*100).toFixed(1)+'%</td><td>¥'+trNum(l.amt,0)+'</td>'+
-          '<td>'+trNum(l.px,3)+'</td><td>'+(l.sh?trNum(l.sh,0):'—')+'</td></tr>';
+          '<td>'+trNum(l.px,3)+'</td>'+
+          '<td>'+(isSell&&l.buyD?(l.buyD.slice(5)+' / '+trNum(l.buyPx,3)):'—')+'</td>'+
+          '<td class="'+rc+'">'+(isSell?trPct(l.ret):'—')+'</td>'+
+          '<td>'+(isSell&&l.hold!=null?l.hold+'日':'—')+'</td>'+
+          '<td>'+(l.sh?trNum(l.sh,0):'—')+'</td></tr>';
       });
       h+='</tbody></table></div>';
     }
@@ -654,13 +679,79 @@ function renderTrades(){
 }
 function exportTrCsv(){
   const list=trFiltered();
-  const head=['日期','触发原因','档位','沪深300近180日%','仓位','方向','代码','名称','权重变化','成交金额(元)','前复权价','理论份额','当日换手','当日佣金(元)','账户净值'];
+  const head=['日期','触发原因','档位','沪深300近180日%','仓位','方向','代码','名称','权重变化','成交金额(元)','前复权价','买入日','买入均价','该笔收益率','持有交易日','理论份额','当日换手','当日佣金(元)','账户净值'];
   const rows=[];
   list.forEach(t=>t.legs.forEach(l=>rows.push([t.d,t.reason,t.tier,t.m244==null?'':t.m244,t.k,l.side,l.c,PX_NAME[l.c]||'',
-    (l.w0*100).toFixed(2)+'%→'+(l.w1*100).toFixed(2)+'%',l.amt.toFixed(2),l.px,l.sh||'',t.turn,t.fee.toFixed(2),t.nav])));
+    (l.w0*100).toFixed(2)+'%→'+(l.w1*100).toFixed(2)+'%',l.amt.toFixed(2),l.px,l.buyD||'',l.buyPx==null?'':l.buyPx,
+    l.ret==null?'':(l.ret*100).toFixed(2)+'%',l.hold==null?'':l.hold,l.sh||'',t.turn,t.fee.toFixed(2),t.nav])));
   const csv='\uFEFF'+[head,...rows].map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\r\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
   a.download='rotation-trades-'+TR_WIN+'.csv';a.click();
+}
+
+/* ---------- 按基金汇总交易收益率 ---------- */
+function initFundSum(){
+  const byCode={};TR_PAIRS.forEach(x=>byCode[x.c]=(byCode[x.c]||0)+1);
+  const codes=Object.keys(byCode).sort((a,b)=>byCode[b]-byCode[a]||(PX_NAME[a]||a).localeCompare(PX_NAME[b]||b,'zh-CN'));
+  $('fsCode').innerHTML=codes.map(c=>'<option value="'+c+'">'+(PX_NAME[c]||c)+' · '+c+'（'+byCode[c]+'笔）</option>').join('');
+  const recentFrom=DATES[Math.max(0,DATES.length-200)], recent={};
+  TR_PAIRS.forEach(x=>{if(x.d>=recentFrom)recent[x.c]=(recent[x.c]||0)+1});
+  FS_CODE=Object.keys(recent).sort((a,b)=>recent[b]-recent[a]||byCode[b]-byCode[a])[0]||codes[0]||'';
+  $('fsCode').value=FS_CODE;
+  const ys=[...new Set(DATES.map(d=>d.slice(0,4)))];
+  $('fsFrom').innerHTML='<option value="all">起始：全部</option>'+ys.map(y=>'<option value="'+y+'">'+y+'年起</option>').join('');
+  $('fsTo').innerHTML='<option value="all">截止：至今</option>'+ys.map(y=>'<option value="'+y+'">'+y+'年末</option>').join('');
+  document.querySelectorAll('[data-fw]').forEach(b=>b.onclick=()=>{
+    FS_WIN=b.dataset.fw==='all'?'all':+b.dataset.fw;
+    document.querySelectorAll('[data-fw]').forEach(x=>x.classList.toggle('on',x===b));
+    renderFundSum();
+  });
+  $('fsCode').onchange=()=>{FS_CODE=$('fsCode').value;renderFundSum()};
+  $('fsFrom').onchange=()=>{FS_FROM=$('fsFrom').value;renderFundSum()};
+  $('fsTo').onchange=()=>{FS_TO=$('fsTo').value;renderFundSum()};
+  $('fsCsv').onclick=exportFsCsv;
+  renderFundSum();
+}
+function fsFiltered(){
+  const from=FS_WIN==='all'?DATES[0]:DATES[Math.max(0,DATES.length-FS_WIN)];
+  return TR_PAIRS.filter(p=>p.c===FS_CODE&&p.d>=from&&(FS_FROM==='all'||p.d>=FS_FROM+'-01-01')&&(FS_TO==='all'||p.d<=FS_TO+'-12-31'));
+}
+function renderFundSum(){
+  const list=fsFiltered();FS_LIST=list;
+  const from=FS_WIN==='all'?DATES[0]:DATES[Math.max(0,DATES.length-FS_WIN)];
+  const n=list.length, wins=list.filter(p=>p.ret>0).length;
+  const avg=n?list.reduce((s,p)=>s+p.ret,0)/n:0;
+  const amtSum=list.reduce((s,p)=>s+p.amt,0);
+  const wAvg=amtSum?list.reduce((s,p)=>s+p.amt*p.ret,0)/amtSum:0;
+  const hold=n?list.reduce((s,p)=>s+p.hold,0)/n:0;
+  const best=n?Math.max(...list.map(p=>p.ret)):0, worst=n?Math.min(...list.map(p=>p.ret)):0;
+  const pnl=list.reduce((s,p)=>s+p.amt*p.ret/(1+p.ret),0);
+  $('fsMeta').textContent=n+' 笔卖出配对 · 自 '+from+' 至 '+DATES[DATES.length-1];
+  const cell=(k,v,cl)=>'<div class="stat"><div class="k">'+k+'</div><div class="v '+(cl||'')+'">'+(v==null?'—':v)+'</div></div>';
+  $('fsStats').innerHTML=
+    cell('卖出配对笔数',n+' 笔')+
+    cell('平均单笔收益率',trPct(n?avg:null),n?(avg>0?'pos':(avg<0?'neg':'')):'')+
+    cell('金额加权收益率',trPct(n?wAvg:null),n?(wAvg>0?'pos':(wAvg<0?'neg':'')):'')+
+    cell('胜率（盈利笔数）',n?(wins/n*100).toFixed(1)+'% · '+wins+'/'+n:'—')+
+    cell('最好 / 最差单笔',n?(trPct(best)+' / '+trPct(worst)):'—')+
+    cell('平均持有 / 估算盈亏',n?(hold.toFixed(0)+'日 · '+(pnl>=0?'+':'')+'¥'+trNum(pnl,0)):'—',n?(pnl>0?'pos':(pnl<0?'neg':'')):'');
+  if(!n){$('fsList').innerHTML='<div class="tr-empty">该基金在此区间没有卖出配对记录</div>';return}
+  let h='<div class="tr-swipe">← 左右滑动查看完整列 →</div><div class="tr-scroll"><table class="trtb"><thead><tr>'+
+    '<th class="l">卖出日</th><th class="l">首次建仓日</th><th>平均买入价</th><th>卖出价</th><th>该笔收益率</th><th>持有日</th><th>卖出金额</th><th class="l">触发原因</th></tr></thead><tbody>';
+  list.slice().reverse().forEach(p=>{
+    const rc=p.ret>0.0001?'pos':(p.ret<-0.0001?'neg':'');
+    h+='<tr><td class="l">'+p.d+'</td><td class="l">'+p.bd+'</td><td>'+trNum(p.bp,3)+'</td><td>'+trNum(p.sp,3)+'</td>'+
+      '<td class="'+rc+'">'+trPct(p.ret)+'</td><td>'+p.hold+'日</td><td>¥'+trNum(p.amt,0)+'</td><td class="l">'+trEsc(p.reason)+'</td></tr>';
+  });
+  h+='</tbody></table></div><p class="hint" style="margin-top:6px">估算盈亏＝Σ 卖出金额×收益率/(1+收益率)，为按价格涨幅折算的近似值，未扣佣金、价差与溢价，不等同于账户实际盈亏。</p>';
+  $('fsList').innerHTML=h;
+}
+function exportFsCsv(){
+  const head=['代码','名称','买入日','买入均价','卖出日','卖出价','该笔收益率','持有交易日','卖出金额(元)','触发原因','档位'];
+  const rows=FS_LIST.map(p=>[p.c,PX_NAME[p.c]||'',p.bd,p.bp,p.d,p.sp,(p.ret*100).toFixed(2)+'%',p.hold,p.amt.toFixed(2),p.reason,p.tier]);
+  const csv='\uFEFF'+[head,...rows].map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  a.download='fund-trades-'+FS_CODE+'.csv';a.click();
 }
 
 (async function init(){
