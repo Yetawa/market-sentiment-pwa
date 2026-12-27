@@ -1222,7 +1222,7 @@ async function renderAutoPlan(){
     ratio=0.40;role='固定40% · 常态';
     ratioNote=`纳指现价 <b>${sig.px.toFixed(3)}</b>，距250日高点 <b>${(sig.dd250*100).toFixed(1)}%</b>（回撤≤10%）→ 本月按固定档投 <b>40%</b>（¥1200）、60%走轮动，每月再平衡。`;
   }
-  const desc=ratioNote+' <b>固定档执行 + 月度再平衡</b>，已与沪深300开关解耦；账户口径回测（初始10万+月投3000，2016-01~2026-12，v3）：IRR 18.20%、回撤-14.1%。';
+  const desc=ratioNote+' <b>固定档执行 + 月度再平衡</b>，已与沪深300开关解耦；账户口径回测（初始10万+月投3000，2016-01~2026-12，v3）：IRR 18.20%、回撤-14.1%。同口径对照：全轮动 16.27%／-11.9%，全额定投纳指 19.87%／-28.0%——本档不是收益最高档，智能在自动执行＋分散化压回撤，不是预测或择时。';
   AUTO_PLAN=rec;
   // 自动生效：智能开启时直接写入配置，无需点采纳
   if(CFG.dcaPlan!==rec){ CFG.dcaPlan=rec; LS.set('fr_cfg',CFG); if($('cfgDcaPlan'))$('cfgDcaPlan').value=rec; renderDca(); }
