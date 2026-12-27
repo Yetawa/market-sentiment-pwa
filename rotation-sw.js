@@ -1,10 +1,10 @@
 /* 基金轮动台 Service Worker
    - 全部网络优先 + 缓存兜底：在线永远拿最新页面/数据，断网仍能看上次内容
-   - 页面导航：仅接管 rotation.html，其他页面完全不缓存、不污染
+   - 页面导航：接管 rotation.html / backtest.html / analysis.html，网络优先 + 缓存兜底
    - 行情快照 data/rotation.json 与腾讯行情接口：缓存键去掉查询串，离线可复用
    - 行情快照由 Action 定时生成（交易日 15:10 收盘后 / 周五 14:40 盘中）；未启用或过期时页面自动退回直连实时行情 */
-const SHELL='rot-shell-v3', DATA='rot-data-v3';
-const SHELL_FILES=['./rotation.html','./manifest.json','./icon-192.png'];
+const SHELL='rot-shell-v4', DATA='rot-data-v3';
+const SHELL_FILES=['./rotation.html','./backtest.html','./analysis.html','./manifest.json','./icon-192.png'];
 
 self.addEventListener('install', e=>{
   e.waitUntil(caches.open(SHELL).then(c=>c.addAll(SHELL_FILES).catch(()=>{})).then(()=>self.skipWaiting()));
@@ -19,12 +19,14 @@ self.addEventListener('fetch', e=>{
   if(req.method!=='GET') return;
   const url=new URL(req.url);
 
-  // 页面导航：只接管 rotation.html，网络优先 + 离线兜底
+  // 页面导航：接管三个页面，网络优先 + 离线兜底
   if(req.mode==='navigate'){
-    if(!/rotation\.html$/.test(url.pathname)) return;
+    const m=url.pathname.match(/(rotation|backtest|analysis)\.html$/);
+    if(!m) return;
+    const key='./'+m[1]+'.html';
     e.respondWith(
-      fetch(req).then(r=>{ const cp=r.clone(); caches.open(SHELL).then(c=>c.put('./rotation.html',cp)); return r; })
-        .catch(()=>caches.match('./rotation.html'))
+      fetch(req).then(r=>{ const cp=r.clone(); caches.open(SHELL).then(c=>c.put(key,cp)); return r; })
+        .catch(()=>caches.match(key))
     );
     return;
   }

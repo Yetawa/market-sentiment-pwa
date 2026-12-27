@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="回测诊断">
+<meta name="theme-color" content="#2C3E50">
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
+<title>回测稳健性诊断 · 基金轮动台</title>
+<style>
+:root{--ink:#2C3E50;--teal:#5F9E8F;--teal-d:#3C7A6A;--teal-bg:#EAF3EF;--teal-line:#D6E4DC;
+--paper:#F7F4ED;--line:#E4DDD0;--text:#3A4048;--dim:#88827A;--dim2:#A8A092;
+--red:#C0392B;--green:#1E8449;--amber:#B0846A;--card:#fff}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--paper);color:var(--text);font:15px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;overflow-x:hidden}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 90px}
+header{display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+h1{font-size:20px;color:var(--ink);font-weight:600;letter-spacing:.3px}
+h1 small{display:block;font-size:11px;color:var(--dim);font-weight:400;letter-spacing:0}
+.lk{color:var(--teal-d);text-decoration:none;border:1px solid var(--teal-line);background:#fff;
+ padding:5px 11px;border-radius:14px;font-size:12px;white-space:nowrap}
+.lk:hover{background:var(--teal-d);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px;
+ box-shadow:0 1px 4px rgba(44,62,80,.05)}
+.card h2{font-size:15px;color:var(--ink);font-weight:600;margin-bottom:4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tag{font-size:10px;font-weight:500;color:var(--teal-d);background:var(--teal-bg);border:1px solid var(--teal-line);
+ padding:1px 7px;border-radius:10px}
+.sub{font-size:12px;color:var(--dim);margin-bottom:10px}
+.nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.nav a{font-size:12px;color:var(--teal-d);text-decoration:none;padding:4px 10px;border-radius:12px;
+ border:1px solid var(--teal-line);background:#fff}
+.nav a:hover{background:var(--teal-bg)}
+.badge{display:inline-block;font-size:11px;color:var(--dim);background:var(--paper);border:1px solid var(--line);
+ padding:2px 8px;border-radius:8px;margin:2px 4px 2px 0}
+.pos{color:var(--red)!important}.neg{color:var(--green)!important}.hl{background:#FFF8E8!important}
+.hl td{font-weight:600}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:8px;margin-top:8px}
+table{border-collapse:collapse;width:100%;font-size:12.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+th,td{padding:7px 9px;text-align:right;border-bottom:1px solid var(--line)}
+th{background:#F3EFE6;color:var(--ink);font-weight:600;font-size:11.5px;position:sticky;top:0}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:inherit;z-index:1}
+th:first-child{background:#F3EFE6;z-index:2}
+tbody tr:nth-child(even){background:#FCFBF8}
+tbody tr:last-child td{border-bottom:none}
+.note{font-size:12px;color:var(--dim);line-height:1.7;margin-top:8px}
+.note b{color:var(--ink)}
+.warn{background:#FFF7EE;border-left:3px solid var(--amber);padding:9px 11px;border-radius:0 6px 6px 0;
+ font-size:12.5px;color:#6A4B38;margin:10px 0;line-height:1.7}
+.warn b{color:#8A4B24}
+.sk{height:120px;border-radius:8px;background:linear-gradient(90deg,#EFECE4 25%,#F8F6F0 50%,#EFECE4 75%);
+ background-size:200% 100%;animation:sh 1.3s infinite}
+@keyframes sh{0%{background-position:200% 0}100%{background-position:-200% 0}}
+svg{display:block;width:100%;height:auto;margin-top:8px}
+.lg{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--dim);margin-top:6px}
+.lg i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
+ul{margin:6px 0 0 18px;font-size:12.5px;color:var(--dim);line-height:1.8}
+#loadErr{display:none;color:var(--red);font-size:13px}
+@media(max-width:680px){h1{font-size:17px}.wrap{padding:12px 10px 70px}.card{padding:12px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>回测稳健性诊断<small>分年度 · 基准对照 · 参数敏感性 · 滚动窗口 · Walk-forward · 成本</small></h1>
+  <a class="lk" href="./rotation.html">← 轮动台</a>
+  <a class="lk" href="./backtest.html">收益回测 →</a>
+</header>
+<div class="nav">
+  <a href="#annual">分年度</a><a href="#bench">基准对照</a><a href="#sens">参数敏感性</a>
+  <a href="#rolling">滚动3年</a><a href="#wf">Walk-forward</a><a href="#cost">成本敏感性</a><a href="#notes">口径与局限</a>
+</div>
+
+<div class="card" id="hero"><div class="sk"></div></div>
+<div class="card" id="loadErr" style="display:none;color:var(--red)">数据加载失败。<a class="lk" href="javascript:location.reload()">重试</a>；如用本地文件直接打开，请通过线上地址或本地 HTTP 服务访问。</div>
+
+<section class="card" id="annual">
+  <h2>一、分年度收益表 <span class="tag">TWR 日历年度</span></h2>
+  <div class="sub">轮动策略 v2 与三个对照的逐年收益（%）；「超额」= 轮动 − 沪深300，「年内回撤」为当年净值最大回撤。</div>
+  <div class="lazy" data-key="annual"><div class="sk"></div></div>
+  <div class="lazy" data-key="annualChart"></div>
+</section>
+
+<section class="card" id="bench">
+  <h2>二、基准对照 <span class="tag">2016-01-04 ~ 2026-12-24</span></h2>
+  <div class="sub">全期统计（TWR，244交易日/年，rf=0）；「相关性」为日收益与轮动策略的相关系数。净值曲线采用对数坐标。</div>
+  <div class="lazy" data-key="bench"><div class="sk"></div></div>
+  <div class="lazy" data-key="curve"></div>
+  <div class="lazy" data-key="since2017"></div>
+</section>
+
+<section class="card" id="sens">
+  <h2>三、参数敏感性 <span class="tag">27 组网格 + 打分权重检验</span></h2>
+  <div class="sub">固定其余 v2 参数，只改「打分权重 momW × 目标波动 × 持股数」。高亮行为当前默认 v2（60/40 × 20% × 3只）。</div>
+  <div class="lazy" data-key="sens"><div class="sk"></div></div>
+  <div class="warn" id="sensWarn"></div>
+  <div class="lazy" data-key="sensBull"></div>
+</section>
+
+<section class="card" id="rolling">
+  <h2>四、滚动 3 年分布 <span class="tag">TWR 收益 + 账户 IRR</span></h2>
+  <div class="sub">TWR 滚动窗口为 756 交易日；账户 IRR 按「初始10万 + 每月首个交易日投3000」资金加权口径，滚动 36 个月。两者口径不同，不可直接互比。</div>
+  <div class="lazy" data-key="rollingTwr"><div class="sk"></div></div>
+  <div class="lazy" data-key="rollingIrr"></div>
+  <div class="lazy" data-key="rollChart"></div>
+</section>
+
+<section class="card" id="wf">
+  <h2>五、Walk-forward 样本外检验 <span class="tag">训练2年 / 样本外2年</span></h2>
+  <div class="sub">每段只用此前 2 年数据在 18 组参数中按夏普择优，再在随后 2 年样本外运行；不接触未来数据。检验的是参数过拟合，不能消除标的池的幸存者偏差。</div>
+  <div class="lazy" data-key="wf"><div class="sk"></div></div>
+</section>
+
+<section class="card" id="cost">
+  <h2>六、成本敏感性 <span class="tag">佣金 × 价差</span></h2>
+  <div class="sub">在默认万1/笔最低0.2元基础上，叠加换手额 × 价差（1bp / 2bp）的往返摩擦估算；「年化拖累」相对万1+0bp 基准。</div>
+  <div class="lazy" data-key="cost"><div class="sk"></div></div>
+</section>
+
+<section class="card" id="notes">
+  <h2>七、口径与局限</h2>
+  <div id="notesBody"></div>
+</section>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const pct=(v,d=1)=>'<span class="'+(v>0?'pos':v<0?'neg':'')+'">'+(v*100>=0?'+':'')+(v*100).toFixed(d)+'%</span>';
+const num=(v,d=2)=>Number(v).toFixed(d);
+let DATA=null;
+
+function lazyTable(el,cols,rows,opts={}){
+  const wrap=document.createElement('div');wrap.className='tblwrap';
+  const t=document.createElement('table');t.setAttribute('aria-label',opts.aria||'数据表');
+  const thead=document.createElement('thead'),tr=document.createElement('tr');
+  cols.forEach(c=>{const th=document.createElement('th');th.textContent=c;tr.appendChild(th)});
+  thead.appendChild(tr);t.appendChild(thead);
+  const tb=document.createElement('tbody');t.appendChild(tb);wrap.appendChild(t);
+  el.innerHTML='';el.appendChild(wrap);
+  if(opts.note){const n=document.createElement('div');n.className='note';n.innerHTML=opts.note;el.appendChild(n)}
+  appendRows(tb,rows,opts.hlIndexes||[]);
+}
+function appendRows(tbody,rows,hl,chunk=12){
+  let k=0;const hs=new Set(hl);
+  function step(){
+    const frag=document.createDocumentFragment();
+    for(let e=Math.min(k+chunk,rows.length);k<e;k++){
+      const tr=document.createElement('tr');if(hs.has(k))tr.className='hl';
+      rows[k].forEach((v,i)=>{const td=document.createElement('td');td.innerHTML=v;tr.appendChild(td)});
+      frag.appendChild(tr);
+    }
+    tbody.appendChild(frag);
+    if(k<rows.length)requestAnimationFrame(step);
+  }
+  step();
+}
+function svg(w,h,inner,label){return '<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+label+'">'+inner+'</svg>'}
+function drawCurve(){
+  const c=DATA.curve,W=1000,H=320,L=58,R=18,T=18,B=38,pw=W-L-R,ph=H-T-B;
+  const series={strat:'#3C7A6A',hs300:'#A8A092',nasdaq:'#B0846A',b6040:'#5F9E8F'};
+  const all=Object.keys(series).flatMap(k=>c[k]);
+  const lo=Math.log(Math.min(...all)*0.92),hi=Math.log(Math.max(...all)*1.05);
+  const x=i=>L+pw*i/(c.dates.length-1),y=v=>T+ph*(hi-Math.log(v))/(hi-lo);
+  let g='';
+  [1,1.5,2,3,5,7].forEach(v=>{const lv=Math.log(v);if(lv<lo||lv>hi)return;const yy=y(v);
+    g+='<line x1="'+L+'" y1="'+yy.toFixed(1)+'" x2="'+(W-R)+'" y2="'+yy.toFixed(1)+'" stroke="#E4DDD0"/>';
+    g+='<text x="'+(L-8)+'" y="'+(yy+4).toFixed(1)+'" text-anchor="end" font-size="11" fill="#88827A">'+v+'x</text>'});
+  const ys=[...new Set(c.dates.map(d=>d.slice(0,4)))];
+  ys.forEach((yr,k)=>{if(k%2&&k!==ys.length-1)return;const i=c.dates.findIndex(d=>d.slice(0,4)===yr),xx=x(i);
+    g+='<line x1="'+xx.toFixed(1)+'" y1="'+T+'" x2="'+xx.toFixed(1)+'" y2="'+(T+ph)+'" stroke="#E4DDD0" opacity=".6"/>';
+    g+='<text x="'+xx.toFixed(1)+'" y="'+(H-14)+'" text-anchor="middle" font-size="11" fill="#88827A">'+yr+'</text>'});
+  Object.keys(series).forEach(k=>{const d=c[k].map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1)).join(' ');
+    g+='<path d="'+d+'" fill="none" stroke="'+series[k]+'" stroke-width="'+(k==='strat'?2.6:1.6)+'" stroke-linejoin="round"/>'});
+  return svg(W,H,g,'轮动策略与三个基准的累计净值曲线（对数坐标）')+
+    '<div class="lg"><span><i style="background:#3C7A6A"></i>轮动 v2</span><span><i style="background:#A8A092"></i>沪深300</span>'+
+    '<span><i style="background:#B0846A"></i>纳指ETF</span><span><i style="background:#5F9E8F"></i>经典60/40</span><span>对数坐标</span></div>';
+}
+function drawAnnual(){
+  const a=DATA.annual,W=1000,H=250,L=48,R=16,T=20,B=36,pw=W-L-R,ph=H-T-B;
+  const vals=a.flatMap(x=>[x.strat.total,x.hs300.total]);
+  const lo=Math.min(-0.3,Math.min(...vals)*1.1),hi=Math.max(...vals)*1.1;
+  const y=v=>T+ph*(hi-v)/(hi-lo),bw=pw/a.length;
+  let g='<line x1="'+L+'" y1="'+y(0).toFixed(1)+'" x2="'+(W-R)+'" y2="'+y(0).toFixed(1)+'" stroke="#A8A092" stroke-dasharray="4 3"/>';
+  [0.5,0,-0.25].forEach(v=>{if(v<lo||v>hi)return;
+    g+='<text x="'+(L-6)+'" y="'+(y(v)+4).toFixed(1)+'" text-anchor="end" font-size="11" fill="#88827A">'+(v*100).toFixed(0)+'%</text>'});
+  a.forEach((o,i)=>{const cx=L+bw*(i+0.5),w=bw*0.32;
+    [[o.strat.total,'#3C7A6A',-w-1],[o.hs300.total,'#A8A092',1]].forEach(([v,col,dx])=>{
+      const yv=y(v),yy=Math.min(y(0),yv),hh=Math.max(2,Math.abs(y(0)-yv));
+      g+='<rect x="'+(cx+dx).toFixed(1)+'" y="'+yy.toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+hh.toFixed(1)+'" fill="'+col+'" rx="2"/>'});
+    g+='<text x="'+cx.toFixed(1)+'" y="'+(H-12)+'" text-anchor="middle" font-size="11" fill="#88827A">'+o.year+'</text>'});
+  return svg(W,H,g,'各年度轮动策略与沪深300收益对比柱状图')+
+    '<div class="lg"><span><i style="background:#3C7A6A"></i>轮动 v2</span><span><i style="background:#A8A092"></i>沪深300</span></div>';
+}
+function drawRolling(){
+  const rows=DATA.rolling.rows,W=1000,H=250,L=48,R=16,T=18,B=36,pw=W-L-R,ph=H-T-B;
+  const keys={strat:'#3C7A6A',hs300:'#A8A092',b6040:'#5F9E8F'};
+  const vals=rows.flatMap(o=>Object.keys(keys).map(k=>o[k]));
+  const lo=Math.min(...vals)*1.08,hi=Math.max(...vals)*1.08;
+  const x=i=>L+pw*i/(rows.length-1),y=v=>T+ph*(hi-v)/(hi-lo);
+  let g='';
+  [0,0.25,0.5,0.75,1].forEach(v=>{if(v<lo||v>hi)return;const yy=y(v);
+    g+='<line x1="'+L+'" y1="'+yy.toFixed(1)+'" x2="'+(W-R)+'" y2="'+yy.toFixed(1)+'" stroke="#E4DDD0"/>';
+    g+='<text x="'+(L-6)+'" y="'+(yy+4).toFixed(1)+'" text-anchor="end" font-size="11" fill="#88827A">'+(v*100).toFixed(0)+'%</text>'});
+  Object.keys(keys).forEach(k=>{const d=rows.map((o,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(o[k]).toFixed(1)).join(' ');
+    g+='<path d="'+d+'" fill="none" stroke="'+keys[k]+'" stroke-width="'+(k==='strat'?2.4:1.5)+'"/>'});
+  rows.forEach((o,i)=>{if(i%Math.ceil(rows.length/8))return;
+    g+='<text x="'+x(i).toFixed(1)+'" y="'+(H-12)+'" text-anchor="middle" font-size="11" fill="#88827A">'+o.start.slice(0,7)+'</text>'});
+  return svg(W,H,g,'滚动3年累计收益走势（轮动、沪深300、经典60/40）')+
+    '<div class="lg"><span><i style="background:#3C7A6A"></i>轮动 v2</span><span><i style="background:#A8A092"></i>沪深300</span><span><i style="background:#5F9E8F"></i>经典60/40</span></div>';
+}
+const RENDER={
+  annual(el){
+    const rows=DATA.annual.map(a=>[a.year,a.days,pct(a.strat.total),pct(a.hs300.total),pct(a.nasdaq.total),
+      pct(a.b6040.total),pct(a.excess),'<span class="neg">'+(a.strat.mdd*100).toFixed(1)+'%</span>']);
+    lazyTable(el,['年份','交易日','轮动 v2','沪深300','纳指ETF','经典60/40','超额(vs300)','年内回撤'],rows,
+      {aria:'分年度收益表',note:'2026 年截至 '+DATA.meta.end+'（非完整自然年）。年内回撤按当年日净值计算，与全期最大回撤口径不同。'});
+  },
+  annualChart(el){el.innerHTML=drawAnnual()},
+  bench(el){
+    const rows=DATA.bench.map(b=>[b.name+'<div class="note" style="margin:0">'+b.desc+'</div>',
+      num(b.total*100,1)+'%',num(b.ann*100,2)+'%',num(b.mdd*100,1)+'%',num(b.sharpe),num(b.vol*100,1)+'%',
+      b.calmar==null?'—':num(b.calmar),num(b.corrStrat)]);
+    lazyTable(el,['对象','累计','年化','最大回撤','夏普','波动','Calmar','与策略相关性'],rows,
+      {aria:'基准对照表',hlIndexes:[0],note:'债券腿 511260 于 2017-08-24 上市、黄金 518850 于 2020-06-05 上市，上市前按现金 0% 计，故债券/黄金/60-40 的全期数字受此影响。'});
+  },
+  curve(el){el.innerHTML=drawCurve()},
+  since2017(el){
+    const s=DATA.since2017;
+    const rows=s.rows.filter(x=>x.key!=='gold').map(b=>[b.name,num(b.total*100,1)+'%',num(b.ann*100,2)+'%',num(b.mdd*100,1)+'%',num(b.sharpe),num(b.vol*100,1)+'%']);
+    const h='<div class="note"><b>同口径对照（'+s.start+' 起，债券 ETF 已上市，剔除黄金）</b></div>';
+    const wrap=document.createElement('div');wrap.innerHTML=h;const t=document.createElement('div');wrap.appendChild(t);el.appendChild(wrap);
+    lazyTable(t,['对象','累计','年化','最大回撤','夏普','波动'],rows,{aria:'2017年8月后同口径对照',hlIndexes:[0]});
+  },
+  sens(el){
+    const rows=DATA.sens.map(x=>[x.momW.toFixed(2),x.targetVol.toFixed(2),x.topn,
+      num(x.ann*100,2)+'%',num(x.mdd*100,1)+'%',num(x.sharpe),
+      (x.dAnn>=0?'+':'')+num(x.dAnn*100,2)+'pp',(x.dMdd>=0?'+':'')+num(x.dMdd*100,1)+'pp']);
+    lazyTable(el,['momW','目标波动','持股数','年化','最大回撤','夏普','Δ年化','Δ回撤'],rows,
+      {aria:'参数敏感性网格',hlIndexes:[DATA.sens.findIndex(x=>x.isBase)]});
+  },
+  sensBull(el){
+    const rows=DATA.sensBull.map(x=>[x.bullBoost?'开启（默认）':'关闭',x.momW.toFixed(2),
+      num(x.ann*100,2)+'%',num(x.mdd*100,1)+'%',num(x.sharpe),num(x.total*100,0)+'%']);
+    const h='<div class="note"><b>打分权重有效性（targetVol=20%，3只）</b></div>';
+    const wrap=document.createElement('div');wrap.innerHTML=h;const t=document.createElement('div');wrap.appendChild(t);el.appendChild(wrap);
+    lazyTable(t,['牛市增强','momW','年化','最大回撤','夏普','累计'],rows,
+      {aria:'打分权重有效性对照',hlIndexes:[DATA.sensBull.findIndex(x=>x.bullBoost&&x.momW===0.6)]});
+  },
+  rollingTwr(el){rollDist(el,DATA.rolling.twr,'A. 滚动 3 年累计收益分布（'+DATA.rolling.twr.count+' 个窗口，TWR）','滚动3年收益分布')},
+  rollingIrr(el){rollDist(el,DATA.rolling.irr,'B. 滚动 36 个月账户 IRR 分布（'+DATA.rolling.irr.count+' 个窗口，初始10万+月投3000）','滚动3年账户IRR分布',
+    '轮动跑赢沪深300的窗口比例：TWR '+(DATA.rolling.twr.stratBeatHs300*100).toFixed(0)+'%，账户 IRR '+(DATA.rolling.irr.stratBeatHs300*100).toFixed(0)+'%。')},
+  rollChart(el){el.innerHTML=drawRolling()},
+  wf(el){
+    const w=DATA.walkforward;
+    const rows=w.folds.map(f=>[f.train,f.oos,
+      'momW '+f.chosen.momW.toFixed(2)+' / 波动 '+f.chosen.targetVol.toFixed(2)+' / 牛市增强 '+(f.chosen.bullBoost?'开':'关'),
+      num(f.trainAnn*100,1)+'%',num(f.trainSharpe),num(f.wfAnn*100,1)+'%',num(f.wfMdd*100,1)+'%',
+      num(f.v2Ann*100,1)+'%',num(f.hs300Ann*100,1)+'%']);
+    rows.push(['样本外合并','—','—','—','—',num(w.wf.ann*100,2)+'%',num(w.wf.mdd*100,1)+'%',num(w.v2.ann*100,2)+'%',num(w.hs300.ann*100,2)+'%']);
+    lazyTable(el,['训练段','样本外段','选出的参数','训练年化','训练夏普','WF年化','WF回撤','固定v2年化','沪深300年化'],rows,
+      {aria:'Walk-forward逐段结果',hlIndexes:[rows.length-1],note:'样本外合并：WF 夏普 '+num(w.wf.sharpe)+'，固定 v2 夏普 '+num(w.v2.sharpe)+'，沪深300 夏普 '+num(w.hs300.sharpe)+'。样本外略优于固定 v2 不代表未来可复现，且同一标的池的幸存者偏差仍存在。'});
+  },
+  cost(el){
+    const rows=DATA.costs.map(c=>[ '万'+(c.feeBp/10),c.spreadBp+' bp',num(c.ann*100,2)+'%',num(c.mdd*100,1)+'%',num(c.sharpe),
+      (c.dragAnn>=0?'+':'')+num(c.dragAnn*100,2)+'pp',num(c.total*100,0)+'%',num(c.rebalances),num(c.avgTurn,2)]);
+    lazyTable(el,['佣金','价差','年化','最大回撤','夏普','年化拖累','累计','调仓次数','平均换手'],rows,
+      {aria:'成本敏感性表',hlIndexes:[0],note:'未计 QDII 溢价、涨跌停无法成交与冲击成本；跨境/LOF 溢价在实盘中可能显著高于此表估算。'});
+  }
+};
+function rollDist(el,o,title,aria,note){
+  const cols=['口径 / 指标','均值','中位数','P10','P25','P75','P90','最小值','最大值','胜率'];
+  const names={strat:'轮动 v2',hs300:'沪深300',nasdaq:'纳指ETF',b6040:'经典60/40',excess:'超额(vs300)'};
+  const rows=['strat','hs300','nasdaq','b6040','excess'].map(k=>{const d=o[k];
+    return [names[k],num(d.mean*100,1)+'%',num(d.median*100,1)+'%',num(d.p10*100,1)+'%',num(d.p25*100,1)+'%',
+      num(d.p75*100,1)+'%',num(d.p90*100,1)+'%',num(d.min*100,1)+'%',num(d.max*100,1)+'%',num(d.winRate*100,0)+'%']});
+  const h='<div class="note"><b>'+title+'</b></div>';
+  const wrap=document.createElement('div');wrap.innerHTML=h;const t=document.createElement('div');wrap.appendChild(t);el.appendChild(wrap);
+  lazyTable(t,cols,rows,{aria,note,hlIndexes:[0]});
+}
+function renderStatic(){
+  const A=DATA,b=A.bench.reduce((o,x)=>(o[x.key]=x,o),{}),costMax=A.costs[A.costs.length-1],wf=A.walkforward;
+  $('hero').innerHTML='<h2>关键结论 <span class="tag">基于 '+A.meta.start+' ~ '+A.meta.end+'</span></h2><ul>'+
+    '<li>全期：轮动 v2 年化 <b>'+num(b.strat.ann*100)+'%</b> / 回撤 <b>'+num(b.strat.mdd*100)+'%</b> / 夏普 <b>'+num(b.strat.sharpe)+'</b>；沪深300 '+num(b.hs300.ann*100)+'%，纳指ETF '+num(b.nasdaq.ann*100)+'%，经典60/40 '+num(b.b6040.ann*100)+'%。与纳指相关性仅 '+num(b.nasdaq.corrStrat,2)+'。</li>'+
+    '<li><b>打分权重 60/40 在默认设置下实际不生效</b>：牛市增强打开时，牛市用纯动量、非牛市直接持债避险，momW 取 0.50/0.60/0.70 的结果完全相同。详见参数敏感性。</li>'+
+    '<li>滚动 3 年账户 IRR 中位数 <b>'+num(A.rolling.irr.strat.median*100)+'%</b>，'+A.rolling.irr.count+' 个窗口全部为正且跑赢沪深300，但纳指中位数 '+num(A.rolling.irr.nasdaq.median*100)+'%。</li>'+
+    '<li>Walk-forward 样本外年化 <b>'+num(wf.wf.ann*100)+'%</b>（固定 v2 同段 '+num(wf.v2.ann*100)+'%，沪深300 '+num(wf.hs300.ann*100)+'%）；最差成本组合年化 '+num(costMax.ann*100)+'%，拖累 '+num(costMax.dragAnn*100,2)+'pp/年。</li>'+
+    '</ul><div style="margin-top:8px"><span class="badge">'+A.meta.v2Config+'</span>'+
+    '<span class="badge">单一来源：backtest.html v2</span><span class="badge">生成 '+A.meta.generated+'</span></div>';
+  $('sensWarn').innerHTML='<b>值得注意：</b>在默认 <code>bullBoost=true</code> 下，momW（即「60/40 打分」）对结果<b>零影响</b>——因为 m244≥0 时 effMomW 被强制设为 1（纯动量），m244&lt;0 时直接进入持债避险，不再打分选基。因此上表 27 组里 momW 三档完全等价，真正起作用的是目标波动与持股数。下方给出关闭牛市增强后的对照，才能看出 50/50–70/30 的实际影响。';
+  $('notesBody').innerHTML='<div class="note"><b>口径</b>：'+A.meta.annBasis+'<br><b>数据源</b>：'+A.meta.source+
+    '<br><b>策略</b>：'+A.meta.v2Config+'</div><ul>'+A.meta.caveats.map(c=>'<li>'+c+'</li>').join('')+
+    '</ul><div class="note" style="margin-top:10px">以上为规则化回测的稳健性检验，不是投资建议；历史表现不代表未来，按此操作盈亏自负。</div>';
+}
+function setupLazy(){
+  const els=[...document.querySelectorAll('.lazy')];
+  const run=el=>{if(el.dataset.done)return;el.dataset.done='1';const fn=RENDER[el.dataset.key];if(fn)fn(el)};
+  if('IntersectionObserver' in window){
+    // 快速滚动或锚点跳转会跳过中间区块：一旦有区块进入视口，把其上方所有区块一并渲染
+    const catchUp=()=>els.forEach(e=>{if(!e.dataset.done&&e.getBoundingClientRect().top<innerHeight+240){run(e);io.unobserve(e)}});
+    const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))catchUp()},{rootMargin:'240px 0px'});
+    els.forEach(e=>io.observe(e));
+  }else els.forEach(run);
+}
+fetch('./data/analysis.json',{cache:'no-cache'})
+  .then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})
+  .then(j=>{DATA=j;renderStatic();setupLazy();$('loadErr').style.display='none';
+    if('serviceWorker' in navigator&&location.protocol.startsWith('http')) navigator.serviceWorker.register('./rotation-sw.js').catch(()=>{})})
+  .catch(e=>{const sk=$('hero').querySelector('.sk');if(sk)sk.style.display='none';
+    $('loadErr').style.display='block';$('loadErr').textContent+='（'+e.message+'）'});
+
+</script>
+</body>
+</html>

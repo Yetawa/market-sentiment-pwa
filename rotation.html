@@ -2086,7 +2086,7 @@ function renderAll(){
   $('poolMeta').textContent='动量+指标双打分';
   $('rankMeta').textContent=POOL.length+'只 · 按综合分';
   $('meta').innerHTML=`数据 <b>${last}</b> · ${Object.keys(met).filter(c=>met[c]).length}/${POOL.length} 只 · `+
-    marketPhase()+' · 回测口径 <a class="lk" href="backtest.html">v2 · 截至 2026-12-24 · 腾讯前复权</a>';
+    marketPhase()+' · 回测口径 <a class="lk" href="backtest.html">v2 · 截至 2026-12-24 · 腾讯前复权</a> · <a class="lk" href="analysis.html">稳健性诊断</a>';
   // 动作卡
   const plan=execPlan(cal,next);
   const isRebal=plan.role==='both'||plan.role==='sell'||plan.role==='buy';
