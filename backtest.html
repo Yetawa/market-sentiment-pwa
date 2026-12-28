@@ -81,6 +81,14 @@ table.trtb th{color:var(--dim);font-weight:500;background:#fff}
 table.trtb td.l,table.trtb th.l{text-align:left}
 table.trtb .buy{color:var(--red);font-weight:600}
 table.trtb .sell{color:var(--green);font-weight:600}
+#fundSumBox{border:0;margin:0;padding:0}
+#fundSumBox>.fsum-sum{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;list-style:none;
+ cursor:pointer;font-size:14px;font-weight:600;color:var(--ink);border-left:3px solid var(--teal);padding:4px 0 4px 9px;user-select:none}
+#fundSumBox>.fsum-sum::-webkit-details-marker{display:none}
+#fundSumBox>.fsum-sum::before{content:'▸';color:var(--teal-d);font-size:13px;margin-right:3px}
+#fundSumBox[open]>.fsum-sum::before{content:'▾'}
+#fundSumBox>.fsum-sum .fsum-title{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+#fundSumBox>.fsum-body{padding-top:10px}
 table.trtb tr.fsrow{cursor:pointer}
 table.trtb tr.fsrow:hover{background:var(--teal-bg)}
 table.trtb tr.fsrow.sel{background:var(--teal-bg);font-weight:600}
@@ -152,8 +160,10 @@ table.trtb th.sortable:hover{color:var(--teal-d)}
     <button class="btn" id="trCsv">导出 CSV</button>
   </div>
   <div id="fundSum" style="border-top:1px dashed var(--line);margin:4px 0 14px;padding-top:12px">
-    <div class="trhd"><h2 style="font-size:14px">按基金汇总交易收益率 <span class="hint" style="font-weight:400">· 选标的与区间，统计各笔卖出的价格收益</span></h2>
-      <span class="hint" id="fsMeta"></span></div>
+    <details id="fundSumBox" open>
+    <summary class="fsum-sum"><span class="fsum-title">按基金汇总交易收益率 <span class="hint" style="font-weight:400">· 全部基金排行 / 单只基金逐笔明细（点此折叠或展开）</span></span>
+      <span class="hint" id="fsMeta" style="font-weight:400"></span></summary>
+    <div class="fsum-body">
     <div class="trctrl">
       <select id="fsCode" style="min-width:210px"></select>
       <button class="btn on" data-fw="200">近200交易日</button>
@@ -180,6 +190,8 @@ table.trtb th.sortable:hover{color:var(--teal-d)}
     </div>
     <div class="trhd" style="margin-top:6px"><h3 style="font-size:13px;color:var(--ink);font-weight:600;border-left:3px solid var(--teal);padding-left:9px">单只基金逐笔明细 <span class="hint" id="fsSelName" style="font-weight:400"></span></h3></div>
     <div id="fsList"></div>
+    </div>
+    </details>
   </div>
   <div id="tradesBox"><div class="tr-empty">正在读取理论交易明细…</div></div>
   <p class="note" style="margin-top:10px;line-height:1.75"><b>口径</b>：按 v5 规则在周五收盘算信号、按当日收盘成交，初始10万、连续权重、双边万1每笔最低0.2元；「理论份额」按前复权收盘价折算并取整到100份，仅供核对，<b>不是实盘下单清单</b>。未计买卖价差、冲击成本、QDII 溢价与限购；账户净值为不含定投现金流的 TWR 口径。<b>「该笔收益率」</b>＝卖出前复权价 ÷ 移动加权平均买入价 − 1（每次买入按金额加权更新平均买入价，未扣费用，个别上市前/退市过渡期无有效价格记「—」），是价格口径的买卖配对统计，不等同于账户 TWR 收益率。「建仓日 / 均价」中的建仓日为该标的本轮首次买入日，清仓后重新建仓会重置。下方「按基金汇总交易收益率」即按同一批卖出配对统计，估算盈亏未扣佣金、价差与 QDII 溢价。与「实盘账户自动同步」无关。</p>
@@ -814,7 +826,7 @@ function renderFundSum(){
   const hold=n?list.reduce((s,p)=>s+p.hold,0)/n:0;
   const best=n?Math.max(...list.map(p=>p.ret)):0, worst=n?Math.min(...list.map(p=>p.ret)):0;
   const pnl=list.reduce((s,p)=>s+p.amt*p.ret/(1+p.ret),0);
-  $('fsMeta').textContent=n+' 笔卖出配对 · 自 '+from+' 至 '+DATES[DATES.length-1];
+  $('fsMeta').textContent=FS_RANK.length+' 只基金 · 选中 '+(PX_NAME[FS_CODE]||FS_CODE)+' '+n+' 笔配对 · 自 '+from;
   const cell=(k,v,cl)=>'<div class="stat"><div class="k">'+k+'</div><div class="v '+(cl||'')+'">'+(v==null?'—':v)+'</div></div>';
   $('fsStats').innerHTML=
     cell('卖出配对笔数',n+' 笔')+
