@@ -336,7 +336,7 @@ padding:0 6px;font-size:12px;color:var(--ink);font-family:inherit;font-variant-n
         <div class="sigrow" id="smartSig"></div>
         <div class="hedge" id="hedgeAdvice"><span id="hedgeTxt">避险模式：计算中…</span><span class="hsave" id="hedgeSave">采纳 ›</span></div>
         <div class="hedge" id="bullAdvice"><span id="bullTxt">牛市增强：计算中…</span><span class="hsave" id="bullSave">采纳 ›</span></div>
-        <div class="snote">回测数字以「<a class="lk" href="backtest.html">收益回测</a>」页 v5 引擎为唯一来源（腾讯前复权，2016-01-04~2026-12-24，已扣调仓佣金）：<b>轮动账户</b>（不含定投，TWR 口径）年化 16.45%／最大回撤 -11.19%／夏普 1.31（无风险利率 0）；<b>账户口径</b>（初始10万 + 月投3000，资金加权 IRR，回撤按账户净值）固定40%+月度再平衡 IRR 19.21%／回撤 -14.1%，全额定投纳指 IRR 19.87%／回撤 -28.0%，全轮动 IRR 17.70%／回撤 -11.9%。账户口径含每月入金，回撤与 TWR 口径不可直接比；旧版（东财前复权、初始1万）曾显示 17.6%／-12.7%／夏普1.04，已停用。本页其它标注「旧口径」的数字只用于参数对比，不代表当前默认策略。样本是 2026 年的 47 只池回看 2016 年（2016 年初可用仅约 5 只，518850 黄金 2020-06 才上市），有幸存者/选择偏差（上市日约束已由 ≥126 根有效K线预热隐含实现，退市标的缺失无法修复）；v4/v5 趋势过滤、阈值、只数与 +2% 恢复缓冲属样本内候选，未经严格样本外确认，回测不代表未来。</div>
+        <div class="snote">回测数字以「<a class="lk" href="backtest.html">收益回测</a>」页 v5 引擎为唯一来源（腾讯前复权，2016-01-04~2026-12-31，已扣调仓佣金）：<b>轮动账户</b>（不含定投，TWR 口径）年化 16.45%／最大回撤 -11.19%／夏普 1.31（无风险利率 0）；<b>账户口径</b>（初始10万 + 月投3000，资金加权 IRR，回撤按账户净值）固定40%+月度再平衡 IRR 19.21%／回撤 -14.1%，全额定投纳指 IRR 19.87%／回撤 -28.0%，全轮动 IRR 17.70%／回撤 -11.9%。账户口径含每月入金，回撤与 TWR 口径不可直接比；旧版（东财前复权、初始1万）曾显示 17.6%／-12.7%／夏普1.04，已停用。本页其它标注「旧口径」的数字只用于参数对比，不代表当前默认策略。样本是 2026 年的 47 只池回看 2016 年（2016 年初可用仅约 5 只，518850 黄金 2020-06 才上市），有幸存者/选择偏差（上市日约束已由 ≥126 根有效K线预热隐含实现，退市标的缺失无法修复）；v4/v5 趋势过滤、阈值、只数与 +2% 恢复缓冲属样本内候选，未经严格样本外确认，回测不代表未来。</div>
       </details>
     </div>
     <div class="rg-wrap">
@@ -1138,7 +1138,7 @@ const DCA_PLAN={
 };
 /* 固定40%档（已与沪深300开关解耦）：常态每月40%投纳指、60%走轮动，每月再平衡。
    行情不好时降仓：纳指距250日高点回撤>10% → 当月减半至20%，修复到10%以内自动回40%。
-   账户口径回测 v5（初始10万+月投3000，2016-01-04~2026-12-24，腾讯前复权）：IRR 19.21%/回撤-14.1%；旧口径（东财前复权+初始1万）的 17.6%/-12.7%/夏普1.04 已停用。数值以 backtest.html 为准。 */
+   账户口径回测 v5（初始10万+月投3000，2016-01-04~2026-12-31，腾讯前复权）：IRR 19.21%/回撤-14.1%；旧口径（东财前复权+初始1万）的 17.6%/-12.7%/夏普1.04 已停用。数值以 backtest.html 为准。 */
 const DCA_BRAKE_DD=-0.10; // 回撤刹车阈值
 function smart40Alloc(sig){
   const dd=sig&&typeof sig.dd250==='number'?sig.dd250:null;
@@ -2123,7 +2123,7 @@ function renderAll(){
   $('poolMeta').textContent=BULL_BOOST_ACTIVE?'纯动量（牛市增强）':'动量+指标双打分';
   $('rankMeta').textContent=POOL.length+'只 · 按综合分';
   $('meta').innerHTML=`数据 <b>${last}</b> · ${Object.keys(met).filter(c=>met[c]).length}/${POOL.length} 只 · `+
-    marketPhase()+' · 回测口径 <a class="lk" href="backtest.html">v5 · 截至 2026-12-24 · 腾讯前复权</a> · <a class="lk" href="analysis.html">稳健性诊断</a>';
+    marketPhase()+' · 回测口径 <a class="lk" href="backtest.html">v5 · 截至 2026-12-31 · 腾讯前复权</a> · <a class="lk" href="analysis.html">稳健性诊断</a>';
   // 动作卡
   const plan=execPlan(cal,next);
   const isRebal=plan.role==='both'||plan.role==='sell'||plan.role==='buy';

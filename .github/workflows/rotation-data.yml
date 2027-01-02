@@ -1,1 +1,62 @@
+name: rotation-data
 
+# 收盘后一条龙：
+#   1) 抓 47 只标的 + 000300/513100 的日线 → data/rotation.json（页面首屏/离线兜底）
+#   2) 无头浏览器打开 rotation.html，让页面自己算当日推荐 → data/live_signals.json（目标权重）
+#   3) 把回测曲线续算到最新交易日 → data/backtest.json / data/trades.json（历史部分不动）
+# 盘中那一次（北京 14:40）只刷新行情快照，不动回测数据（当天还没收盘）。
+# cron 为 UTC：06:40=北京 14:40 周五；07:10=北京 15:10 周一至周五。
+on:
+  schedule:
+    - cron: '40 6 * * 5'
+    - cron: '10 7 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rotation-data
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 抓取行情并生成快照
+        run: python scripts/build_rotation_data.py
+
+      - name: 安装无头浏览器
+        if: github.event_name == 'workflow_dispatch' || github.event.schedule == '10 7 * * 1-5'
+        run: npm i playwright --no-audit --no-fund && npx playwright install --with-deps chromium
+
+      - name: 采集轮动台当日目标持仓
+        if: github.event_name == 'workflow_dispatch' || github.event.schedule == '10 7 * * 1-5'
+        run: node scripts/snapshot_signal.mjs
+
+      - name: 回测曲线续算
+        if: github.event_name == 'workflow_dispatch' || github.event.schedule == '10 7 * * 1-5'
+        run: python scripts/extend_backtest.py
+
+      - name: 有变化才提交
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/rotation.json data/live_signals.json data/backtest.json data/trades.json rotation.html backtest.html
+          if git diff --cached --quiet; then
+            echo "无变化，跳过提交"
+          else
+            git commit -m "data: 快照+回测续算 $(date -u +%Y-%m-%dT%H:%MZ)"
+            git push
+          fi
