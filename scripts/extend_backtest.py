@@ -6,9 +6,10 @@
 背景：v5 回测引擎源码不在仓库里（当年本地跑完只提交了结果）。本脚本不重写引擎，只做「接续」：
   1) 历史（2016-01-04 ~ 上一个已算到的交易日）原封不动，曲线、回撤、夏普的历史部分与原来逐日一致；
   2) 新增的交易日，按「当前持仓权重随价格漂移」逐日累乘净值；
-  3) 到了调仓日（rotation.html 算出的 isRebal=true 那天，由 snapshot_signal.mjs 落盘到
-     data/live_signals.json），把目标权重换成轮动台当天的推荐权重，扣双边万1佣金（最低 0.2 元/笔），
-     并补一条与历史同结构的成交记录。
+  3) 到调仓日，把目标权重换成轮动台推荐的权重：信号每周四收盘后由 snapshot_signal.mjs 落到
+     data/live_signals.json，带 nextDate（下一个调仓日）；到 nextDate 之后的第一个交易日收盘换仓
+     （若信号本身采在调仓日，isRebal=true，则当天换）。扣双边万1佣金（最低 0.2 元/笔），
+     并补一条与历史同结构的成交记录。已用过的信号记在 trades.meta.sigApplied。
 
 输入：data/backtest.json  data/trades.json  data/rotation.json（含最新日线的行情快照）  data/live_signals.json
 输出：覆盖写回 data/backtest.json / data/trades.json（无新交易日则不动）
@@ -18,6 +19,7 @@
 import json
 import os
 import sys
+from datetime import date
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 P_BT = os.path.join(ROOT, 'data', 'backtest.json')
@@ -27,6 +29,7 @@ P_SIG = os.path.join(ROOT, 'data', 'live_signals.json')
 BENCH = '000300'
 FEE_RATE = 1e-4
 FEE_MIN = 0.2
+CAP = 100000        # 与 trades.meta.capital 一致：净值 1.0 对应 10 万
 
 
 def load(p, default=None):
@@ -92,6 +95,7 @@ def main():
     r_new, b_new, t_new = [], [], []
     prev = last
     signals = sig.get('signals', {})
+    applied = set(tr['meta'].get('sigApplied') or [])
     for d in new_dates:
         # 1) 当日收益（旧持仓、收盘到收盘）
         r = 0.0
@@ -112,15 +116,28 @@ def main():
         ba, bb = px.get(BENCH, {}).get(prev), px.get(BENCH, {}).get(d)
         b_new.append(round(bb / ba - 1, 7) if ba and bb else 0.0)
 
-        # 3) 调仓日：按轮动台当天的推荐权重换仓
-        g = signals.get(d)
-        if g and g.get('isRebal') and g.get('w'):
+        # 3) 调仓：信号每周四收盘后采一次。信号自带 nextDate（下一个调仓日），到该日之后的
+        #    第一个交易日收盘换仓；若信号本身就是在调仓日采的（isRebal=true），当天就换。
+        g, sd = None, None
+        pend = [x for x in signals if x not in applied and x <= d]
+        if pend:
+            sd = max(pend)
+            cand = signals[sd]
+            fresh = (date.fromisoformat(d) - date.fromisoformat(sd)).days <= 14
+            if not fresh:
+                applied.add(sd)                      # 超过两周没等到调仓日，作废
+            elif cand.get('w') and ((cand.get('isRebal') and sd == d) or
+                                    (cand.get('nextDate') and sd < d and d >= cand['nextDate'])):
+                g = cand
+                applied.add(sd)
+                applied.update(x for x in signals if x <= sd)   # 更早的信号一并作废（已被覆盖）
+        if g and g.get('w'):
             tgt = {c: float(w) for c, w in g['w'].items() if float(w) > 1e-6}
             turn = sum(abs(tgt.get(c, 0) - cur.get(c, 0)) for c in set(tgt) | set(cur))
             fee = 0.0
             legs = []
             if turn > 1e-6:
-                V_pre = V
+                V_pre = V * CAP                      # 金额口径（初始 10 万）
                 for c in sorted(set(tgt) | set(cur)):
                     dw = tgt.get(c, 0) - cur.get(c, 0)
                     if abs(dw) < 1e-6:
@@ -133,7 +150,7 @@ def main():
                                  'sh': int(round(amt / p / 100)) * 100 if p else 0,
                                  'w0': round(cur.get(c, 0), 4), 'w1': round(tgt.get(c, 0), 4),
                                  'buyD': '', 'buyPx': None, 'ret': None, 'hold': None})
-                V -= fee
+                V -= fee / CAP                       # 佣金按金额扣，净值是归一化的
                 cur = tgt
             t_new.append({'d': d, 'reason': ('大盘<0 · 持债避险' if g.get('defMode') in ('bond', 'bond_gold') else '常规调仓'),
                           'tier': g.get('tier') or '', 'm244': g.get('m244'), 'k': g.get('k'), 'pv': None,
@@ -159,6 +176,7 @@ def main():
     tr['meta']['n'] = len(D['dates'])
     tr['meta']['trades'] = len(T)
     tr['meta']['legs'] = sum(len(x.get('legs') or []) for x in T)
+    tr['meta']['sigApplied'] = sorted(applied)
 
     dump(P_BT, bt)
     dump(P_TR, tr)
