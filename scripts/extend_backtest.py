@@ -116,18 +116,29 @@ def main():
         ba, bb = px.get(BENCH, {}).get(prev), px.get(BENCH, {}).get(d)
         b_new.append(round(bb / ba - 1, 7) if ba and bb else 0.0)
 
-        # 3) 调仓：信号每周四收盘后采一次。信号自带 nextDate（下一个调仓日），到该日之后的
-        #    第一个交易日收盘换仓；若信号本身就是在调仓日采的（isRebal=true），当天就换。
+        # 3) 调仓：信号每周四收盘后采一次。信号自带 nextDate（下一个调仓日）。
+        #    规则：到 nextDate 当天若恰是交易日且为周五 → 收盘换仓；
+        #          若 nextDate 落在休市日（元旦/春节这类），页面 weekly 分支给的是日历周五而非交易日，
+        #          真正的调仓会顺延到下一个周五，届时下周四的新信号会覆盖它，所以这里直接作废，不在周一乱换。
+        #    若信号本身采在调仓日（isRebal=true），当天就换。
         g, sd = None, None
         pend = [x for x in signals if x not in applied and x <= d]
         if pend:
             sd = max(pend)
             cand = signals[sd]
             fresh = (date.fromisoformat(d) - date.fromisoformat(sd)).days <= 14
+            hit = False
             if not fresh:
                 applied.add(sd)                      # 超过两周没等到调仓日，作废
-            elif cand.get('w') and ((cand.get('isRebal') and sd == d) or
-                                    (cand.get('nextDate') and sd < d and d >= cand['nextDate'])):
+            elif cand.get('w'):
+                if cand.get('isRebal') and sd == d:
+                    hit = True
+                elif cand.get('nextDate') and sd < d and d >= cand['nextDate']:
+                    if date.fromisoformat(d).weekday() == 4:
+                        hit = True
+                    else:
+                        applied.add(sd)              # 目标调仓日休市，跳过
+            if hit:
                 g = cand
                 applied.add(sd)
                 applied.update(x for x in signals if x <= sd)   # 更早的信号一并作废（已被覆盖）
